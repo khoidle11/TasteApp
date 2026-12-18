@@ -276,7 +276,7 @@ function RestaurantPage() {
       </div>
       <h2>Known dishes</h2>
       <div className="card-grid">
-        {demoCards.slice(0, 2).map((card) => (
+        {demoCards.filter((card) => card.restaurantName === "Kizuki Ramen & Izakaya" && card.locationLabel === "Fremont").map((card) => (
           <RankCard card={card} key={card.id} />
         ))}
       </div>
@@ -538,9 +538,10 @@ function RankCard({ card }: { card: DishExperienceCard }) {
 function DishHero({ card, size }: { card: DishExperienceCard; size: "small" | "large" }) {
   return (
     <div
-      aria-label={card.assetAltText}
+      aria-hidden={!card.hasAsset ? true : undefined}
+      aria-label={card.hasAsset ? card.assetAltText : undefined}
       className={`dish-hero dish-hero-${size}${card.hasAsset ? " dish-hero-image" : ""}`}
-      role="img"
+      role={card.hasAsset ? "img" : undefined}
     >
       {!card.hasAsset ? (
         <>
