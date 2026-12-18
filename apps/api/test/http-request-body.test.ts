@@ -1,11 +1,39 @@
 import { Readable } from "node:stream";
 import type { IncomingHttpHeaders, IncomingMessage, ServerResponse } from "node:http";
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { handleRequest } from "../src/http.js";
 
 describe("HTTP request body handling", () => {
+  it("keeps tokens, query strings and bodies out of the actual HTTP log", async () => {
+    const output = vi.spyOn(console, "log").mockImplementation(() => undefined);
+    const errors = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    try {
+      const response = await handleJsonRequest({
+        method: "POST",
+        url: "/unknown?searchQuery=PRIVATE_LOCATION",
+        body: "{PRIVATE_BODY",
+        headers: { authorization: "Bearer PRIVATE_TOKEN" }
+      });
+      expect(response.statusCode).toBe(400);
+      expect(errors).not.toHaveBeenCalled();
+      expect(output).toHaveBeenCalledTimes(1);
+      const line = output.mock.calls[0];
+      expect(line).toHaveLength(1);
+      expect(JSON.stringify(line)).not.toContain("PRIVATE_");
+      expect(JSON.parse(String(line?.[0]))).toMatchObject({
+        event: "request.completed",
+        level: "warn",
+        status: 400,
+        service: "tasteapp-api"
+      });
+    } finally {
+      output.mockRestore();
+      errors.mockRestore();
+    }
+  });
+
   it("rejects oversized JSON request bodies before routing", async () => {
     const response = await handleJsonRequest({
       body: "x".repeat(65_537),

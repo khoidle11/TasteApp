@@ -14,6 +14,7 @@ import {
   type CatalogSubmissionRepository
 } from "./catalog-submission.js";
 import { getClerkAuthContextFromAuthorization } from "./clerk-auth.js";
+import { events, withinRequest, completed, type EventLogger } from "./events.js";
 import { getHealthResponse, getReadinessResponse } from "./health.js";
 import {
   resolveCurrentTasteAppUser,
@@ -42,7 +43,7 @@ type RouteRequestOptions = {
   catalogSubmissionRepository?: CatalogSubmissionRepository;
   geocodingCacheRepository?: GeocodingCacheRepository;
   geocodingProvider?: GeocodingProvider;
-  logger?: Pick<Console, "error">;
+  logger?: EventLogger;
   rateLimiter?: RateLimiter;
 };
 
@@ -85,7 +86,7 @@ export async function routeRequest(
   url: string | undefined,
   options: RouteRequestOptions = {}
 ): Promise<JsonResponse> {
-  const logger = options.logger ?? console;
+  const logger = options.logger ?? events;
   const rateLimiter = options.rateLimiter ?? inMemoryRateLimiter;
   const parsedUrl = parseRequestUrl(url);
 
@@ -117,8 +118,8 @@ export async function routeRequest(
           }),
           statusCode: 200
         };
-      } catch (error) {
-        logger.error("Account route failed", { error });
+      } catch {
+        logger.error("account.failed");
 
         return {
           body: {
@@ -237,7 +238,7 @@ export async function routeRequest(
         };
       }
 
-      logger.error("Catalog submission route failed", { error });
+      logger.error("submission.failed");
 
       return {
         body: {
@@ -257,33 +258,35 @@ export async function routeRequest(
 }
 
 export function handleRequest(request: IncomingMessage, response: ServerResponse): void {
-  void handleRequestAsync(request, response).catch((error: unknown) => {
-    if (error instanceof RequestBodyTooLargeError) {
+  withinRequest(() => {
+    void handleRequestAsync(request, response).catch((error: unknown) => {
+      if (error instanceof RequestBodyTooLargeError) {
+        writeJsonResponse(response, {
+          body: {
+            error: error.message
+          },
+          statusCode: 413
+        });
+        return;
+      }
+
+      if (error instanceof InvalidJsonRequestBodyError) {
+        writeJsonResponse(response, {
+          body: {
+            error: error.message
+          },
+          statusCode: 400
+        });
+        return;
+      }
+
+      events.error("http.failed");
       writeJsonResponse(response, {
         body: {
-          error: error.message
+          error: "Internal server error"
         },
-        statusCode: 413
+        statusCode: 500
       });
-      return;
-    }
-
-    if (error instanceof InvalidJsonRequestBodyError) {
-      writeJsonResponse(response, {
-        body: {
-          error: error.message
-        },
-        statusCode: 400
-      });
-      return;
-    }
-
-    console.error("HTTP request failed", { error });
-    writeJsonResponse(response, {
-      body: {
-        error: "Internal server error"
-      },
-      statusCode: 500
     });
   });
 }
@@ -317,7 +320,9 @@ function requiresAuthContext(method: string | undefined, url: string | undefined
 }
 
 function writeJsonResponse(response: ServerResponse, result: JsonResponse): void {
+  const requestId = completed(result.statusCode);
   response.writeHead(result.statusCode, {
+    ...(requestId ? { "x-request-id": requestId } : {}),
     "content-type": "application/json; charset=utf-8"
   });
   response.end(JSON.stringify(result.body));
