@@ -49,7 +49,7 @@ Use [.agents/skills/taste-review/SKILL.md](.agents/skills/taste-review/SKILL.md)
 
 ## Scoped instructions
 
-Read the nearest ancestor AGENTS.md for the files you edit, plus this root file. More specific instructions apply only within their directory. Claude reads the matching CLAUDE.md, which imports the same AGENTS.md. Keep one source of rules.
+Read every AGENTS.md along the path from the repository root to the files you edit, in order. More specific instructions apply only within their directory. Claude reads the matching CLAUDE.md, which imports the same AGENTS.md. Keep one source of rules.
 
 Read the relevant code and tests before making claims. Cite paths and observed checks in reviews. State uncertainty and never invent test results. Keep changes small and follow existing patterns. Use CONTEXT.md for domain terms and relevant ADRs for decisions.
 
