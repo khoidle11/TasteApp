@@ -1,3 +1,4 @@
+import { events } from "./events.js";
 import { verifyToken } from "@clerk/backend";
 
 import type { AuthenticatedRequestContext } from "./identity.js";
@@ -39,8 +40,8 @@ export async function getClerkAuthContextFromAuthorization(
 async function verifyClerkToken(token: string, secretKey: string): Promise<ClerkJwtPayload | null> {
   try {
     return await verifyToken(token, { secretKey });
-  } catch (error) {
-    console.error("Clerk token verification failed", error);
+  } catch {
+    events.error("auth.rejected");
 
     return null;
   }

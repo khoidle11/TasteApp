@@ -1,3 +1,4 @@
+import { events, type EventLogger } from "./events.js";
 import type { SearchLocationInput } from "@tasteapp/contracts";
 
 import type { CatalogSubmissionRepository, PublicCatalogRestaurant } from "./catalog-submission.js";
@@ -42,7 +43,7 @@ export type GeocodingCacheRepository = {
   save(providerId: string, normalizedQuery: string, result: GeocodedPoint): Promise<void>;
 };
 
-export type LocationDiscoveryLogger = Pick<Console, "error">;
+export type LocationDiscoveryLogger = EventLogger;
 
 export type ListPublicRestaurantsForDiscoveryOptions = {
   geocodingCacheRepository?: GeocodingCacheRepository;
@@ -96,7 +97,7 @@ export function normalizeGeocodingQuery(query: string): string {
 export async function listPublicRestaurantsForDiscovery({
   geocodingCacheRepository,
   geocodingProvider,
-  logger = console,
+  logger = events,
   repository,
   searchLocationInput
 }: ListPublicRestaurantsForDiscoveryOptions): Promise<PublicCatalogRestaurant[]> {
@@ -190,8 +191,8 @@ async function resolveSearchLocation(
       geocodingProvider,
       geocodingCacheRepository
     );
-  } catch (error) {
-    logger.error("Typed Search Location geocoding failed", { error });
+  } catch {
+    logger.error("geocoding.failed");
 
     return null;
   }
