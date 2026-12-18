@@ -1,3 +1,4 @@
+import { prismaCanonicalDishRepository } from "./prisma-canonical-dish-repository.js";
 import type { IncomingMessage, ServerResponse } from "node:http";
 
 import {
@@ -13,6 +14,12 @@ import {
   submitRestaurantWithFirstLocation,
   type CatalogSubmissionRepository
 } from "./catalog-submission.js";
+import {
+  createCanonicalDish,
+  searchCanonicalDishes,
+  CanonicalDishValidationError,
+  type CanonicalDishRepository
+} from "./canonical-dish.js";
 import { getClerkAuthContextFromAuthorization } from "./clerk-auth.js";
 import { events, withinRequest, completed, type EventLogger } from "./events.js";
 import { getHealthResponse, getReadinessResponse } from "./health.js";
@@ -38,6 +45,7 @@ type JsonResponse = {
 
 type RouteRequestOptions = {
   accountRepository?: TasteAppUserRepository;
+  canonicalDishRepository?: CanonicalDishRepository;
   authContext?: AuthenticatedRequestContext;
   body?: unknown;
   catalogSubmissionRepository?: CatalogSubmissionRepository;
@@ -89,6 +97,72 @@ export async function routeRequest(
   const logger = options.logger ?? events;
   const rateLimiter = options.rateLimiter ?? inMemoryRateLimiter;
   const parsedUrl = parseRequestUrl(url);
+
+  if (method === "GET" && parsedUrl.pathname === "/v1/catalog/canonical-dishes/suggestions") {
+    if (!options.authContext)
+      return { body: { error: "Authentication required" }, statusCode: 401 };
+    try {
+      const user = await resolveCurrentTasteAppUser(
+        options.authContext,
+        options.accountRepository ?? prismaTasteAppUserRepository
+      );
+      const suggestions = await searchCanonicalDishes(
+        parsedUrl.searchParams.get("q"),
+        user.id,
+        options.canonicalDishRepository ?? prismaCanonicalDishRepository
+      );
+      return { body: { suggestions }, statusCode: 200 };
+    } catch (error) {
+      if (error instanceof CanonicalDishValidationError)
+        return { body: { error: error.message }, statusCode: 400 };
+      logger.error("submission.failed");
+      return { body: { error: "Internal server error" }, statusCode: 500 };
+    }
+  }
+
+  if (
+    (method === "GET" || method === "POST") &&
+    parsedUrl.pathname === "/v1/catalog/canonical-dishes"
+  ) {
+    if (method === "POST" && !options.authContext) {
+      return { body: { error: "Authentication required" }, statusCode: 401 };
+    }
+    try {
+      const user = options.authContext
+        ? await resolveCurrentTasteAppUser(
+            options.authContext,
+            options.accountRepository ?? prismaTasteAppUserRepository
+          )
+        : undefined;
+      const repository = options.canonicalDishRepository ?? prismaCanonicalDishRepository;
+      if (method === "POST" && user && options.authContext) {
+        if (
+          !rateLimiter.consume(
+            catalogSubmissionRateLimitKey(options.authContext),
+            catalogSubmissionRateLimit,
+            catalogSubmissionRateLimitWindowMs
+          )
+        ) {
+          return { body: { error: "Too many requests" }, statusCode: 429 };
+        }
+        return {
+          body: { dish: await createCanonicalDish(options.body, user.id, repository) },
+          statusCode: 201
+        };
+      }
+      return {
+        body: {
+          dishes: await searchCanonicalDishes(parsedUrl.searchParams.get("q"), user?.id, repository)
+        },
+        statusCode: 200
+      };
+    } catch (error) {
+      if (error instanceof CanonicalDishValidationError)
+        return { body: { error: error.message }, statusCode: 400 };
+      logger.error("submission.failed");
+      return { body: { error: "Internal server error" }, statusCode: 500 };
+    }
+  }
 
   if (method === "GET" && parsedUrl.pathname === "/health") {
     return {
@@ -314,6 +388,9 @@ function requiresAuthContext(method: string | undefined, url: string | undefined
   const parsedUrl = parseRequestUrl(url);
 
   return (
+    (parsedUrl.pathname === "/v1/catalog/canonical-dishes/suggestions" && method === "GET") ||
+    (parsedUrl.pathname === "/v1/catalog/canonical-dishes" &&
+      (method === "GET" || method === "POST")) ||
     (method === "GET" && parsedUrl.pathname === "/account/me") ||
     (method === "POST" && parsedUrl.pathname === catalogSubmissionPath)
   );
