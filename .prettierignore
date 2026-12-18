@@ -13,3 +13,5 @@ coverage
 docs/handoff
 pnpm-lock.yaml
 package-lock.json
+
+.review-state
