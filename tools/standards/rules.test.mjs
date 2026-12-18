@@ -4,7 +4,13 @@ import { fileURLToPath } from "node:url";
 import { ESLint } from "eslint";
 
 // Exercise the same flat config and workspace cwd as Turbo, including overrides.
-const eslint = new ESLint({ cwd: fileURLToPath(new URL("../../apps/api/", import.meta.url)) });
+const eslint = new ESLint({
+  cwd: fileURLToPath(new URL("../../apps/api/", import.meta.url)),
+  // Each lintText fixture replaces the same file. CI single-run mode can reuse its on-disk AST.
+  overrideConfig: {
+    languageOptions: { parserOptions: { disallowAutomaticSingleRunInference: true } }
+  }
+});
 async function diagnostics(code, filePath = "src/http.ts") {
   const [result] = await eslint.lintText(code, { filePath });
   assert.ok(result);
