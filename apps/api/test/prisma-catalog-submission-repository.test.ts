@@ -6,9 +6,9 @@ import { afterAll, describe, expect, it } from "vitest";
 import { submitRestaurantWithFirstLocation } from "../src/catalog-submission.js";
 import { PrismaCatalogSubmissionRepository } from "../src/prisma-catalog-submission-repository.js";
 
-process.env.DATABASE_URL ??= "postgresql://tasteapp:tasteapp@localhost:5432/tasteapp_dev";
+import { integrationEnabled } from "./integration-database.js";
 
-const runDatabaseIntegrationTests = process.env.TASTEAPP_RUN_DB_INTEGRATION_TESTS === "1";
+const runDatabaseIntegrationTests = integrationEnabled();
 const prisma = runDatabaseIntegrationTests ? new PrismaClient() : null;
 const repository = prisma ? new PrismaCatalogSubmissionRepository(prisma) : null;
 const createdSubmitterIds: string[] = [];

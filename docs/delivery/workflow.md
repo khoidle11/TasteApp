@@ -23,19 +23,9 @@ The required GitHub Actions check for `main` is:
 
 - `Install, lint, typecheck, test, and build`
 
-That job runs:
+After a frozen install, CI runs `pnpm run uat`. Use the same gate locally with Bash, Node 24, pnpm 9.15.4 and Docker. Each run creates one disposable Postgres 16 container with a random loopback port, generated password and temporary data volume in memory. It overrides the database URLs, disables live Clerk and Google credentials for this run, generates Prisma Client and applies all migrations. It runs formatting, lint, type checks, tests including the project diagnostics, and builds. It then exercises the API integration tests and starts the built HTTP handler on a random loopback port with three synthetic Restaurant and Location pairs. The final assertions cover verified visibility, distance, invalid input and guest access. No real user account is needed.
 
-- `pnpm install --frozen-lockfile`
-- If `prisma/schema.prisma` exists, `pnpm run db:generate`
-- If `prisma/schema.prisma` exists, `pnpm run db:migrate:deploy` against disposable PostgreSQL
-- `pnpm run format:check`
-- `pnpm run lint`
-- `pnpm run typecheck`
-- `pnpm run test`
-- `TASTEAPP_RUN_DB_INTEGRATION_TESTS=1 pnpm --filter @tasteapp/api test`
-- `pnpm run build`
-
-Local contributors should run `pnpm run check` before opening a pull request.
+Each agent needs its own checkout for build output. Share the Docker engine. Do not start the persistent Compose services for UAT. Normal exit and handled failures remove the container. After a host crash, inspect `docker ps --filter label=tasteapp.uat=true` and confirm ownership before removing a stranded run. Use a trusted clean checkout without local environment files. The shell and application tasks run on the host. This is API acceptance coverage, with no hosted preview, native build or real provider login. See [agent review](agent-loop.md).
 
 ## Security And Dependency Guardrails
 
@@ -105,7 +95,7 @@ CI verifies committed migrations against a disposable PostgreSQL database before
 1. Install Node.js 24 LTS or newer.
 2. Enable Corepack: `corepack enable`.
 3. Install dependencies: `pnpm install`.
-4. Run the full local gate: `pnpm run check`.
+4. Start Docker and run `pnpm run uat`. For the workspace checks alone run `pnpm run check`.
 
 ## Local App Commands
 

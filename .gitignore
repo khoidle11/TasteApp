@@ -13,3 +13,5 @@ build/
 .expo/
 .next/
 coverage/
+
+.review-state/
