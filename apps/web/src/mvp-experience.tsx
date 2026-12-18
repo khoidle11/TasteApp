@@ -79,20 +79,32 @@ export type MvpPageKey =
   | "match"
   | "saved";
 
+export function findDemoCard(id: string): DishExperienceCard | undefined {
+  return demoCards.find((card) => card.id === id);
+}
+
 type MvpExperiencePageProps = {
   page: MvpPageKey;
   signedIn?: boolean;
+  detailCard?: DishExperienceCard;
 };
 
-export function MvpExperiencePage({ page, signedIn = false }: MvpExperiencePageProps) {
+export function MvpExperiencePage({ page, signedIn = false, detailCard }: MvpExperiencePageProps) {
   return (
     <main className="mvp-shell">
       <SiteNav signedIn={signedIn} />
+      <p role="status" className="body-copy">
+        Design preview using sample data. Rankings, reviews and controls are illustrative.
+      </p>
       <div className="mvp-container">
         {page === "home" ? <HomePage signedIn={signedIn} /> : null}
         {page === "search" ? <SearchPage signedIn={signedIn} /> : null}
         {page === "ranking" ? <RankingPage signedIn={signedIn} /> : null}
-        {page === "detail" ? <DetailPage signedIn={signedIn} /> : null}
+        {page === "detail" ? (
+          detailCard ? (
+            <DetailPage signedIn={signedIn} card={detailCard} />
+          ) : null
+        ) : null}
         {page === "restaurant" ? <RestaurantPage /> : null}
         {page === "review" ? <ReviewPage signedIn={signedIn} /> : null}
         {page === "contribute" ? <ContributionPage signedIn={signedIn} /> : null}
@@ -203,8 +215,7 @@ function RankingPage({ signedIn }: { signedIn: boolean }) {
   );
 }
 
-function DetailPage({ signedIn }: { signedIn: boolean }) {
-  const card = primaryCard;
+function DetailPage({ signedIn, card }: { signedIn: boolean; card: DishExperienceCard }) {
   return (
     <section className="detail-layout">
       <DishHero card={card} size="large" />
@@ -220,13 +231,10 @@ function DetailPage({ signedIn }: { signedIn: boolean }) {
           <span>{card.distanceLabel}</span>
           <span>{card.priceBand}</span>
         </div>
-        <p className="body-copy">
-          Rich broth, tender noodles, and a focused chili oil finish. The summary is evidence-led
-          and stays separate from the render.
-        </p>
+        <p className="body-copy">Sample highlights: {card.highlights.join(", ")}.</p>
         <div className="chip-row">
-          <Badge label="Emerging" tone="positive" />
-          <Badge label="Verified review evidence" tone="info" />
+          {card.state === "emerging" ? <Badge label="Emerging" tone="positive" /> : null}
+          <Badge label="Sample evidence" tone="info" />
         </div>
         <div className="action-bar">
           <Link className="button button-primary" href={signedIn ? "/saved" : "/sign-in"}>
@@ -413,7 +421,7 @@ function ReportPage({ signedIn }: { signedIn: boolean }) {
 function MatchPage() {
   return (
     <section className="page-section narrow-page">
-      <SectionHeading eyebrow="Group dish match" title="Pick a dish everyone can agree on" />
+      <SectionHeading eyebrow="Group dish match" title="Find a place for multiple dishes" />
       <p className="body-copy">
         Full matches lead. Partial matches stay secondary and are labeled so a convenience choice
         never pretends to be a perfect match.
@@ -421,7 +429,7 @@ function MatchPage() {
       <div className="match-card">
         <Badge label="Full match" tone="positive" />
         <h2>Spicy tonkotsu ramen</h2>
-        <p>Match score 0.92 · 4 of 4 diners selected this canonical dish.</p>
+        <p>Example only. A full match compares a place across the selected dishes.</p>
         <Link className="button button-primary" href="/dishes/spicy-tonkotsu-ramen/rankings">
           See ranking
         </Link>
