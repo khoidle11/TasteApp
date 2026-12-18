@@ -46,3 +46,11 @@ These rules bias toward caution over speed. For trivial tasks, use judgment.
 ## Verification and review
 
 Use [.agents/skills/taste-review/SKILL.md](.agents/skills/taste-review/SKILL.md) for implementation and PR review. See [the review loop](docs/delivery/agent-loop.md) for human decisions and rule authoring. After a frozen install, run `pnpm run uat` from one checkout per writer with Docker running. It includes `pnpm run check`, database integration and built API acceptance tests. Use `pnpm test:standards` for focused analyzer tests.
+
+## Scoped instructions
+
+Read every AGENTS.md along the path from the repository root to the files you edit, in order. More specific instructions apply only within their directory. Claude reads the matching CLAUDE.md, which imports the same AGENTS.md. Keep one source of rules.
+
+Read the relevant code and tests before making claims. Cite paths and observed checks in reviews. State uncertainty and never invent test results. Keep changes small and follow existing patterns. Use CONTEXT.md for domain terms and relevant ADRs for decisions.
+
+Consult a specialist when the change crosses their area. Assign one writer per branch, review the exact revision, fix material findings and verify again. Stop for unresolved decisions or repeated failures. Use trusted temporary UAT with synthetic data and CI for untrusted code. Capture verified bugs as regression tests.
