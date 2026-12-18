@@ -12,6 +12,6 @@ Privileged integrations (including AI, payments, email, moderation, storage sign
 
 ## Guardrail and audit
 
-`pnpm run check:client-secrets` rejects selected server-only credential names in mobile and web source. It is intentionally a narrow name-based check: it cannot detect every secret, aliases, runtime values, or direct provider calls. Review dependencies, bundles, configuration, and provider access when adding integrations.
+`pnpm run check:client-secrets` rejects selected server-only credential names in mobile and web source and in public-prefixed assignments in root and client `.env` files, including examples. The check reports variable names without their values. It is intentionally a narrow name-based check: it cannot detect every secret, aliases, runtime values, or direct provider calls. Review dependencies, bundles, configuration, and provider access when adding integrations.
 
 At this decision, mobile reads `EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY` and `EXPO_PUBLIC_TASTEAPP_API_URL`; the API reads `CLERK_SECRET_KEY`. The web/mobile source audit found no known private credential names. This does not prove deployed environment values or bundles are free of secrets.
