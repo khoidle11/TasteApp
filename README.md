@@ -86,13 +86,16 @@ Planned later stack additions:
 
 ## Architecture Direction
 
-TasteApp is planned as a TypeScript-first monorepo:
+TasteApp is a TypeScript-first monorepo with the current workspace split across:
 
-- `apps/mobile`: Expo React Native mobile app.
-- `apps/web`: Next.js web app.
-- `apps/api`: TypeScript backend exposing typed REST or tRPC-style use-case endpoints for MVP.
-- `packages/shared`: shared contracts and primitives when genuinely cross-context.
-- `infra`: AWS CDK infrastructure when the first AWS deployment is needed.
+- `apps/mobile`: Expo React Native mobile app shell.
+- `apps/web`: Next.js web app shell.
+- `apps/api`: TypeScript backend shell exposing typed REST or tRPC-style use-case endpoints for MVP.
+- `packages/contracts`: shared response schemas, DTOs, and other cross-app contracts.
+- `packages/tsconfig`: shared TypeScript base configs for workspace apps and packages.
+- `prisma`: Prisma schema and committed migrations for the shared application database.
+
+When the first AWS deployment surface exists, add an `infra` workspace for CDK rather than treating it as present today.
 
 Key decisions:
 
@@ -134,6 +137,14 @@ Prerequisites:
 - Node.js 24 LTS or newer
 - Corepack enabled. If `corepack enable` cannot write to `/usr/local/bin`, use `corepack enable --install-directory ~/.local/bin`.
 - pnpm 9. This repo pins pnpm through `packageManager` in `package.json`.
+
+Before running Prisma-backed commands or authenticated account flows, load the values from [.env.example](./.env.example) into your local environment. The current repo expects:
+
+- `DATABASE_URL` for the Docker-backed development database.
+- `TEST_DATABASE_URL` is documented for local configuration. Integration tests read `DATABASE_URL`; `pnpm run uat` sets both to its disposable database.
+- `CLERK_SECRET_KEY`, `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, and `EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY` when exercising Clerk-backed account flows in the API, web shell, or mobile shell.
+- `EXPO_PUBLIC_TASTEAPP_API_URL` when pointing the Expo mobile shell at the local API started by `pnpm --filter @tasteapp/api dev`.
+- `GOOGLE_MAPS_GEOCODING_API_KEY` when exercising typed `Search Location` fallback for list-first distance labels; device-coordinate searches can run without it.
 
 Setup:
 
@@ -209,7 +220,7 @@ docker compose down
 Local migration creation should happen from a feature branch:
 
 ```bash
-pnpm run db:migrate -- --name <migration-name>
+pnpm exec prisma migrate dev --schema prisma/schema.prisma --name <migration-name>
 pnpm run db:generate
 ```
 
@@ -221,7 +232,7 @@ The development workflow is pull-request based:
 
 1. Create a short-lived branch for the Linear issue.
 2. Install dependencies with `pnpm install`.
-3. Run `pnpm run check` locally before opening a PR.
+3. Run `pnpm run uat` locally with Docker before opening a PR.
 4. Open a PR into `main`.
 5. Let GitHub Actions run install, lint, typecheck, test, and build.
 
@@ -268,7 +279,7 @@ cost model, and rollback process are understood.
 
 ## Status
 
-This repo is currently in product and architecture planning. Implementation should begin after the MVP boundaries and core domain model are stable.
+Implementation is underway. API, web and mobile shells, catalog submissions, and location discovery exist. The full MVP and production deployment remain incomplete.
 
 ## Linear Project Links
 
