@@ -13,7 +13,7 @@
     "uat": "bash tools/uat/run.sh",
     "build": "pnpm run build:root && turbo run build",
     "build:root": "tsc -p tsconfig.build.json",
-    "check": "pnpm run format:check && pnpm run lint && pnpm run typecheck && pnpm run test && pnpm run build",
+    "check": "pnpm run check:client-secrets && pnpm run format:check && pnpm run lint && pnpm run typecheck && pnpm run test && pnpm run build",
     "db:generate": "prisma generate --schema prisma/schema.prisma",
     "db:migrate:deploy": "prisma migrate deploy --schema prisma/schema.prisma",
     "dev": "turbo run dev --parallel",
@@ -21,11 +21,12 @@
     "format:check": "prettier . --check",
     "lint": "pnpm run lint:root && turbo run lint",
     "lint:root": "eslint src test vitest.config.ts --max-warnings=0",
-    "test:standards": "node --test tools/standards/*.test.mjs",
+    "test:standards": "node --test tools/standards/*.test.mjs && node --test tools/check-client-secrets.test.mjs",
     "test": "pnpm run test:standards && pnpm run test:root && turbo run test",
     "test:root": "vitest run",
     "typecheck": "pnpm run typecheck:root && turbo run typecheck",
-    "typecheck:root": "tsc --noEmit"
+    "typecheck:root": "tsc --noEmit",
+    "check:client-secrets": "node tools/check-client-secrets.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
