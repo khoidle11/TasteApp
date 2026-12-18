@@ -42,3 +42,7 @@ These rules bias toward caution over speed. For trivial tasks, use judgment.
 - Pull request descriptions should include `Summary`, `What I changed`, `Test Plan`, `Edge Cases Considered`, and a 4-5 item SWE checklist covering scope, domain language, ADR impact, validation, and user-facing risks.
 - Do not add app, API, or infrastructure frameworks without recording or updating the relevant ADR.
 - Prefer vertical slices that keep domain behavior testable at bounded-context or application-service boundaries.
+
+## Verification and review
+
+Use [.agents/skills/taste-review/SKILL.md](.agents/skills/taste-review/SKILL.md) for implementation and PR review. See [the review loop](docs/delivery/agent-loop.md) for human decisions and rule authoring. After a frozen install, run `pnpm run uat` from one checkout per writer with Docker running. It includes `pnpm run check`, database integration and built API acceptance tests. Use `pnpm test:standards` for focused analyzer tests.

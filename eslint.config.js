@@ -1,3 +1,4 @@
+import taste from "./tools/standards/index.mjs";
 import js from "@eslint/js";
 import globals from "globals";
 import tseslint from "typescript-eslint";
@@ -14,6 +15,17 @@ export default tseslint.config(
       ".turbo/**",
       "eslint.config.js"
     ]
+  },
+  { plugins: { taste } },
+  {
+    files: ["apps/api/src/**/*.ts"],
+    ignores: ["apps/api/src/events.ts"],
+    rules: { "taste/safe-log": "error" }
+  },
+  {
+    files: ["apps/api/src/**/*.ts"],
+    ignores: ["apps/api/src/prisma-*-repository.ts"],
+    rules: { "taste/prisma-adapter": "error" }
   },
   js.configs.recommended,
   ...tseslint.configs.strictTypeChecked,

@@ -24,19 +24,24 @@ describe("Prisma migration pipeline", () => {
       "db:migrate:deploy": "prisma migrate deploy --schema prisma/schema.prisma"
     });
 
-    expect(ciWorkflow).toContain("postgres:");
-    expect(ciWorkflow).toContain("DATABASE_URL:");
-    expect(ciWorkflow).toContain("test -f prisma/schema.prisma");
-    expect(ciWorkflow).toContain("pnpm run db:generate");
-    expect(ciWorkflow).toContain("pnpm run db:migrate:deploy");
-    expect(ciWorkflow).toContain('TASTEAPP_RUN_DB_INTEGRATION_TESTS: "1"');
-    expect(ciWorkflow).toContain("pnpm --filter @tasteapp/api test");
-    expect(ciWorkflow.indexOf("- name: Apply committed Prisma migrations")).toBeLessThan(
-      ciWorkflow.indexOf("- name: Test")
-    );
-    expect(ciWorkflow.indexOf("- name: Apply committed Prisma migrations")).toBeLessThan(
-      ciWorkflow.indexOf("- name: Database integration tests")
-    );
+    expect(ciWorkflow).toContain("run: pnpm run uat");
+    expect(packageJson.scripts.uat).toBe("bash tools/uat/run.sh");
+    const uat = readRepositoryFile("tools/uat/run.sh");
+    expect(uat).toContain("postgres:16-alpine");
+    expect(uat).toContain("export DATABASE_URL=");
+    expect(uat).toContain("trap cleanup EXIT");
+    let previous = -1;
+    for (const step of [
+      "pnpm run db:generate",
+      "pnpm run db:migrate:deploy",
+      "pnpm run check",
+      "TASTEAPP_RUN_DB_INTEGRATION_TESTS=1 pnpm --filter @tasteapp/api test",
+      "node tools/uat/catalog.mjs"
+    ]) {
+      const current = uat.indexOf(step);
+      expect(current, step).toBeGreaterThan(previous);
+      previous = current;
+    }
 
     expect(deployWorkflow).toContain("pnpm run db:migrate:deploy");
     expect(deployWorkflow).toContain("test -f prisma/schema.prisma");
@@ -50,7 +55,7 @@ describe("Prisma migration pipeline", () => {
     expect(deliveryWorkflow).toContain("runs the narrow API database integration tests");
     expect(deliveryWorkflow).toContain("CD applies committed migrations");
 
-    const pipelineCommands = [ciWorkflow, deployWorkflow].join("\n");
+    const pipelineCommands = [ciWorkflow, uat, deployWorkflow].join("\n");
 
     expect(pipelineCommands).not.toMatch(/\bprisma migrate dev\b/);
     expect(pipelineCommands).not.toMatch(/\bprisma migrate reset\b/);
