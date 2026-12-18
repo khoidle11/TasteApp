@@ -38,3 +38,19 @@ export {
   type PublicCatalogRestaurantDto,
   type PublicCatalogRestaurantListResponse
 } from "./public-catalog.js";
+export {
+  CanonicalDishSearchResultsViewModelSchema,
+  DishExperienceCardSchema,
+  ExperienceStateSchema,
+  HomeViewModelSchema,
+  RestaurantDishDetailViewModelSchema,
+  RestaurantDishRankingViewModelSchema,
+  RestaurantPageViewModelSchema,
+  type CanonicalDishSearchResultsViewModel,
+  type DishExperienceCard,
+  type ExperienceState,
+  type HomeViewModel,
+  type RestaurantDishDetailViewModel,
+  type RestaurantDishRankingViewModel,
+  type RestaurantPageViewModel
+} from "./mvp-experience.js";

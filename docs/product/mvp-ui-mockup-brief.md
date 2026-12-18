@@ -7,11 +7,82 @@ This brief describes the visual direction and interface mockups needed before Ta
 
 ## Creative Direction
 
-TasteApp should feel like a playful, glossy, skeuomorphic food-ranking app where dishes are tactile hero objects, rankings are clean and trustworthy, and every major action feels light, rounded, and appetizing.
+The final direction is **tactile food editorial**: glossy 3D dish heroes paired with a quiet, high-confidence ranking interface. TasteApp should feel appetizing and distinctive without making the interface compete with the food or the evidence behind a ranking.
 
-Use skeuomorphism as a direction, but not as a literal retro interface. The app should borrow real-world food texture, glossy depth, rounded physical surfaces, and collectible 3D dish objects while keeping the UI modern, readable, and fast. Think more colorful and food-forward than the skeuomorphism reference, more playful than Apple, cleaner and less busy than Samsung, with some Rivian-like restraint: calm controls, clear hierarchy, and premium physicality.
+The 3D objects borrow from skeuomorphism—real food texture, rounded physical surfaces, gloss, and depth—but the controls stay modern, legible, and fast. Use the visual restraint of the Rivian reference for navigation and hierarchy, and the food-forward energy of the 3D reference for dish moments. This is not a retro interface and it is not neumorphism: avoid pressed-in controls, low-contrast embossed surfaces, decorative chrome, or shadows that make text harder to read.
 
-Avoid describing the style as neumorphic. The target is not pressed-in controls or low-contrast embossed surfaces. The target is glossy 3D food, soft card depth, bold dish heroes, floating bars, and warm tactile surfaces.
+The product promise comes before the style. A user should understand the dish, the place, the rank, the distance, and the reason to trust the result before noticing the visual treatment.
+
+## Design Critique And Recommendation
+
+### What the current direction gets right
+
+- It gives TasteApp a memorable identity instead of defaulting to a generic restaurant-review feed.
+- It correctly makes the dish the hero object and keeps the RestaurantDish—not the restaurant overall—as the unit of comparison.
+- Rounded surfaces, coral actions, and physical food objects are emotionally appropriate for craving-led discovery.
+- The brief already protects important product truths: list-first discovery, visible distance tradeoffs, Emerging states, food-quality evidence, and plain-language copy.
+
+### Where the current direction is underspecified
+
+- “Glossy 3D skeuomorphic” is a mood, not a system. Without rules for scale, frequency, contrast, and state behavior, every screen can become a different visual experiment.
+- The brief describes the hero more precisely than the ranking card. That risks making the app beautiful at the top of the page but slow to scan when users compare several dishes.
+- There are no concrete tokens for color, type, spacing, radius, elevation, or motion, so frontend work would still require too much interpretation.
+- The current direction does not say when to omit imagery. A 3D render in every row would add payload, visual noise, and production cost without helping comparison.
+- Accessibility, reduced motion, low-data behavior, keyboard focus, and text-over-image rules are absent. These are product-quality requirements, not polish.
+- “Skeuomorphic” can pull designers toward decorative surfaces. The safer implementation target is a calm editorial utility layer with tactile food accents.
+
+### How I would design it from goal and audience alone
+
+If the only inputs were “help people find the best version of a dish nearby” and “serve food seekers, reviewers, and contributors,” I would start with a warm editorial utility product:
+
+1. **Craving speed:** one dominant search action, fast scan patterns, short labels, and location context that never hides the food-quality rank.
+2. **Decision confidence:** rank, distance, price, review count, Emerging state, and a short “why people like it” summary are visually prior to decoration.
+3. **Food desire:** one expressive dish image or render creates appetite and memory on the home, selected-result, and detail surfaces.
+4. **Contribution momentum:** forms feel like helping fill a missing menu, not operating a database; one idea per screen, clear progress, and friendly confirmation.
+5. **Trust without bureaucracy:** reports, unverified submissions, and thin evidence are calm, explicit, and never hidden behind a polished visual.
+
+That approach is less visually maximal than the current reference, but it is easier to scan, more resilient with incomplete catalog data, cheaper to ship, and safer for accessibility. The recommendation is therefore to keep the 3D food identity while making the UI itself restrained: **glossy dish, quiet interface**.
+
+### Final visual rules
+
+- Use 3D food prominently on Home/Search hero moments, selected ranking cards, RestaurantDish Detail, and Group Dish Match highlights. Use small crops or no image in dense lists, forms, reports, and moderation states.
+- Keep the first scan order consistent: dish name → restaurant/location → rank or match label → distance/price → food highlights → action.
+- Use one primary accent family (tomato/coral) for actions and one evidence accent family (gold/green) for food highlights. Do not let every status become a new saturated color.
+- Reserve dark glossy panels for a single hero or selected moment. Do not use dark panels for the entire ranking page or for long-form forms.
+- Use no more than two elevation levels: raised cards and floating action bars. Borders and spacing should do most of the separation work.
+- Never place essential text directly over a detailed render. Use a solid or translucent scrim with tested contrast, or place the text in a separate surface.
+- Treat `#1`, `Emerging`, `Nearby`, `Best Value`, `Chain candidate`, `Unverified`, and verification states as semantic labels with consistent anatomy, not decorative stickers.
+- Every interactive control needs default, pressed, focus, disabled, loading, success, and error behavior where relevant. Provide reduced-motion behavior for floating bars, hero transitions, and 3D motion.
+
+### Starter tokens for the final system
+
+These values are a starting contract for Figma and frontend; they should be represented as named variables/tokens rather than copied as one-off values.
+
+| Token group       | Starter values                              | Use                                                             |
+| ----------------- | ------------------------------------------- | --------------------------------------------------------------- |
+| Canvas / surfaces | `#FFF9F4`, `#FFFFFF`, `#FFF0E8`             | Warm page canvas, cards, selected surfaces                      |
+| Ink               | `#211C18`, `#6D625A`, `#A0958C`             | Primary, secondary, and disabled text                           |
+| Action            | `#B83D37`, `#E65C52`, `#FFE4DF`             | Accessible primary action, illustration coral, soft action tint |
+| Evidence          | `#D18A24`, `#2F7A58`, `#E8F3EC`             | Value/quality highlights, positive evidence, positive tint      |
+| Trust / risk      | `#325D8C`, `#B42318`, `#FDECEC`             | Informational state, report/error state, error tint             |
+| Type scale        | `32/38`, `24/30`, `18/24`, `16/24`, `13/18` | Display, title, section, body, caption                          |
+| Shape             | `12`, `18`, `28` radius                     | Controls, cards, hero surfaces                                  |
+| Spacing           | 4 px base; 8/12/16/24/32/48                 | Consistent rhythm across mobile and web                         |
+| Elevation         | `card`, `floating` only                     | Two named shadows; no ad-hoc shadow values                      |
+
+The primary action color must be tested with white text in Figma and in code. If a surface does not meet contrast, use the darker action token for text and controls. Small text, focus rings, and status labels must not rely on color alone.
+
+### UR5 / final-design quality bar
+
+Treat the visual foundation as complete only when a new agent can build a screen without inventing visual rules. The handoff must include:
+
+- named Figma variables for color, type, spacing, radius, elevation, and motion;
+- component variants with anatomy and states, including empty, loading, error, signed-out, unverified, Emerging, and thin-data cases;
+- at least one mobile and one responsive web composition showing the same system at different densities;
+- a clear 3D asset placement rule and a no-asset fallback for every hero/list component;
+- annotated examples for ranking, Group Dish Match, review, contribution, report, and public SEO surfaces;
+- accessibility notes for contrast, focus, touch targets, reduced motion, alt text, and text-over-image behavior;
+- implementation names that map one-to-one to frontend primitives and page view models.
 
 ## Style Prompt
 

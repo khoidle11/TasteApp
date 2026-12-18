@@ -1,0 +1,559 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
+
+import { DishExperienceCardSchema, type DishExperienceCard } from "@tasteapp/contracts";
+
+const demoCards: DishExperienceCard[] = [
+  DishExperienceCardSchema.parse({
+    assetAltText: "Spicy tonkotsu ramen in a glossy bowl",
+    canonicalDishSlug: "spicy-tonkotsu-ramen",
+    distanceLabel: "0.8 mi",
+    hasAsset: false,
+    highlights: ["Rich broth", "Tender noodles", "Chili oil"],
+    id: "restaurant-dish-kizuki-ramen",
+    isSaved: false,
+    locationLabel: "Fremont",
+    name: "Spicy tonkotsu ramen",
+    priceBand: "$$",
+    rank: 1,
+    restaurantName: "Kizuki Ramen & Izakaya",
+    scoreLabel: "4.8 food quality",
+    state: "emerging"
+  }),
+  DishExperienceCardSchema.parse({
+    assetAltText: "Spicy tonkotsu ramen in a ceramic bowl",
+    canonicalDishSlug: "spicy-tonkotsu-ramen",
+    distanceLabel: "1.4 mi",
+    hasAsset: false,
+    highlights: ["Balanced tare", "Silky broth"],
+    id: "restaurant-dish-menya-musashi",
+    isSaved: true,
+    locationLabel: "Ballard",
+    name: "Spicy tonkotsu ramen",
+    priceBand: "$$",
+    rank: 2,
+    restaurantName: "Menya Musashi",
+    scoreLabel: "4.6 food quality",
+    state: "default"
+  }),
+  DishExperienceCardSchema.parse({
+    assetAltText: "Spicy tonkotsu ramen with scallions",
+    canonicalDishSlug: "spicy-tonkotsu-ramen",
+    distanceLabel: "2.1 mi",
+    hasAsset: false,
+    highlights: ["Generous portion", "Garlic-forward"],
+    id: "restaurant-dish-danbo",
+    isSaved: false,
+    locationLabel: "Capitol Hill",
+    name: "Spicy tonkotsu ramen",
+    priceBand: "$$",
+    rank: 3,
+    restaurantName: "Ramen Danbo",
+    scoreLabel: "4.4 food quality",
+    state: "thin-data"
+  })
+];
+
+function requireDemoCard(index: number): DishExperienceCard {
+  const card = demoCards[index];
+
+  if (!card) {
+    throw new Error(`Missing demo card at index ${String(index)}`);
+  }
+
+  return card;
+}
+
+const primaryCard = requireDemoCard(0);
+const savedCard = requireDemoCard(1);
+
+export type MvpPageKey =
+  | "home"
+  | "search"
+  | "ranking"
+  | "detail"
+  | "restaurant"
+  | "review"
+  | "contribute"
+  | "report"
+  | "match"
+  | "saved";
+
+type MvpExperiencePageProps = {
+  page: MvpPageKey;
+  signedIn?: boolean;
+};
+
+export function MvpExperiencePage({ page, signedIn = false }: MvpExperiencePageProps) {
+  return (
+    <main className="mvp-shell">
+      <SiteNav signedIn={signedIn} />
+      <div className="mvp-container">
+        {page === "home" ? <HomePage signedIn={signedIn} /> : null}
+        {page === "search" ? <SearchPage signedIn={signedIn} /> : null}
+        {page === "ranking" ? <RankingPage signedIn={signedIn} /> : null}
+        {page === "detail" ? <DetailPage signedIn={signedIn} /> : null}
+        {page === "restaurant" ? <RestaurantPage /> : null}
+        {page === "review" ? <ReviewPage signedIn={signedIn} /> : null}
+        {page === "contribute" ? <ContributionPage signedIn={signedIn} /> : null}
+        {page === "report" ? <ReportPage signedIn={signedIn} /> : null}
+        {page === "match" ? <MatchPage /> : null}
+        {page === "saved" ? <SavedPage signedIn={signedIn} /> : null}
+      </div>
+    </main>
+  );
+}
+
+function SiteNav({ signedIn }: { signedIn: boolean }) {
+  return (
+    <header className="site-nav">
+      <Link className="brand" href="/">
+        TasteApp
+      </Link>
+      <nav aria-label="Primary navigation">
+        <Link href="/dishes">Search dishes</Link>
+        <Link href="/dish-match">Group match</Link>
+        <Link href="/contribute">Contribute</Link>
+        <Link href={signedIn ? "/saved" : "/sign-in"}>{signedIn ? "Saved" : "Sign in"}</Link>
+      </nav>
+    </header>
+  );
+}
+
+function HomePage({ signedIn }: { signedIn: boolean }) {
+  return (
+    <>
+      <section className="hero-grid">
+        <div>
+          <p className="eyebrow">Dish-first discovery</p>
+          <h1>Find food worth the trip.</h1>
+          <p className="lede">
+            TasteApp keeps the dish, food-quality rank, distance, and trust evidence in the first
+            scan.
+          </p>
+          <SearchField />
+        </div>
+        <DishHero card={primaryCard} size="large" />
+      </section>
+      <section className="section-block" aria-labelledby="nearby-heading">
+        <SectionHeading id="nearby-heading" eyebrow="Near you" title="Top dishes in your orbit" />
+        <div className="card-grid">
+          {demoCards.slice(0, 2).map((card) => (
+            <RankCard card={card} key={card.id} />
+          ))}
+        </div>
+        {!signedIn ? (
+          <SignedOutNote action="Save a dish or write a review after you sign in." />
+        ) : null}
+      </section>
+    </>
+  );
+}
+
+function SearchPage({ signedIn }: { signedIn: boolean }) {
+  return (
+    <section className="page-section">
+      <SectionHeading eyebrow="Search" title="Canonical dishes, not noisy restaurant lists" />
+      <SearchField value="ramen" />
+      <div className="filter-row" aria-label="Search filters">
+        <FilterChip label="Within 5 miles" selected />
+        <FilterChip label="Best food quality" />
+        <FilterChip label="Open now" />
+      </div>
+      <p className="result-context">
+        3 canonical results near Fremont. Distance filters narrow visibility; they do not silently
+        change rank.
+      </p>
+      <div className="card-grid">
+        {demoCards.map((card) => (
+          <RankCard card={card} key={card.id} />
+        ))}
+      </div>
+      {!signedIn ? (
+        <SignedOutNote action="Browsing stays open. Sign in only when you save or review." />
+      ) : null}
+      <Link className="text-link" href="/contribute">
+        Can’t find the dish? Add a missing dish
+      </Link>
+    </section>
+  );
+}
+
+function RankingPage({ signedIn }: { signedIn: boolean }) {
+  return (
+    <section className="page-section">
+      <SectionHeading eyebrow="Canonical dish" title="Best spicy tonkotsu ramen" />
+      <div className="filter-row">
+        <FilterChip label="Food quality" selected />
+        <FilterChip label="Within 5 miles" />
+        <FilterChip label="Best value" />
+      </div>
+      <p className="result-context">
+        Food-quality rank stays visible when you apply a distance filter.
+      </p>
+      <div className="stack-list">
+        {demoCards.map((card) => (
+          <RankCard card={card} key={card.id} />
+        ))}
+      </div>
+      {!signedIn ? (
+        <SignedOutNote action="Sign in to save this ranking or review a RestaurantDish." />
+      ) : null}
+    </section>
+  );
+}
+
+function DetailPage({ signedIn }: { signedIn: boolean }) {
+  const card = primaryCard;
+  return (
+    <section className="detail-layout">
+      <DishHero card={card} size="large" />
+      <div>
+        <p className="eyebrow">RestaurantDish detail</p>
+        <h1>{card.name}</h1>
+        <p className="subhead">
+          {card.restaurantName} · {card.locationLabel}
+        </p>
+        <div className="score-line">
+          <strong>#{card.rank}</strong>
+          <span>{card.scoreLabel}</span>
+          <span>{card.distanceLabel}</span>
+          <span>{card.priceBand}</span>
+        </div>
+        <p className="body-copy">
+          Rich broth, tender noodles, and a focused chili oil finish. The summary is evidence-led
+          and stays separate from the render.
+        </p>
+        <div className="chip-row">
+          <Badge label="Emerging" tone="positive" />
+          <Badge label="Verified review evidence" tone="info" />
+        </div>
+        <div className="action-bar">
+          <Link className="button button-primary" href={signedIn ? "/saved" : "/sign-in"}>
+            {signedIn ? "Save dish" : "Sign in to save"}
+          </Link>
+          <Link className="button button-secondary" href="/reviews/new">
+            Review
+          </Link>
+          <Link className="button button-quiet" href="/reports/new">
+            Report
+          </Link>
+        </div>
+      </div>
+      <div className="review-panel">
+        <SectionHeading eyebrow="Reviews" title="What people noticed" />
+        <p className="body-copy">
+          Taste, value, portion, temperature, and ingredient quality stay explicit so an average
+          never hides the evidence.
+        </p>
+        <Link className="text-link" href="/reviews/new">
+          Add your review
+        </Link>
+      </div>
+    </section>
+  );
+}
+
+function RestaurantPage() {
+  return (
+    <section className="page-section">
+      <SectionHeading eyebrow="Restaurant" title="Kizuki Ramen & Izakaya" />
+      <p className="subhead">Fremont · Seattle, WA</p>
+      <div className="location-strip">
+        <span className="badge badge-info">1 location</span>
+        <span>
+          Known RestaurantDishes are listed below; this page never implies an overall Restaurant
+          rank.
+        </span>
+      </div>
+      <h2>Known dishes</h2>
+      <div className="card-grid">
+        {demoCards.slice(0, 2).map((card) => (
+          <RankCard card={card} key={card.id} />
+        ))}
+      </div>
+      <Link className="button button-secondary" href="/contribute">
+        Add missing dish
+      </Link>
+    </section>
+  );
+}
+
+function ReviewPage({ signedIn }: { signedIn: boolean }) {
+  return (
+    <FormPage eyebrow="Review" title="Tell the next diner what mattered">
+      {!signedIn ? (
+        <SignedOutNote action="Sign in is required to submit a review. Your draft can stay visible." />
+      ) : null}
+      <div className="form-grid">
+        <label>
+          Taste
+          <select defaultValue="">
+            <option value="" disabled>
+              Select a signal
+            </option>
+            <option>Excellent</option>
+            <option>Good</option>
+            <option>Needs work</option>
+          </select>
+        </label>
+        <label>
+          Value
+          <select defaultValue="">
+            <option value="" disabled>
+              Select a signal
+            </option>
+            <option>Worth it</option>
+            <option>Fair</option>
+            <option>Not worth it</option>
+          </select>
+        </label>
+        <label>
+          Portion
+          <select defaultValue="">
+            <option value="" disabled>
+              Select a signal
+            </option>
+            <option>Generous</option>
+            <option>Balanced</option>
+            <option>Light</option>
+          </select>
+        </label>
+        <label>
+          Temperature
+          <select defaultValue="">
+            <option value="" disabled>
+              Select a signal
+            </option>
+            <option>Served right</option>
+            <option>Too cool</option>
+            <option>Too hot</option>
+          </select>
+        </label>
+        <label className="full-field">
+          What should another diner know?
+          <textarea placeholder="Keep it specific and kind." rows={5} />
+        </label>
+      </div>
+      <button className="button button-primary" disabled={!signedIn} type="button">
+        Submit review
+      </button>
+    </FormPage>
+  );
+}
+
+function ContributionPage({ signedIn }: { signedIn: boolean }) {
+  return (
+    <FormPage eyebrow="Contribute" title="Help complete the food graph">
+      {!signedIn ? (
+        <SignedOutNote action="Sign in before a contribution is submitted. New catalog facts begin unverified." />
+      ) : null}
+      <div className="form-grid">
+        <label>
+          Contribution type
+          <select defaultValue="Restaurant">
+            <option>Restaurant</option>
+            <option>Location</option>
+            <option>Canonical Dish</option>
+            <option>Menu Item</option>
+            <option>RestaurantDish</option>
+          </select>
+        </label>
+        <label>
+          Name
+          <input placeholder="What is missing?" />
+        </label>
+        <label className="full-field">
+          Evidence or source
+          <input placeholder="A menu, map link, or first-hand context" />
+        </label>
+      </div>
+      <p className="form-help">
+        Submission nudges are contextual. Duplicate candidates and unverified facts are surfaced
+        before success.
+      </p>
+      <button className="button button-primary" disabled={!signedIn} type="button">
+        Submit contribution
+      </button>
+    </FormPage>
+  );
+}
+
+function ReportPage({ signedIn }: { signedIn: boolean }) {
+  return (
+    <FormPage eyebrow="Trust & safety" title="Report a problem with this dish">
+      {!signedIn ? (
+        <SignedOutNote action="Sign in to submit a report. Public browsing remains available." />
+      ) : null}
+      <div className="form-grid">
+        <label>
+          Reason
+          <select defaultValue="">
+            <option value="" disabled>
+              Select a reason
+            </option>
+            <option>Wrong dish</option>
+            <option>Wrong location</option>
+            <option>Outdated menu</option>
+            <option>Review integrity</option>
+          </select>
+        </label>
+        <label className="full-field">
+          Details
+          <textarea placeholder="What should the review team verify?" rows={5} />
+        </label>
+      </div>
+      <button className="button button-primary" disabled={!signedIn} type="button">
+        Send report
+      </button>
+    </FormPage>
+  );
+}
+
+function MatchPage() {
+  return (
+    <section className="page-section narrow-page">
+      <SectionHeading eyebrow="Group dish match" title="Pick a dish everyone can agree on" />
+      <p className="body-copy">
+        Full matches lead. Partial matches stay secondary and are labeled so a convenience choice
+        never pretends to be a perfect match.
+      </p>
+      <div className="match-card">
+        <Badge label="Full match" tone="positive" />
+        <h2>Spicy tonkotsu ramen</h2>
+        <p>Match score 0.92 · 4 of 4 diners selected this canonical dish.</p>
+        <Link className="button button-primary" href="/dishes/spicy-tonkotsu-ramen/rankings">
+          See ranking
+        </Link>
+      </div>
+      <div className="match-card match-card-muted">
+        <Badge label="Partial match" tone="info" />
+        <h2>Shoyu ramen</h2>
+        <p>Shown after full matches with the partial-match label intact.</p>
+      </div>
+    </section>
+  );
+}
+
+function SavedPage({ signedIn }: { signedIn: boolean }) {
+  return (
+    <section className="page-section">
+      <SectionHeading
+        eyebrow="Saved"
+        title={signedIn ? "Your saved dishes" : "Save dishes after sign in"}
+      />
+      {signedIn ? (
+        <RankCard card={savedCard} />
+      ) : (
+        <SignedOutNote action="Sign in to keep a short list of dishes worth revisiting." />
+      )}
+    </section>
+  );
+}
+
+function FormPage({
+  children,
+  eyebrow,
+  title
+}: {
+  children: ReactNode;
+  eyebrow: string;
+  title: string;
+}) {
+  return (
+    <section className="page-section narrow-page">
+      <SectionHeading eyebrow={eyebrow} title={title} />
+      {children}
+    </section>
+  );
+}
+
+function SectionHeading({ eyebrow, id, title }: { eyebrow?: string; id?: string; title: string }) {
+  return (
+    <div className="section-heading">
+      {eyebrow ? <p className="eyebrow">{eyebrow}</p> : null}
+      <h2 id={id}>{title}</h2>
+    </div>
+  );
+}
+
+function SearchField({ value = "" }: { value?: string }) {
+  return (
+    <label className="search-field">
+      <span className="sr-only">Search for a dish</span>
+      <input defaultValue={value} placeholder="What are you craving?" />
+      <span aria-hidden="true">⌕</span>
+    </label>
+  );
+}
+
+function FilterChip({ label, selected = false }: { label: string; selected?: boolean }) {
+  return (
+    <button className={`filter-chip${selected ? " filter-chip-selected" : ""}`} type="button">
+      {label}
+    </button>
+  );
+}
+
+function RankCard({ card }: { card: DishExperienceCard }) {
+  return (
+    <article className="rank-card">
+      <DishHero card={card} size="small" />
+      <div className="rank-card-body">
+        <div className="rank-card-heading">
+          <div>
+            <h3>{card.name}</h3>
+            <p>
+              {card.restaurantName} · {card.locationLabel}
+            </p>
+          </div>
+          {card.rank ? <strong className="rank-number">#{card.rank}</strong> : null}
+        </div>
+        <div className="meta-line">
+          <span>{card.scoreLabel}</span>
+          <span>{card.distanceLabel ?? "Distance unavailable"}</span>
+          <span>{card.priceBand}</span>
+        </div>
+        <div className="chip-row">
+          {card.state === "emerging" ? <Badge label="Emerging" tone="positive" /> : null}
+          {card.isSaved ? <Badge label="Saved" tone="info" /> : null}
+        </div>
+        <p className="highlights">{card.highlights.join(" · ")}</p>
+        <Link className="text-link" href={`/restaurant-dishes/${card.id}`}>
+          View dish detail
+        </Link>
+      </div>
+    </article>
+  );
+}
+
+function DishHero({ card, size }: { card: DishExperienceCard; size: "small" | "large" }) {
+  return (
+    <div
+      aria-label={card.assetAltText}
+      className={`dish-hero dish-hero-${size}${card.hasAsset ? " dish-hero-image" : ""}`}
+      role="img"
+    >
+      {!card.hasAsset ? (
+        <>
+          <span className="fallback-plate" />
+          <span className="fallback-dish" />
+          <span className="fallback-highlight" />
+        </>
+      ) : null}
+      {!card.hasAsset ? <span className="fallback-label">No asset yet</span> : null}
+    </div>
+  );
+}
+
+function Badge({ label, tone }: { label: string; tone: "positive" | "info" | "gold" | "error" }) {
+  return <span className={`badge badge-${tone}`}>{label}</span>;
+}
+
+function SignedOutNote({ action }: { action: string }) {
+  return (
+    <p className="state-note state-note-info">
+      <strong>Signed-out browsing:</strong> {action}
+    </p>
+  );
+}
