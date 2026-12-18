@@ -98,6 +98,18 @@ model Location {
   @@map("locations")
 }
 
+model MissingPlaceSuggestion {
+  id            String   @id @default(uuid()) @db.Uuid
+  name          String
+  googleMapsUrl String
+  websiteUrl    String?
+  reviewState   String   @default("pending")
+  createdAt     DateTime @default(now())
+
+  @@index([reviewState, createdAt])
+  @@map("missing_place_suggestions")
+}
+
 model GeocodingCacheEntry {
   id              String   @id @default(uuid()) @db.Uuid
   providerId      String
@@ -112,16 +124,4 @@ model GeocodingCacheEntry {
 
   @@unique([providerId, normalizedQuery])
   @@map("geocoding_cache_entries")
-}
-
-model MissingPlaceSuggestion {
-  id            String   @id @default(uuid()) @db.Uuid
-  name          String
-  googleMapsUrl String
-  websiteUrl    String?
-  reviewState   String   @default("pending")
-  createdAt     DateTime @default(now())
-
-  @@index([reviewState, createdAt])
-  @@map("missing_place_suggestions")
 }

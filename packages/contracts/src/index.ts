@@ -1,3 +1,4 @@
+export { MissingPlaceInputSchema, type MissingPlaceInput } from "./missing-place-suggestion.js";
 export {
   CurrentTasteAppUserResponseSchema,
   TasteAppUserDtoSchema,
@@ -54,5 +55,3 @@ export {
   type RestaurantDishRankingViewModel,
   type RestaurantPageViewModel
 } from "./mvp-experience.js";
-
-export { MissingPlaceInputSchema, type MissingPlaceInput } from "./missing-place-suggestion.js";
