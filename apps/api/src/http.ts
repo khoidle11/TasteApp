@@ -1,3 +1,9 @@
+import {
+  MissingPlaceInputSchema,
+  type MissingPlaceRepository
+} from "./missing-place-suggestion.js";
+import { prismaMissingPlaceRepository } from "./prisma-missing-place-repository.js";
+import { createHash } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
 
 import {
@@ -45,6 +51,9 @@ type RouteRequestOptions = {
   geocodingProvider?: GeocodingProvider;
   logger?: EventLogger;
   rateLimiter?: RateLimiter;
+  missingPlaceRepository?: MissingPlaceRepository;
+  missingPlaceEnabled?: boolean;
+  clientAddress?: string;
 };
 
 class RequestBodyTooLargeError extends Error {
@@ -89,6 +98,27 @@ export async function routeRequest(
   const logger = options.logger ?? events;
   const rateLimiter = options.rateLimiter ?? inMemoryRateLimiter;
   const parsedUrl = parseRequestUrl(url);
+
+  if (method === "POST" && parsedUrl.pathname === "/v1/missing-place-suggestions") {
+    if (!(options.missingPlaceEnabled ?? process.env.TASTEAPP_MISSING_PLACE_ENABLED === "true")) {
+      return { body: { error: "Not found" }, statusCode: 404 };
+    }
+    if (!options.clientAddress)
+      return { body: { error: "Client address unavailable" }, statusCode: 503 };
+    const key = createHash("sha256").update(options.clientAddress).digest("hex");
+    if (!rateLimiter.consume(`missing-place:${key}`, 5, 60 * 60 * 1000)) {
+      return { body: { error: "Too many requests" }, statusCode: 429 };
+    }
+    const parsed = MissingPlaceInputSchema.safeParse(options.body);
+    if (!parsed.success) return { body: { error: "Invalid place suggestion" }, statusCode: 400 };
+    try {
+      await (options.missingPlaceRepository ?? prismaMissingPlaceRepository).create(parsed.data);
+      return { body: { message: "Suggestion received for review" }, statusCode: 201 };
+    } catch {
+      logger.error("submission.failed");
+      return { body: { error: "Internal server error" }, statusCode: 500 };
+    }
+  }
 
   if (method === "GET" && parsedUrl.pathname === "/health") {
     return {
@@ -304,6 +334,7 @@ async function handleRequestAsync(
 
   const result = await routeRequest(request.method, request.url, {
     authContext: authContext ?? undefined,
+    clientAddress: socketAddress(request.socket),
     body: request.method === "POST" ? await readJsonBody(request) : undefined
   });
 
@@ -428,3 +459,9 @@ class InMemoryRateLimiter implements RateLimiter {
 }
 
 const inMemoryRateLimiter = new InMemoryRateLimiter();
+
+function socketAddress(
+  socket: { remoteAddress: string | undefined } | undefined
+): string | undefined {
+  return socket?.remoteAddress;
+}
