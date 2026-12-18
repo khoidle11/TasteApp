@@ -80,6 +80,8 @@ type CapturedJsonResponse = {
 };
 
 function handleJsonRequest(options: JsonRequestOptions): Promise<CapturedJsonResponse> {
+  // The handler test supplies only the IncomingMessage fields it reads.
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment
   const request = Readable.from([options.body]) as IncomingMessage;
   request.headers = options.headers;
   request.method = options.method;
@@ -88,6 +90,8 @@ function handleJsonRequest(options: JsonRequestOptions): Promise<CapturedJsonRes
   let statusCode = 0;
 
   return new Promise((resolve) => {
+    // The handler test captures the response methods it calls.
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment
     const response = {
       end: (body: string) => {
         resolve({
