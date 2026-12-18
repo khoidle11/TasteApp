@@ -1,0 +1,47 @@
+name = "pm-skills-mcp"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+# Deploy with:  npx wrangler deploy
+# After deploy, Wrangler prints your URL (e.g. https://pm-skills-mcp.<you>.workers.dev).
+# Add that URL as an MCP / connector endpoint in ChatGPT, Claude.ai, or Cursor.
+
+# ── Optional: "Try Claude free, no key" (POST /try) — OFF until you enable it ──
+# Sponsors a few free Claude (Haiku) runs per visitor on YOUR key, hard-capped so
+# worst-case spend is bounded (default 5/IP/day, 300/day global). It FAILS CLOSED:
+# without BOTH the secret and the KV binding below, /try refuses and the playground
+# hides the option — nothing is ever spent unintentionally.
+#
+# To turn it on:
+#   1. npx wrangler kv namespace create TRY_KV
+#   2. paste the printed id below and uncomment the block
+#   3. npx wrangler secret put ANTHROPIC_API_KEY     # your Claude key
+#   4. npx wrangler deploy
+# Runs on a sponsor's credits (optional). A sponsor who gives API credit can serve the
+# free runs in place of your own key. All four secrets must be set, the id must be one
+# of the ids in SPONSOR_LINKS, and the address must be https, or it stays off and the
+# key above is used as before. The same caps apply. The page names the sponsor beside
+# each answer, and /stats/sponsors counts the answers by month.
+#   npx wrangler secret put SPONSOR_RUN_ID      # the sponsor's id, as in SPONSOR_LINKS
+#   npx wrangler secret put SPONSOR_RUN_BASE    # their OpenAI-compatible address, ending /v1
+#   npx wrangler secret put SPONSOR_RUN_KEY
+#   npx wrangler secret put SPONSOR_RUN_MODEL
+# Not yet run against a real sponsor endpoint.
+# Tune caps in src/index.js (the TRY object). Kill switch without redeploy:
+#   npx wrangler secret put TRY_ENABLED   → enter: false
+#
+[[kv_namespaces]]
+binding = "TRY_KV"
+id = "6118d589c097433e9d09e0a63fbfba93"
+
+# ── Typed skill router + input guard (POST /route, guard on /try) ──
+# Backed by TypeSafe's Jev decision model, served here by Cloudflare Workers AI
+# through the binding below — no TypeSafe account or key needed; usage is billed
+# as Workers AI neurons (10,000/day free, then $0.011 per 1,000). Remove the [ai]
+# block to turn it off (then /route answers 503 and the /try guard fails open).
+# Alternative/override: npx wrangler secret put JEV_API_KEY (a TypeSafe sk-… key,
+# or a Vercel AI Gateway vck_… key); JEV_PROVIDER=workers-ai|typesafe|vercel forces one.
+# Badge: https://img.shields.io/endpoint?url=<this-worker>/route/badge
+[ai]
+binding = "AI"
+

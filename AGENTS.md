@@ -13,6 +13,13 @@ TasteApp is AI-dev driven. When evaluating complexity, consider what is hard for
 - When asked whether something is hard, distinguish AI execution complexity, human prompt complexity, domain complexity, and accidental tool/framework complexity.
 - Keep product behavior in domain/application services so API transport choices such as REST, tRPC, or future GraphQL stay replaceable.
 
+## Agent Skill Resources
+
+- TasteApp keeps a checked-in snapshot of frontend-oriented skill repositories in `tools/agent-skill-repos/`.
+- Before reviewing or implementing frontend work, search that directory for relevant `SKILL.md`, `REFERENCE.md`, `AGENTS.md`, or `CLAUDE.md` guidance and apply it alongside these notes.
+- Treat the bundled repositories as read-only reference material. Do not edit them as part of a product change; update them only through an explicit refresh with the source and commit recorded in `tools/agent-skill-repos/README.md`.
+- The bundle's README records source URLs, snapshot commits, exclusions, and refresh expectations.
+
 ## Agent Behavior
 
 These rules bias toward caution over speed. For trivial tasks, use judgment.

@@ -1,0 +1,38 @@
+{
+  "generatedAt": "2026-12-15T03:50:14.123Z",
+  "window": "7d",
+  "skills": [
+    {
+      "name": "youtube-script-writer",
+      "count": 2
+    },
+    {
+      "name": "meeting-notes",
+      "count": 2
+    },
+    {
+      "name": "process-documentation",
+      "count": 1
+    },
+    {
+      "name": "data-broker-removal",
+      "count": 1
+    },
+    {
+      "name": "model-selection-advisor",
+      "count": 1
+    },
+    {
+      "name": "substack-notes-scraper",
+      "count": 1
+    },
+    {
+      "name": "press-release",
+      "count": 1
+    },
+    {
+      "name": "grief-admin",
+      "count": 1
+    }
+  ]
+}

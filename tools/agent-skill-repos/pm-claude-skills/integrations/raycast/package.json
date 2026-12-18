@@ -1,0 +1,21 @@
+{
+  "$schema": "https://www.raycast.com/schemas/extension.json",
+  "name": "pm-skills",
+  "title": "PM Skills",
+  "description": "Search 526 professional AI skills, copy any SKILL.md into your clipboard, or open it in the free playground.",
+  "icon": "icon.png",
+  "author": "mohitagw15856",
+  "categories": ["Productivity", "Developer Tools"],
+  "license": "MIT",
+  "commands": [
+    {
+      "name": "search-skills",
+      "title": "Search PM Skills",
+      "description": "Find the right skill for the task in front of you.",
+      "mode": "view"
+    }
+  ],
+  "dependencies": { "@raycast/api": "^1.80.0" },
+  "devDependencies": { "@types/react": "^18.0.0", "typescript": "^5.0.0" },
+  "scripts": { "build": "ray build -e dist", "dev": "ray develop", "publish": "npx @raycast/api@latest publish" }
+}

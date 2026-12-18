@@ -1,0 +1,455 @@
+{
+  "_comment": "Workflow recipes — composite chains that run several skills in sequence, passing each output forward as context for the next. Single source of truth: consumed by the slash commands (commands/<command>.md), the MCP server (list_workflows/get_workflow), and WORKFLOWS.md. Each step names an existing skill in skills/<skill>/SKILL.md.",
+  "workflows": [
+    {
+      "id": "ship-a-feature",
+      "command": "/ship-a-feature",
+      "name": "Ship a Feature",
+      "lifecycle": "Discover → Decide → Build → Ship",
+      "summary": "Take a raw feature idea from fuzzy brief all the way to a launch plan, end to end.",
+      "steps": [
+        {
+          "skill": "ambiguity-resolver",
+          "produces": "a sharp problem statement and scoped boundaries",
+          "passes": "the framed problem"
+        },
+        {
+          "skill": "prd-template",
+          "produces": "a full PRD with goals, requirements, and success metrics",
+          "passes": "the PRD scope and metrics"
+        },
+        {
+          "skill": "rice-prioritisation",
+          "produces": "a RICE score positioning this work against alternatives",
+          "passes": "the priority and confidence"
+        },
+        {
+          "skill": "roadmap-narrative",
+          "produces": "where this sits on the roadmap and the story around it",
+          "passes": "the roadmap framing"
+        },
+        {
+          "skill": "go-to-market",
+          "produces": "a launch plan: audience, messaging, channels, and timeline",
+          "passes": null
+        }
+      ]
+    },
+    {
+      "id": "close-the-quarter",
+      "command": "/close-the-quarter",
+      "name": "Close the Quarter",
+      "lifecycle": "Measure → Communicate",
+      "summary": "Turn the quarter's raw numbers into a leadership-ready story and board deck.",
+      "steps": [
+        {
+          "skill": "metrics-framework",
+          "produces": "the metric tree and what actually moved",
+          "passes": "the key metric movements"
+        },
+        {
+          "skill": "churn-analysis",
+          "produces": "why customers left and what is avoidable",
+          "passes": "the retention findings"
+        },
+        {
+          "skill": "executive-update",
+          "produces": "a tight leadership briefing of the quarter",
+          "passes": "the headline narrative"
+        },
+        {
+          "skill": "board-deck-narrative",
+          "produces": "a slide-by-slide board deck storyline",
+          "passes": null
+        }
+      ]
+    },
+    {
+      "id": "launch-a-product",
+      "command": "/launch-a-product",
+      "name": "Launch a Product",
+      "lifecycle": "Decide → Ship",
+      "summary": "Go from competitive landscape to positioning to a fully checklisted launch and press release.",
+      "steps": [
+        {
+          "skill": "competitor-teardown",
+          "produces": "the competitive map and gaps to exploit",
+          "passes": "the positioning opportunity"
+        },
+        {
+          "skill": "product-positioning-doc",
+          "produces": "positioning, value props, and messaging pillars",
+          "passes": "the approved messaging"
+        },
+        {
+          "skill": "go-to-market",
+          "produces": "the GTM plan across audience and channels",
+          "passes": "the launch plan"
+        },
+        {
+          "skill": "product-launch-checklist",
+          "produces": "an owner-by-owner launch readiness checklist",
+          "passes": "the launch date and scope"
+        },
+        {
+          "skill": "press-release",
+          "produces": "the announcement press release",
+          "passes": null
+        }
+      ]
+    },
+    {
+      "id": "rescue-an-account",
+      "command": "/rescue-an-account",
+      "name": "Rescue an Account",
+      "lifecycle": "Measure → Communicate",
+      "summary": "Diagnose an at-risk customer and build the full save play through to renewal.",
+      "steps": [
+        {
+          "skill": "cs-health-scorecard",
+          "produces": "a health score with the specific risk drivers",
+          "passes": "the risk profile"
+        },
+        {
+          "skill": "churn-analysis",
+          "produces": "the root cause and whether the risk is avoidable",
+          "passes": "the diagnosis"
+        },
+        {
+          "skill": "cs-escalation-brief",
+          "produces": "an internal escalation brief for the save",
+          "passes": "the resolution plan"
+        },
+        {
+          "skill": "renewal-playbook",
+          "produces": "the renewal strategy and negotiation plan",
+          "passes": null
+        }
+      ]
+    },
+    {
+      "id": "run-discovery",
+      "command": "/run-discovery",
+      "name": "Run Discovery",
+      "lifecycle": "Discover → Decide",
+      "summary": "From a vague opportunity to validated insight and a prioritised next step.",
+      "steps": [
+        {
+          "skill": "ambiguity-resolver",
+          "produces": "a one-page problem brief from the fuzzy opportunity",
+          "passes": "the scoped question"
+        },
+        {
+          "skill": "discovery-interview-guide",
+          "produces": "a screener and discussion guide for user interviews",
+          "passes": "the research focus"
+        },
+        {
+          "skill": "user-research-synthesis",
+          "produces": "themes and insights from the research",
+          "passes": "the validated insights"
+        },
+        {
+          "skill": "rice-prioritisation",
+          "produces": "a ranked, defensible list of what to do next",
+          "passes": null
+        }
+      ]
+    },
+    {
+      "id": "repurpose",
+      "command": "/repurpose",
+      "name": "Repurpose Content",
+      "lifecycle": "One source → many platforms",
+      "summary": "Turn one blog post, video, or idea into a full platform-native content pack — thread, LinkedIn, newsletter, carousel, and short-form script — with sharpened hooks and a thumbnail concept.",
+      "steps": [
+        {
+          "skill": "content-repurposer",
+          "produces": "platform-native drafts for X, LinkedIn, newsletter, carousel and short-form video",
+          "passes": "the drafts and the core idea"
+        },
+        {
+          "skill": "hook-writer",
+          "produces": "stronger, scroll-stopping hooks for each piece",
+          "passes": "the winning hooks"
+        },
+        {
+          "skill": "thumbnail-creator",
+          "produces": "a thumbnail concept for the video version",
+          "passes": null
+        }
+      ]
+    },
+    {
+      "id": "launch-an-ai-feature",
+      "command": "/launch-an-ai-feature",
+      "name": "Launch an AI Feature",
+      "lifecycle": "Spec → Design → Evaluate → Budget → Document",
+      "summary": "Take an AI/LLM feature idea from a probabilistic-aware PRD through retrieval/agent design, an eval plan with a ship bar, a cost & latency budget, and a launch-ready model card.",
+      "steps": [
+        {
+          "skill": "ai-feature-prd",
+          "produces": "a PRD designed for a probabilistic system — uncertainty UX, guardrails, fallback, and a quality bar",
+          "passes": "the feature scope, stakes, and quality bar"
+        },
+        {
+          "skill": "rag-design-doc",
+          "produces": "the retrieval/generation design (chunking, retrieval, reranking, grounding, failure modes)",
+          "passes": "the system design and grounding approach"
+        },
+        {
+          "skill": "ai-eval-plan",
+          "produces": "an eval harness: datasets, rubrics, baselines, a ship threshold, and a regression gate",
+          "passes": "the metrics and the ship bar"
+        },
+        {
+          "skill": "llm-cost-latency-budget",
+          "produces": "per-request token math, model tiering, caching, p95 targets, and spend guardrails",
+          "passes": "the cost/latency envelope"
+        },
+        {
+          "skill": "model-card",
+          "produces": "a launch-ready model card: intended use, sliced eval, limitations, and a rollback trigger",
+          "passes": null
+        }
+      ]
+    },
+    {
+      "id": "grow-a-product",
+      "command": "/grow-a-product",
+      "name": "Grow a Product",
+      "lifecycle": "Diagnose → Experiment → Retain → Nurture",
+      "summary": "Turn a growth goal into a full-funnel diagnosis, a prioritised experiment backlog, a retention loop, and the lifecycle journeys that nurture users — a joined-up growth plan.",
+      "steps": [
+        {
+          "skill": "marketing-funnel-plan",
+          "produces": "a full-funnel map with the biggest leak identified and a 90-day focus",
+          "passes": "the focus stage and the metric to move"
+        },
+        {
+          "skill": "growth-experiment-backlog",
+          "produces": "a prioritised, properly-powered experiment backlog (ICE) against that stage",
+          "passes": "the top experiments and the target metric"
+        },
+        {
+          "skill": "retention-loop-design",
+          "produces": "a retention/engagement loop (trigger→action→reward→investment) and activation path",
+          "passes": "the loop and the habit milestone"
+        },
+        {
+          "skill": "lifecycle-crm-plan",
+          "produces": "behaviour-triggered lifecycle journeys that drive the loop, with holdouts and suppression",
+          "passes": null
+        }
+      ]
+    },
+    {
+      "id": "land-a-job",
+      "command": "/land-a-job",
+      "name": "Land a Job",
+      "lifecycle": "Decode → Research → Apply → Interview",
+      "summary": "Go after a specific role end to end: decode the job description, research the company, tailor your CV and cover letter to it, and prep for the interview — each step building on the last.",
+      "steps": [
+        {
+          "skill": "jd-decoder",
+          "produces": "what the posting really wants, your honest fit, and the keywords to mirror",
+          "passes": "the must-haves, your fit gaps, and the mirror-phrases"
+        },
+        {
+          "skill": "company-brief",
+          "produces": "a research brief — business model, trajectory, and the challenges this role would touch",
+          "passes": "the company context and likely challenges"
+        },
+        {
+          "skill": "job-application",
+          "produces": "an ATS-tailored CV summary and a cover letter aligned to the decoded requirements",
+          "passes": "the tailored positioning and the strongest proof points"
+        },
+        {
+          "skill": "interview-prep",
+          "produces": "a tailored prep pack — likely questions for this role and round, STAR answers, a story bank, and questions to ask",
+          "passes": null
+        }
+      ]
+    },
+    {
+      "id": "ship-an-mcp-server",
+      "command": "/ship-an-mcp-server",
+      "name": "Ship an MCP Server",
+      "lifecycle": "Spec → Audit → Price",
+      "summary": "Make your product genuinely usable by AI agents: spec the server, audit every agent-facing surface, and fix the pricing before agents break it.",
+      "steps": [
+        {
+          "skill": "mcp-server-spec",
+          "produces": "a task-shaped toolset with auth, gates, and the never-exposed list",
+          "passes": "the tool surface and safety boundaries"
+        },
+        {
+          "skill": "agent-readiness-audit",
+          "produces": "a six-surface readiness score with the failing artifacts quoted and a fix list",
+          "passes": "the readiness gaps that touch adoption"
+        },
+        {
+          "skill": "agent-era-pricing",
+          "produces": "a value-metric migration plan with fences and cannibalisation math",
+          "passes": "the pricing model agents will actually meet"
+        },
+        {
+          "skill": "human-in-the-loop-design",
+          "produces": "the approval surface for every gated action the server exposes",
+          "passes": "the oversight design"
+        }
+      ]
+    },
+    {
+      "id": "adopt-ai-properly",
+      "command": "/adopt-ai-properly",
+      "name": "Adopt AI Properly",
+      "lifecycle": "Policy → Roles → Proof",
+      "summary": "The org-side AI adoption arc: a policy people can follow, roles redesigned on purpose, reviews that still measure the human, and an audit that proves what paid.",
+      "steps": [
+        {
+          "skill": "ai-usage-policy",
+          "produces": "a one-page usable policy with the data traffic-light and decision log",
+          "passes": "the sanctioned-tools reality"
+        },
+        {
+          "skill": "role-redesign-for-ai",
+          "produces": "redesigned role charters with capacity deliberately reallocated",
+          "passes": "the new expectations per role"
+        },
+        {
+          "skill": "ai-assisted-performance-review",
+          "produces": "review criteria that measure judgment, verification, outcomes, and leverage",
+          "passes": "the evaluation frame"
+        },
+        {
+          "skill": "ai-roi-audit",
+          "produces": "per-tool keep/consolidate/cut verdicts with the measurement behind each number",
+          "passes": "the renewal decisions"
+        }
+      ]
+    },
+    {
+      "id": "design-review",
+      "command": "/design-review",
+      "name": "Design Review",
+      "lifecycle": "React → Measure → Diagnose → Hand over",
+      "summary": "Review a design end to end and finish with measured numbers rather than adjectives — every contrast ratio computed, and the fixes split into find-and-replace versus decisions somebody has to make.",
+      "steps": [
+        {
+          "skill": "design-critique",
+          "produces": "an honest read of intent versus execution, written before the measurements",
+          "passes": "what the design is trying to do"
+        },
+        {
+          "skill": "accessibility-audit",
+          "produces": "a WCAG audit with every contrast row computed rather than assessed",
+          "passes": "the measured failures and their nearest passing colours"
+        },
+        {
+          "skill": "design-system-audit",
+          "produces": "whether this is a one-off or a token problem underneath",
+          "passes": "the systemic findings"
+        },
+        {
+          "skill": "design-handoff-brief",
+          "produces": "the decisions, the measured values, and the open questions in buildable form",
+          "passes": "the handoff"
+        }
+      ]
+    },
+    {
+      "id": "cn-career-ladder",
+      "command": "/cn-career-ladder",
+      "name": "职场晋升线 (Chinese workplace: report to promotion)",
+      "lifecycle": "周报 → 复盘 → 年终总结 → 述职 → 晋升答辩",
+      "summary": "Turn a year of Chinese workplace notes into a promotion case: weekly reports, a 复盘, the year-end review, the 述职 deck and the defence.",
+      "steps": [
+        {
+          "skill": "cn-weekly-report",
+          "produces": "周报 that show results with numbers, risks and next steps",
+          "passes": "the results and numbers"
+        },
+        {
+          "skill": "cn-fupan",
+          "produces": "a 复盘 of the biggest project: goals, results, causes, lessons",
+          "passes": "the lessons and evidence"
+        },
+        {
+          "skill": "cn-year-end-review",
+          "produces": "the 年终总结: achievements ranked by impact, problems and next year's plan",
+          "passes": "the year's case"
+        },
+        {
+          "skill": "cn-shuzhi-deck",
+          "produces": "a 述职 deck outline, page by page, with a timed script",
+          "passes": "the deck and its claims"
+        },
+        {
+          "skill": "cn-promotion-defence",
+          "produces": "a level-gap analysis and a rehearsal of the committee's questions",
+          "passes": null
+        }
+      ]
+    },
+    {
+      "id": "cn-crossborder-launch",
+      "command": "/cn-crossborder-launch",
+      "name": "出海上新 (cross-border launch)",
+      "lifecycle": "选市场 → 选平台 → listing → 种草 → 直播",
+      "summary": "Take a Chinese product to an overseas marketplace: market choice, platform playbook, the listing, then the content that sells it.",
+      "steps": [
+        {
+          "skill": "chuhai-market-entry",
+          "produces": "a market-entry brief: which market first, why, and the risks",
+          "passes": "the target market and positioning"
+        },
+        {
+          "skill": "crossborder-platform-playbook",
+          "produces": "the platform choice (Temu, TikTok Shop, Amazon) and how to enter it",
+          "passes": "the platform and its rules"
+        },
+        {
+          "skill": "cross-border-listing",
+          "produces": "a localised listing: title, bullets, description and keywords",
+          "passes": "the selling points"
+        },
+        {
+          "skill": "xiaohongshu-note",
+          "produces": "a 小红书 note built on a real usage story, checked for restricted ad terms",
+          "passes": "the hook and proof points"
+        },
+        {
+          "skill": "livestream-sales-script",
+          "produces": "a livestream script with the pitch, objections and a compliance check",
+          "passes": null
+        }
+      ]
+    },
+    {
+      "id": "cn-campus-offer",
+      "command": "/cn-campus-offer",
+      "name": "校招拿 offer (campus recruitment)",
+      "lifecycle": "规划 → 简历 → 技术面",
+      "summary": "Plan the 秋招 or 春招 season, build a bilingual CV for the target companies, and drill the technical interviews.",
+      "steps": [
+        {
+          "skill": "cn-campus-recruitment",
+          "produces": "a season plan: timeline, target list, 网申 answers and how to compare offers",
+          "passes": "the target companies and roles"
+        },
+        {
+          "skill": "bilingual-cv-zh-en",
+          "produces": "a Chinese and English CV tailored to those roles",
+          "passes": "the CV's claims to defend"
+        },
+        {
+          "skill": "cn-tech-interview-drill",
+          "produces": "a technical interview drill: questions by round, model answers and feedback",
+          "passes": null
+        }
+      ]
+    }
+  ]
+}

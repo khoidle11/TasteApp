@@ -1,0 +1,365 @@
+{
+  "_comment": "Skill pairs that score as near-duplicates but are deliberately separate. Every entry is a reviewed decision — see docs/DEPRECATION.md, 'When not to deprecate'. Regenerate the report with `node scripts/skill-dupes.mjs`.",
+  "pairs": [
+    {
+      "a": "agent-scheduled-task-spec",
+      "b": "agent-spec",
+      "reason": "Name overlap only: agent-spec specifies a whole agent for builders, while this one writes a single recurring task for a consumer agent's built-in scheduler, with a silence rule and an end date."
+    },
+    {
+      "a": "open-house-plan",
+      "b": "the-open-house",
+      "reason": "Opposite sides of the same event: planning an open house as the seller's agent vs simulating one as the buyer being read by that agent."
+    },
+    {
+      "a": "parent-conference-prep",
+      "b": "parent-teacher-conference-prep",
+      "reason": "Opposite sides of the same meeting — the teacher preparing to run it vs the parent preparing to get information out of it."
+    },
+    {
+      "a": "go-to-market",
+      "b": "go-to-market-planner",
+      "reason": "Assets vs plan: one writes the launch collateral, the other sequences the launch itself."
+    },
+    {
+      "a": "code-review-checklist",
+      "b": "code-review-guide",
+      "reason": "Generating a checklist tailored to a change vs conducting the review with senior judgment."
+    },
+    {
+      "a": "ai-code-review",
+      "b": "code-review-guide",
+      "reason": "AI-authored code has its own failure modes (hallucinated APIs, plausible-but-wrong logic) that a general review guide does not cover."
+    },
+    {
+      "a": "code-review-guide",
+      "b": "infra-as-code-review",
+      "reason": "Terraform/CloudFormation review is a different risk surface from application-code review."
+    },
+    {
+      "a": "engineering-hiring-rubric",
+      "b": "hiring-rubric",
+      "reason": "Domain specialisation — technical interview scorecards vs a rubric for any role."
+    },
+    {
+      "a": "insurance-claim",
+      "b": "insurance-claim-appeal",
+      "reason": "Adjacent stages: filing the claim vs fighting a denial, which needs the denial reason and different evidence."
+    },
+    {
+      "a": "cold-email",
+      "b": "investor-cold-email",
+      "reason": "Investor outreach is traction-forward with a different ask structure from B2B sales outreach."
+    },
+    {
+      "a": "informational-interview-prep",
+      "b": "interview-prep",
+      "reason": "A career-advice chat you requested vs a job interview you are being assessed in."
+    },
+    {
+      "a": "expert-interview-prep",
+      "b": "interview-prep",
+      "reason": "Extracting knowledge from an expert vs being evaluated as a candidate."
+    },
+    {
+      "a": "interview-prep",
+      "b": "source-interview-prep",
+      "reason": "Journalistic source interviews, including hostile ones, are a different craft from job interviews."
+    },
+    {
+      "a": "interview-synthesis",
+      "b": "user-interview-synthesis",
+      "reason": "General interview note synthesis vs the product-discovery research pipeline; overlapping but separately maintained for their own audiences."
+    },
+    {
+      "a": "agent-incident-postmortem",
+      "b": "incident-postmortem",
+      "reason": "Agent incidents have failure modes (runaway tool use, shipped hallucinations) that a general postmortem does not prompt for."
+    },
+    {
+      "a": "agent-observability-spec",
+      "b": "agent-spec",
+      "reason": "Specifying an agent's behaviour before building vs specifying its tracing and alerting in production."
+    },
+    {
+      "a": "literature-review",
+      "b": "literature-review-builder",
+      "reason": "Academic researcher writing for publication vs a student building an argued review from a reading list."
+    },
+    {
+      "a": "meeting-prep-live",
+      "b": "meeting-prep-pack",
+      "reason": "Connector-backed twin — one reads the real Calendar event and linked docs, the other builds the pack from what you paste."
+    },
+    {
+      "a": "meeting-prep-live",
+      "b": "sop-meeting-prep",
+      "reason": "Name collision only: S&OP is supply-chain sales-and-operations planning, unrelated to general meeting prep."
+    },
+    {
+      "a": "offer-letter",
+      "b": "property-offer-letter",
+      "reason": "Name collision only: a job offer to a candidate vs a buyer's cover letter to a property seller."
+    },
+    {
+      "a": "async-decision-memo",
+      "b": "decision-memo",
+      "reason": "Running a decision asynchronously (read window, comment protocol, deadline) vs writing the memo itself."
+    },
+    {
+      "a": "car-lease-decoder",
+      "b": "lease-decoder",
+      "reason": "Name collision only: a car lease's money factor and cap cost vs a residential tenancy agreement."
+    },
+    {
+      "a": "car-lease-decoder",
+      "b": "used-car-decoder",
+      "reason": "Leasing terms vs reading a used-car listing before viewing it."
+    },
+    {
+      "a": "context-budget",
+      "b": "context-switch-budget",
+      "reason": "Name collision only: an LLM context window vs human attention fragmentation across a week."
+    },
+    {
+      "a": "email-triage",
+      "b": "email-triage-system",
+      "reason": "Triaging a live Gmail inbox down to what needs you vs installing a durable four-verb habit."
+    },
+    {
+      "a": "security-review",
+      "b": "vendor-security-review",
+      "reason": "Reviewing your own design vs assessing a third party and assigning a risk tier."
+    },
+    {
+      "a": "policy-drafter",
+      "b": "privacy-policy-drafter",
+      "reason": "An internal policy people follow vs an external, legally-shaped privacy notice."
+    },
+    {
+      "a": "second-opinion-request",
+      "b": "the-second-opinion",
+      "reason": "Name collision only: requesting a second medical opinion vs a thinking tool that argues against your own position."
+    },
+    {
+      "a": "care-decision-family-meeting",
+      "b": "decision-meeting-format",
+      "reason": "A family care decision with its own emotional dynamics vs a general decision-meeting format."
+    },
+    {
+      "a": "ai-assisted-performance-review",
+      "b": "performance-review",
+      "reason": "Judging performance when output is AI-assisted raises attribution questions a standard review does not."
+    },
+    {
+      "a": "design-critique",
+      "b": "figma-design-critique-pm",
+      "reason": "General UX critique frameworks vs a PM-lens critique run against a Figma file."
+    },
+    {
+      "a": "figma-design-brief",
+      "b": "figma-design-qa",
+      "reason": "Briefing a design before it exists vs QA-ing one that does."
+    },
+    {
+      "a": "figma-design-qa",
+      "b": "figma-design-review",
+      "reason": "Spec-conformance QA vs holistic design review."
+    },
+    {
+      "a": "figma-design-critique-pm",
+      "b": "figma-design-qa",
+      "reason": "Product-outcome critique vs implementation-fidelity QA."
+    },
+    {
+      "a": "pr-description-live",
+      "b": "pr-description-writer",
+      "reason": "Both are variants of pr-description; the -live twin reads the real diff via the GitHub connector."
+    },
+    {
+      "a": "build-my-memory-file",
+      "b": "memory-file-maintenance",
+      "reason": "Creating a memory file from scratch vs pruning and maintaining one that has drifted."
+    },
+    {
+      "a": "red-team-my-plan",
+      "b": "red-team-review",
+      "reason": "Stress-testing your own plan vs running a structured red-team review of someone else's."
+    },
+    {
+      "a": "acquirer-red-team",
+      "b": "red-team-my-plan",
+      "reason": "Modelling how an acquirer will attack your numbers in diligence vs general plan stress-testing."
+    },
+    {
+      "a": "pm-weekly-review",
+      "b": "weekly-review-ritual",
+      "reason": "A PM's weekly product review vs a personal GTD-style weekly ritual."
+    },
+    {
+      "a": "contract-review",
+      "b": "venue-contract-review",
+      "reason": "General contract review vs the venue-specific commercial exposure — minimum spend, attrition, cancellation ladder — that a general review does not look for."
+    },
+    {
+      "a": "discharge-summary",
+      "b": "physio-discharge-summary",
+      "reason": "A hospital inpatient discharge summary vs closing an outpatient physiotherapy episode against the goals set at assessment."
+    },
+    {
+      "a": "frontend-design",
+      "b": "frontend-design-pointer",
+      "reason": "This library's own UI-building skill vs a pointer to Anthropic's separate upstream skill of the same name: install command, fit and attribution only, no design guidance."
+    },
+    {
+      "a": "cn-year-end-review",
+      "b": "year-in-review",
+      "reason": "A Chinese employer's formal annual self-review (述职报告 / 年终总结) scored against OKR or KPI, vs a personal reflection on the year."
+    },
+    {
+      "a": "readme-benefit-writer",
+      "b": "readme-writer",
+      "reason": "Rewriting an existing README so each feature reads as a user benefit, with a Your data section, vs writing a complete README from scratch with badges, usage and install sections."
+    },
+    {
+      "a": "cn-medical-insurance-claim",
+      "b": "insurance-claim",
+      "reason": "China's public basic medical insurance (医保): scheme, local deductible and cap, cross-region registration and manual reimbursement, vs filing and escalating a claim with a private insurer."
+    },
+    {
+      "a": "cn-sop-writer",
+      "b": "sop-writer",
+      "reason": "A one-station shop-floor work instruction (作业指导书) for a Chinese factory, with key points and reasons, control-plan checks and photo placeholders, vs a formal business or office SOP."
+    },
+    {
+      "a": "crop-insurance-claim",
+      "b": "insurance-claim",
+      "reason": "Crop and livestock policies work differently from household and personal claims: index or area-based payouts on weather or yield triggers, field evidence before replanting, and enrolment through banks or cooperatives."
+    },
+    {
+      "a": "design-doc-review",
+      "b": "figma-design-review",
+      "reason": "Reviewing a written technical design document or RFC for irreversible decisions and failure cases, vs reviewing visual designs in a Figma file."
+    },
+    {
+      "a": "agent-design-review",
+      "b": "design-doc-review",
+      "reason": "Reviewing the design of an AI agent (tools, permissions, autonomy) vs reviewing any engineering design document or RFC."
+    },
+    {
+      "a": "agent-design-review",
+      "b": "agent-output-review",
+      "reason": "Reviewing how an agent is designed (tools, permissions, autonomy) before it runs, vs checking the work one agent actually produced after it ran."
+    },
+    {
+      "a": "agent-negotiation-brief",
+      "b": "agent-to-agent-brief",
+      "reason": "A brief for bargaining over price or terms with another party's agent, vs a brief for a routine exchange (booking, rescheduling, a support request) where nothing is negotiated and the risk is oversharing."
+    },
+    {
+      "a": "agent-subscription-audit",
+      "b": "subscription-audit",
+      "reason": "An audit of AI assistant and agent plans only, judged by what each was used for last month and where two plans do the same job, vs an audit of every recurring payment a person has."
+    },
+    {
+      "a": "agent-kill-switch-plan",
+      "b": "agent-switch-plan",
+      "reason": "Name overlap only: a runbook for stopping an agent quickly when it misbehaves, vs a plan for moving from one agent app to another."
+    },
+    {
+      "a": "agent-to-agent-brief",
+      "b": "parallel-agent-brief",
+      "reason": "A brief for one's own agent dealing with someone else's agent, vs a brief for running one job across several of one's own agents at once."
+    },
+    {
+      "a": "agent-fleet-cost-review",
+      "b": "agent-output-review",
+      "reason": "A company-level review of what each agent costs and returns, vs checking the correctness of one piece of work an agent produced."
+    },
+    {
+      "a": "agent-to-agent-brief",
+      "b": "cn-agent-errand-brief",
+      "reason": "A brief for an exchange with another party's agent, vs a brief for errands on mainland China platforms where verification codes, real-name checks and payment stay with the person."
+    },
+    {
+      "a": "fit-for-work-statement",
+      "b": "statement-of-work",
+      "reason": "Name collision only: wording a clinician's fit note about what a patient can do at work, vs a commercial statement of work that defines a project's scope and deliverables."
+    },
+    {
+      "a": "anz-arrival-setup-checklist",
+      "b": "arrival-setup",
+      "reason": "The general order of setup after moving to any country, vs the Australia and New Zealand chain with the named agencies (tax file or IRD number, super or KiwiSaver, Medicare)."
+    },
+    {
+      "a": "the-school-appeal",
+      "b": "uk-school-admission-appeal",
+      "reason": "Rehearsing against a simulated appeal panel, vs preparing the written case, evidence table and hearing script for a UK admission appeal."
+    },
+    {
+      "a": "complaint-letter",
+      "b": "uk-nhs-complaint-letter",
+      "reason": "A complaint to a company about a product or service, vs a complaint about NHS care with a clinical timeline, numbered questions and the route for each UK nation."
+    },
+    {
+      "a": "app-review-rejection-response",
+      "b": "review-response",
+      "reason": "Name overlap only: replying to an app store reviewer who rejected a build, vs replying to a customer's public review of a business."
+    },
+    {
+      "a": "cn-deposit-dispute-letter",
+      "b": "dispute-letter",
+      "reason": "A demand to a mainland China landlord or agency for a rental deposit, with the 12345 and mediation route, vs a letter disputing a charge, bill or credit-record error."
+    },
+    {
+      "a": "cn-graduate-offer-comparison",
+      "b": "offer-comparison",
+      "reason": "A fresh graduate's offers in mainland China (hukou, five insurances and housing fund, probation, the tripartite agreement), vs a four-year total-compensation model with equity vesting and 401(k)."
+    },
+    {
+      "a": "cn-second-opinion-brief",
+      "b": "the-second-opinion",
+      "reason": "Name collision only: a brief for a second doctor's opinion at a Chinese hospital, vs a debate partner that argues against your own leaning."
+    },
+    {
+      "a": "cn-official-account-content-calendar",
+      "b": "content-calendar",
+      "reason": "A topic schedule for one WeChat official account (push slots, headline and secondary articles, menu and keyword replies), vs a multi-channel content calendar for any brand."
+    },
+    {
+      "a": "cn-chuhai-first-hires-plan",
+      "b": "first-hire-plan",
+      "reason": "A Chinese company's first employees in an overseas market (employer of record or entity, local lead or expatriate), vs a small business deciding whether and how to make its first hire at all."
+    },
+    {
+      "a": "cn-cross-border-unit-economics",
+      "b": "unit-economics",
+      "reason": "Profit per order for a cross-border seller (landed cost, platform fees, freight, returns, exchange rate), vs CAC, LTV and payback for a business model."
+    },
+    {
+      "a": "cn-official-account-content-calendar",
+      "b": "cn-official-document",
+      "reason": "Name overlap on the word official only: a WeChat official account topic schedule, vs a formal government-style document (公文) laid out to GB/T 9704."
+    },
+    {
+      "a": "cn-xhs-note-data-review",
+      "b": "xiaohongshu-note",
+      "reason": "Reviewing how published Xiaohongshu notes performed and what to change, vs writing a new note."
+    },
+    {
+      "a": "cn-official-document",
+      "b": "cn-official-meeting-minutes",
+      "reason": "Laying out any formal document (通知, 请示, 报告, 函) to the format standard, vs turning a meeting's discussion into minutes that state decisions, owners and deadlines."
+    },
+    {
+      "a": "contract-red-flags",
+      "b": "law-epc-red-flag-review",
+      "reason": "An everyday contract a person is about to sign, vs a lawyer's first-pass risk read of an EPC or design-and-build contract (ground risk, liquidated damages, performance guarantees, caps)."
+    },
+    {
+      "a": "contract-review",
+      "b": "law-epc-red-flag-review",
+      "reason": "A general commercial contract review, vs the risk allocation points particular to EPC and design-and-build contracts."
+    }
+  ]
+}

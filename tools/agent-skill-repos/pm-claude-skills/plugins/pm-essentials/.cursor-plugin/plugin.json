@@ -1,0 +1,23 @@
+{
+  "name": "pm-essentials",
+  "displayName": "PM Skills: Essentials",
+  "version": "3.0.0",
+  "description": "Core skills to start with: PRD template, meeting notes and action items, stakeholder update, user research synthesis, competitive analysis, a decision journal, voice notes to a document, tracked changes in Word, a writing style fingerprint, and which-skill to find the rest",
+  "author": {
+    "name": "Mohit Aggarwal",
+    "email": "mohit15856@gmail.com"
+  },
+  "homepage": "https://github.com/mohitagw15856/pm-claude-skills",
+  "repository": "https://github.com/mohitagw15856/pm-claude-skills",
+  "license": "MIT",
+  "keywords": [
+    "product-management",
+    "prd",
+    "meeting-notes",
+    "stakeholder",
+    "user-research",
+    "competitive-analysis"
+  ],
+  "category": "productivity",
+  "skills": "./skills/"
+}

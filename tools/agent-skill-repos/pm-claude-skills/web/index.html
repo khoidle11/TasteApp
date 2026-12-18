@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google-site-verification" content="osZgdSLYnqidzCKt4CxjqAxo44OqGvlKi-Bmg0UmxFQ" />
+  <title>PM Skills — 1868 Professional Agent Skills for Claude, ChatGPT & Gemini | Free Playground</title>
+  <meta name="description" content="Run any of 1868 professional skills in your browser with your own Claude API key — or copy each one as a ready-made ChatGPT or Gemini prompt." />
+  <link rel="canonical" href="https://mohitagw15856.github.io/pm-claude-skills/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="PM Skills — 1868 Professional Agent Skills, free in your browser" />
+  <meta property="og:description" content="Open-source SKILL.md files that teach any AI to do professional work properly — PRDs, postmortems, lease decoding, salary negotiation. MIT licensed." />
+  <meta property="og:url" content="https://mohitagw15856.github.io/pm-claude-skills/" />
+  <meta property="og:image" content="https://mohitagw15856.github.io/pm-claude-skills/docs-assets/social-card.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="PM Skills — 1868 Professional Agent Skills, free in your browser" />
+  <meta name="twitter:image" content="https://mohitagw15856.github.io/pm-claude-skills/docs-assets/social-card.png" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "PM Skills",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Web, macOS, Windows, Linux",
+        "description": "An open-source library of 1868 professional Agent Skills — plain-markdown SKILL.md files that teach AI assistants (Claude, ChatGPT, Gemini, Cursor, Codex) to do professional tasks properly.",
+        "url": "https://mohitagw15856.github.io/pm-claude-skills/",
+        "downloadUrl": "https://github.com/mohitagw15856/pm-claude-skills",
+        "license": "https://opensource.org/licenses/MIT",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "author": { "@type": "Person", "name": "Mohit Aggarwal", "url": "https://github.com/mohitagw15856" }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What is PM Skills?",
+            "acceptedAnswer": { "@type": "Answer", "text": "PM Skills is an open-source library of 1868 Agent Skills — plain-markdown SKILL.md files that teach an AI assistant to do one professional task to a senior professional's standard, from writing a PRD to decoding a lease. Each skill bundles the framework, an output template, quality checks, and anti-patterns. MIT licensed; works with Claude, ChatGPT, Gemini, Cursor, and Codex." }
+          },
+          {
+            "@type": "Question",
+            "name": "Is PM Skills free?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Yes. All 1868 skills are MIT-licensed and free forever. The skills are markdown files; there is nothing to gate. Sponsors fund the playground's free model runs, not access." }
+          },
+          {
+            "@type": "Question",
+            "name": "Do I need an API key to use PM Skills?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Not to browse, read, install, or use skills inside a tool you already have such as Claude Code, ChatGPT, or Cursor. The playground serves a few sponsor-funded free runs a day; your own key is only needed for extras like running skills from CI." }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I install PM Skills?",
+            "acceptedAnswer": { "@type": "Answer", "text": "In Claude Code, type /plugin and search pm-skills, or run npx pm-claude-skills add and pick your tool — Cursor, Codex, Windsurf, ChatGPT, Gemini and more are supported. Skills can also be used over MCP with npx -y -p pm-claude-skills pm-claude-skills-mcp, or via pip install pm-skills for Python frameworks." }
+          },
+          {
+            "@type": "Question",
+            "name": "Does PM Skills work with local models?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Yes — skills are plain markdown any model can read, and the library ships a local-eval harness that scores skills against Ollama or LM Studio models using the same rubric as the public leaderboard, so you can verify which skills hold up on the model you run." }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="alternate" type="application/rss+xml" title="PM Skills — The Ledger (weekly)" href="feed.xml" />
+  <link rel="agent-skills" type="application/json" href=".well-known/agent-skills.json" />
+<link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.0/marked.min.js" integrity="sha384-NNQgBjjuhtXzPmmy4gurS5X7P4uTt1DThyevz4Ua0IVK5+kazYQI1W27JHjbbxQz" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.9/dist/purify.min.js" integrity="sha384-3HPB1XT51W3gGRxAmZ+qbZwRpRlFQL632y8x+adAqCr4Wp3TaWwCLSTAJJKbyWEK" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" integrity="sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H" crossorigin="anonymous"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="assets/product-notes.jpg" alt="Product Notes" class="brand-logo" />
+      <div class="brand-text">
+        <h1>Skill Playground</h1>
+        <p class="tagline" data-skill-count>1868 professional skills — run with your own key (or free, no key), or copy for ChatGPT &amp; Gemini.</p>
+      </div>
+    </div>
+    <div class="key-area">
+      <select id="provider" title="Model provider — start free with no credit card">
+        <option value="tryclaude">✨ Free, no key</option>
+        <option value="gemini">Gemini (free key)</option>
+        <option value="webllm">In-browser (no key)</option>
+        <option value="anthropic">Claude</option>
+        <option value="openai">OpenAI</option>
+        <option value="ollama">Ollama (local)</option>
+      </select>
+      <div class="key-field">
+        <input id="apiKey" type="password" placeholder="AIza… (free Google AI Studio key — no credit card)" autocomplete="off" spellcheck="false" / aria-label="AIza… (free Google AI Studio key — no credit card)">
+        <button id="keyToggle" type="button" class="show-toggle">Show</button>
+      </div>
+      <select id="model" title="Model">
+        <option value="gemini-2.0-flash">Gemini 2.0 Flash</option>
+      </select>
+      <button id="cmdkBtn" class="kbtn" type="button" title="Quick search (⌘K)">⌘K</button>
+    </div>
+  </header>
+
+  <nav class="toolbar-nav" id="toolbar" aria-label="Tools"></nav>
+
+  <div class="key-note">
+    <strong>👆 No credit card needed to start.</strong> Grab a <strong>free Google AI Studio key</strong> (30 seconds, no card) and paste it top-right — or pick <strong>In-browser</strong> to run a model with <strong>no key at all</strong>. Prefer Claude/OpenAI? Switch the provider dropdown. Your key stays only in this browser, sent straight to the provider — never to us.
+    <a id="getKeyLink" data-i18n="page.getKey" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Get a FREE Gemini key (no credit card) →</a> · Or just <strong>copy any skill</strong> for ChatGPT/Claude — no key needed.
+    <br /><span style="opacity:.7;font-size:12px">🔒 Privacy: we use cookieless, anonymous usage counts (page views + which skills run) — never your key, inputs, or outputs.</span>
+  </div>
+
+  <section class="hero" id="hero">
+    <div class="hero-text">
+      <a class="dir-pill" data-i18n="page.dirPill" href="https://www.anthropic.com/" target="_blank" rel="noopener" title="Published in the official Anthropic Claude plugin directory">🎉 In the official Anthropic plugin directory</a>
+      <h2 data-i18n-html="page.heroH2">Make AI produce <span class="grad">real professional work</span>.</h2>
+      <p data-skill-count data-i18n="page.heroP">1868 open-source skills that teach Claude, ChatGPT &amp; Gemini the structure a senior pro uses — PRDs, exec updates, launch plans, postmortems. Run any one free, right here.</p>
+      <div class="hero-stats">
+        <div><b id="statSkills">0</b><span data-i18n="page.statSkills">skills</span></div>
+        <div><b id="statEval">0</b><span data-i18n="page.statEval">eval-scored</span></div>
+        <div><b id="statAvg">—</b><span data-i18n="page.statAvg">avg score /5</span></div>
+        <div><b id="statStars">★</b><span data-i18n="page.statStars">stars</span></div>
+      </div>
+      <div class="hero-cta">
+        <button class="tool active" id="instantDemo" type="button" style="border:none;cursor:pointer">▶ Watch it work (5 seconds)</button>
+        <a class="tool" data-i18n="page.cta1" href="agent.html" style="text-decoration:none">✨ Try the Auto-Agent</a>
+        <a class="tool" data-i18n="page.cta2" href="galaxy.html" style="text-decoration:none">🌌 Explore the Galaxy</a>
+        <a class="tool" data-i18n="page.cta3" href="#controls" style="text-decoration:none">▶ Browse skills ↓</a>
+      </div>
+    </div>
+    <a class="hero-gif" href="agent.html"><img src="docs-assets/agent-demo.webp" alt="Auto-Agent: a goal becomes a planned chain of skills" loading="lazy" /></a>
+  </section>
+
+  <section class="cmdbar" id="cmdbar">
+    <div class="cmd-inner">
+      <span class="cmd-emoji" aria-hidden="true">🪄</span>
+      <input id="cmdInput" type="text" autocomplete="off" spellcheck="false"
+        placeholder='Describe what you need to make…' aria-label="Describe your task and get matched to a skill" />
+      <button id="cmdGo" class="cmd-go" type="button">Find my skill</button>
+      <button id="slotGo" class="cmd-go" type="button" title="Spin the library — land on a random skill" style="background:linear-gradient(135deg,#c9a227,#8a5cf5)">🎰</button>
+    </div>
+    <div id="slotReel" hidden style="text-align:center;font-size:20px;font-weight:800;letter-spacing:.02em;padding:10px;border:1px solid var(--border);border-radius:12px;margin-top:8px;background:var(--panel);overflow:hidden;white-space:nowrap"></div>
+    <div id="cmdResults" class="cmd-results" hidden></div>
+  </section>
+
+  <div class="onboarding" id="onboarding" hidden>
+    <span class="onboarding-q" data-i18n="page.onboardingQ">👋 New here? What do you do?</span>
+    <div class="role-chips" id="roleChips"></div>
+    <button class="role-skip" id="roleSkip" type="button" data-i18n="page.skip">skip</button>
+  </div>
+
+  <details class="context-box" id="contextBox">
+    <summary><span data-i18n="page.contextSummary">🧠 Your context — set once, every skill uses it</span> <span id="contextStatus" class="context-status"></span></summary>
+    <textarea id="contextInput" rows="4" placeholder="About you & your company: product, who it's for, your voice/tone, key metrics, competitors, constraints. Tip: add a line like 'Brand color: #1B365D' and the themed PDF export tints your documents to match. Saved in your browser and added to every run, so outputs come back tailored to you — no re-typing." aria-label="About you & your company: product, who it's for, your voice/tone, key metrics, competit…"></textarea>
+    <div class="context-actions-row">
+      <label class="file-load" title="Load a CSV / markdown / text file so skills ground on your real data">📎 Ground in a file<input type="file" id="contextFile" accept=".txt,.md,.csv,.json,.tsv,.log" hidden / aria-label="Context file"></label>
+      <input id="ghIssueUrl" type="text" class="gh-issue-input" placeholder="…or paste a public GitHub issue / PR URL" title="Pull a public GitHub issue or PR (title + body) into your context" />
+      <button id="ghIssueBtn" type="button" class="ghost" title="Fetch the issue/PR and add it to your context">⬇ Pull</button>
+      <span id="contextFileMsg" class="context-hint" style="margin:0"></span>
+    </div>
+    <div class="context-hint">Saved locally in your browser. Files are read in-browser and only sent (with your context) to your own Claude requests. For live sources (Linear, Drive, a database), ground skills via <a href="mcp/README.md">MCP</a>.</div>
+  </details>
+
+  <div class="recommend" id="recommend">
+    <input id="recommendInput" type="text" data-i18n-ph="page.recommendPh" placeholder="🧭 Not sure which skill? Describe your task — e.g. “explain a metric drop to my CEO”" / aria-label="🧭 Not sure which skill? Describe your task — e.g. “explain a metric drop to my CEO”">
+    <div id="recommendResults" class="recommend-results" hidden></div>
+  </div>
+
+  <div class="controls" id="controls">
+    <input id="search" type="search" data-i18n-ph="page.searchPh" placeholder="Search skills…" / aria-label="Search skills">
+    <select id="pluginFilter" aria-label="Filter by bundle"><option value="" data-i18n="page.allBundles">All bundles</option></select>
+    <select id="tierFilter" title="Maturity tier">
+      <option value="" data-i18n="page.allTiers">All tiers</option>
+      <option value="production" data-i18n="page.tierProd">🟢 Production-Ready</option>
+      <option value="stable" data-i18n="page.tierStable">🔵 Stable</option>
+      <option value="experimental" data-i18n="page.tierExp">🟡 Experimental</option>
+    </select>
+    <label class="eval-filter" title="Show only skills scored by the eval harness"><input type="checkbox" id="evalFilter" / aria-label="Show eval-scored skills only"> <span data-i18n="page.evalFilter">✅ Eval-scored</span></label>
+    <button id="historyBtn" class="ghost" type="button" data-i18n="page.history" title="Your saved runs (stored only in this browser)">🕘 History</button>
+    <span id="count" class="count"></span>
+  </div>
+
+  <section id="historyPanel" class="history-panel" hidden></section>
+  <section id="trending" class="trending" hidden></section>
+
+  <main class="main">
+    <!-- Tile gallery -->
+    <section id="gallery" class="gallery"></section>
+
+    <!-- Single-skill runner -->
+    <section id="runner" class="runner" hidden>
+      <button id="backBtn" class="back" type="button">← All skills</button>
+
+      <div class="skill-head">
+        <span class="bundle-tag" id="skillBundle"></span>
+        <span class="tier-tag" id="skillTier"></span>
+        <span class="eval-badge" id="skillEval" hidden></span>
+        <span class="proof-badge" id="skillFeedback" hidden title="Share of 👍 from people who rated this skill's output"></span>
+        <h2 id="skillTitle"></h2>
+        <p id="skillDesc" class="skill-desc"></p>
+        <p id="overlayNote" class="skill-desc" hidden></p>
+        <p id="skillSource" class="skill-source" hidden></p>
+        <div id="skillRelated" class="skill-related" hidden></div>
+        <button id="sampleBtn" class="ghost sample-btn" type="button" hidden title="See a real, pre-generated example — no key needed">📄 See a sample output — no key needed</button>
+        <button id="shareBtn" class="ghost share-btn" type="button" title="Copy a link that opens this skill with these inputs">🔗 Share</button>
+        <button id="embedBtn" class="ghost share-btn" type="button" title="Copy an embed snippet — a 'Run this skill' card for your blog or docs">⧉ Embed</button>
+        <span id="shareMsg" class="copy-msg"></span>
+      </div>
+
+      <details class="elsewhere" id="elsewhere">
+        <summary>Use this skill in another tool ↗</summary>
+        <p class="elsewhere-note">These skills aren't locked to Claude. Copy the ready-made instructions into another assistant — you keep the full framework, you just paste it once.</p>
+        <div class="elsewhere-actions">
+          <button id="copyChatgpt" class="ghost" type="button">Copy for ChatGPT</button>
+          <button id="copyGemini" class="ghost" type="button">Copy for Gemini</button>
+          <button id="copyClaude" class="ghost" type="button">Copy raw instructions</button>
+          <span id="copyMsg" class="copy-msg"></span>
+        </div>
+      </details>
+
+      <div class="mode-bar">
+        <label class="mode-toggle" title="Switch between generating a new artifact and grading an existing one"><input type="checkbox" id="critiqueToggle" / aria-label="Critique an existing draft instead of writing one"> 📝 Critique mode — grade my existing draft</label>
+      </div>
+
+      <form id="inputForm" class="input-form"></form>
+
+      <details class="remix" id="remixBox">
+        <summary>✏️ Remix this skill <span id="remixActive" class="remix-active" hidden>· active</span></summary>
+        <p class="remix-note">Add your own instructions on top of this skill — a tone, a format, a must-have section, a language. They're layered onto the skill when you run it, and travel in the Share link so others get your version.</p>
+        <textarea id="remixInput" rows="3" placeholder="e.g. Always write in a warm, plain-English tone. Add a 'Risks' section at the end. Keep it under 400 words." aria-label="e.g. Always write in a warm, plain-English tone. Add a 'Risks' section at the end. Keep…"></textarea>
+        <div class="remix-actions">
+          <button id="remixShareBtn" class="ghost" type="button" title="Copy a link that opens this skill with your remix applied">🔗 Share my remix</button>
+          <button id="remixClearBtn" class="ghost" type="button">Clear</button>
+          <span id="remixMsg" class="copy-msg"></span>
+        </div>
+      </details>
+
+      <div id="critiqueWrap" class="field" hidden>
+        <label for="critiqueInput">Paste your existing draft — it'll be graded against this skill's framework</label>
+        <textarea id="critiqueInput" rows="10" placeholder="Paste your PRD / roadmap / exec update / etc. You'll get a rubric score, the specific gaps, and a redline of concrete fixes — graded against the framework this skill encodes."></textarea>
+      </div>
+
+      <div class="actions">
+        <button id="runBtn" class="primary" type="button">Run with my Claude key</button>
+        <button id="stopBtn" class="ghost" type="button" hidden>Stop</button>
+        <label class="compare-toggle" title="Run the same inputs with and without the skill, side by side"><input type="checkbox" id="compareToggle" / aria-label="Compare two runs side by side"> ⚖️ Compare vs. plain prompt</label>
+        <label class="compare-toggle" title="Run this skill across Opus, Sonnet & Haiku side by side"><input type="checkbox" id="modelsToggle" / aria-label="Compare across models"> 🤖 Compare models</label>
+        <label class="compare-toggle" title="Easy Read: short sentences and everyday words, the same facts"><input type="checkbox" id="easyRead" aria-label="Easy Read"> 📖 Easy Read</label>
+        <label class="compare-toggle" title="Teach me: coach me through doing it myself, instead of writing it for me"><input type="checkbox" id="teachMode" aria-label="Teach me"> 🧑‍🏫 Teach me</label>
+        <label class="compare-toggle" title="Learn from my outcomes: use what worked and what didn't from your Outcome Ledger (ledger.html) for this skill. Stays in this browser."><input type="checkbox" id="learnOutcomes" aria-label="Learn from my outcomes"> 🧠 Learn from my outcomes</label>
+        <label class="lang-select" title="Where you are: adds local rules (laws, deadlines, agencies) to skills that have them">📍
+          <select id="place" aria-label="Where you are"><option value="">Anywhere</option></select>
+        </label>
+        <label class="lang-select" title="Get the output in another language — every skill works in any language">🌐
+          <select id="outputLang" aria-label="Output language">
+            <option value="">English</option>
+            <option value="Spanish">Español</option>
+            <option value="Mandarin Chinese">中文 (Mandarin)</option>
+            <option value="Hindi">हिन्दी</option>
+            <option value="Arabic" data-rtl="1">العربية</option>
+            <option value="Portuguese">Português</option>
+            <option value="French">Français</option>
+            <option value="German">Deutsch</option>
+            <option value="Japanese">日本語</option>
+            <option value="Russian">Русский</option>
+            <option value="Indonesian">Bahasa Indonesia</option>
+          </select>
+        </label>
+        <span id="status" class="status"></span>
+      </div>
+
+      <div class="output-wrap" id="outputWrap" hidden>
+        <div id="runFlow" class="run-flow" hidden aria-hidden="true">
+          <span class="rf-stage">📝 Inputs</span>
+          <span class="rf-pipe"></span>
+          <span class="rf-stage rf-brain" id="rfBrain" hidden>🧠 Brain</span>
+          <span class="rf-pipe" id="rfBrainPipe" hidden></span>
+          <span class="rf-stage rf-skill" id="rfSkill">⚙️ Skill</span>
+          <span class="rf-pipe"></span>
+          <span class="rf-stage rf-out">✨ Output</span>
+        </div>
+        <div class="output-toolbar">
+          <span>Output</span>
+          <div>
+            <button id="copyBtn" class="ghost" type="button">Copy</button>
+            <select id="exportFmt" class="ghost" title="Download as a real document">
+              <option value="">⬇ Download…</option>
+              <option value="md">Markdown (.md)</option>
+              <option value="docx">Word (.doc)</option>
+              <optgroup label="PDF — designed">
+                <option value="pdf:paper">PDF · Paper (serif)</option>
+                <option value="pdf:modern">PDF · Modern (sans)</option>
+                <option value="pdf:mono">PDF · Technical</option>
+                <option value="pdf:plain">PDF · Plain</option>
+              </optgroup>
+              <option value="pptx">PowerPoint (.pptx)</option>
+              <option value="xlsx">Excel (.xlsx)</option>
+              <option value="ics">📅 Calendar (.ics)</option>
+            </select>
+            <button id="translateBtn" class="ghost" type="button" title="Translate this result into the language picked in the 🌐 selector — without re-running the skill">🌐 Translate</button>
+            <button id="brainSaveBtn" class="ghost" type="button" title="Save a durable fact from this result to your Brain">🧠 Save to Brain</button>
+            <button id="shareHubBtn" class="ghost" type="button" title="Post what you got to the community Show & Tell">💬 Share to Hub</button>
+            <button id="imgBtn" class="ghost" type="button" title="Download this result as a branded image">🖼️ Save as image</button>
+            <button id="provBtn" class="ghost" type="button" title="Append a verifiable provenance card — skill, model, inputs hash, eval score & a SHA-256 fingerprint">🔏 Provenance</button>
+            <button id="presentBtn" class="ghost" type="button" title="Present this result as a fullscreen slideshow">▶ Present</button>
+            <button id="visualizeBtn" class="ghost" type="button" title="Add the best-fit diagram or chart to this result">✨ Visualize</button>
+          </div>
+        </div>
+        <div id="brainSavePanel" class="brain-save" hidden>
+          <span class="bs-title">🧠 Remember this →</span>
+          <select id="brainSaveSection" class="ghost" title="Which part of your brain"></select>
+          <select id="brainSaveTag" class="ghost" title="How strong is the evidence?"></select>
+          <input id="brainSaveText" type="text" placeholder="One durable fact / decision to remember…" / aria-label="One durable fact / decision to remember">
+          <button id="brainSaveGo" class="primary" type="button">Save</button>
+          <button id="brainSaveCancel" class="ghost" type="button">Cancel</button>
+          <a class="bs-link" href="brain.html" title="Open your Brain">edit brain →</a>
+        </div>
+        <label style="font-size:11.5px;color:var(--muted);display:inline-flex;gap:5px;align-items:center;margin:4px 0"><input type="checkbox" id="coachToggle" / aria-label="Live quality coach"> 🎓 Coach mode — tick the skill's quality checks as the output streams</label>
+        <aside id="coachBox" hidden style="border:1px dashed var(--border);border-radius:10px;padding:10px 14px;margin:6px 0;background:var(--panel)"></aside>
+        <article id="output" class="output markdown"></article>
+        <div id="compareGrid" class="compare-grid" hidden></div>
+        <div id="feedbackBar" class="feedback-bar" hidden>
+          <span>Was this useful?</span>
+          <button id="fbUp" class="ghost" type="button" title="Helpful">👍</button>
+          <button id="fbDown" class="ghost" type="button" title="Needs work">👎</button>
+          <span id="fbThanks" hidden>Thanks — noted.</span>
+          <a id="fbImprove" class="bs-link" href="#" target="_blank" rel="noopener" hidden>Tell us what you'd change →</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="cmdk-overlay" id="cmdkOverlay" hidden>
+    <div class="cmdk" role="dialog" aria-label="Quick search">
+      <input id="cmdkInput" type="text" placeholder="Search skills and tools…  (Esc to close)" autocomplete="off" / aria-label="Search skills and tools… (Esc to close)">
+      <div class="cmdk-list" id="cmdkList"></div>
+    </div>
+  </div>
+
+  <script src="providers.js"></script>
+<script src="brain.js"></script>
+<script src="export-doc.js"></script>
+<script src="provenance.js"></script>
+<script src="diagrams.js"></script>
+<script src="charts.js"></script>
+<script src="artifacts.js"></script>
+<script src="present.js"></script>
+<script src="easy-read.js"></script>
+<script src="teach-mode.js"></script>
+<script src="outcome-memory.js"></script>
+<script src="app.js"></script>
+<script src="i18n.js"></script>
+<script src="a11y.js"></script>
+<script src="nav.js"></script>
+<script src="dictate.js" defer></script>
+<script src="announce.js"></script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+name: Check generated artifacts
+
+# Skills are the single source of truth. The web index (web/skills.json) is
+# generated from skills/*/SKILL.md and committed; this job fails if it is stale.
+# The multi-platform exports (exports/) are no longer committed: they are built
+# here and linted, built on demand by the CLI (the npm package no longer carries them), and published to the 'exports' branch.
+
+on:
+  pull_request:
+    paths:
+      - 'skills/**'
+      - 'plugins/**'
+      - 'web/build-skills.mjs'
+      - 'scripts/build-exports.mjs'
+      - 'web/skills.json'
+      - 'web/skills-index.json'
+      - 'skill-dupes-allow.json'
+      - 'scripts/build-disambiguation.mjs'
+  push:
+    branches: [main]
+    paths:
+      - 'skills/**'
+      - 'scripts/build-exports.mjs'
+      - 'web/build-skills.mjs'
+      - 'web/skills.json'
+      - 'web/skills-index.json'
+      - 'skill-dupes-allow.json'
+      - 'scripts/build-disambiguation.mjs'
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      - name: Build and lint the multi-platform exports
+        run: |
+          node scripts/build-exports.mjs
+          node tests/exports-lint.mjs
+
+      - name: Build the catalogue (web/skills.json is generated, not committed)
+        run: |
+          node web/build-skills.mjs
+          node extension/sync-skills.mjs
+
+      - name: Verify DISAMBIGUATION.md is up to date
+        run: node scripts/build-disambiguation.mjs --check

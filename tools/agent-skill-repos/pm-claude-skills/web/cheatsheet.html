@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<!-- Printable / shareable cheatsheet poster. Self-contained (no external assets).
+     Open in a browser → Print → Save as PDF, or render with web/docs-assets/shoot.mjs
+     (PAGES=cheatsheet) to docs-assets/cheatsheet.png / .pdf. Content mirrors CHEATSHEET.md. -->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>PM Skills — the Cheatsheet</title>
+<meta name="description" content="1868 open-source AI skills, an executive Boardroom, a standing AI staff, the professional-work benchmark, and one link to start — on one poster." />
+<style>
+  :root{
+    /* Light / white poster — easier to read and print. */
+    --bg:#ffffff; --panel:#f8f9fb; --panel2:#eef1f5; --ink:#1a1d23; --muted:#5b6672;
+    --brand:#c25e3c; --line:#e3e7ec; --good:#15803d; --code:#334155;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;}
+  .sheet{max-width:1180px;margin:0 auto;padding:28px 30px 22px;}
+  header{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;
+    border-bottom:2px solid var(--brand);padding-bottom:14px;margin-bottom:18px;}
+  h1{font-size:30px;margin:0;letter-spacing:-.5px}
+  h1 .em{color:var(--brand)}
+  .tag{color:var(--muted);font-size:13px;margin-top:6px;max-width:760px}
+  .stats{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .pill{background:var(--panel2);border:1px solid var(--line);border-radius:999px;
+    padding:3px 10px;font-size:12px;color:var(--ink)}
+  .pill b{color:var(--brand)}
+  .repo{text-align:right;flex:0 0 auto;font-size:12.5px}
+  .repo a{color:var(--brand);text-decoration:none;font-weight:600}
+  .start{background:linear-gradient(135deg,rgba(217,119,87,.14),rgba(217,119,87,.04));
+    border:1.5px solid var(--brand);border-radius:12px;padding:13px 16px;margin:0 0 18px}
+  .start h2{font-size:15px;margin:0 0 7px;color:var(--brand)}
+  .start ol{margin:0;padding-left:20px}.start li{margin:3px 0;font-size:13px}
+  .cols{column-count:2;column-gap:22px}
+  @media (max-width:820px){.cols{column-count:1}}
+  .card{break-inside:avoid;background:var(--panel);border:1px solid var(--line);
+    border-radius:12px;padding:13px 15px;margin:0 0 16px}
+  .card h2{font-size:14.5px;margin:0 0 9px;color:var(--brand);
+    display:flex;align-items:center;gap:7px;letter-spacing:.2px}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  td,th{text-align:left;padding:3px 6px;vertical-align:top;border-bottom:1px solid var(--line)}
+  th{color:var(--muted);font-weight:600}
+  td.n{color:var(--brand);font-weight:700;white-space:nowrap}
+  code,.k{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    background:var(--panel2);border:1px solid var(--line);border-radius:5px;
+    padding:1px 5px;font-size:11.5px;color:var(--code)}
+  ul{margin:0;padding-left:18px} li{margin:3px 0;font-size:12.5px}
+  .lead{color:var(--muted)}
+  footer{margin-top:6px;border-top:1px solid var(--line);padding-top:10px;
+    color:var(--muted);font-size:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  footer a{color:var(--brand);text-decoration:none}
+  @media print{body{background:#fff} .sheet{max-width:none}}
+</style>
+</head>
+<body>
+<div class="sheet">
+
+<header>
+  <div>
+    <h1>🧠 PM <span class="em">Skills</span> — the Cheatsheet</h1>
+    <div class="tag"><b>Generic AI gives you filler.</b> These 1255 open-source <code>SKILL.md</code> files teach the AI the structure a senior professional actually uses — quality checks and anti-patterns included — so the first draft is one you can ship.</div>
+    <div class="stats">
+      <span class="pill"><b>1868</b> skills</span>
+      <span class="pill"><b>121</b> bundles</span>
+      <span class="pill"><b>35</b> professions</span>
+      <span class="pill"><b>208</b> eval-scored · avg <b>4.8/5</b></span>
+      <span class="pill"><b>11</b> chained recipes</span>
+      <span class="pill">MIT · client-side · <b>your</b> key</span>
+    </div>
+  </div>
+  <div class="repo">
+    <a href="https://github.com/mohitagw15856/pm-claude-skills">github.com/mohitagw15856/pm-claude-skills</a>
+    <div class="tag" style="text-align:right">Claude · ChatGPT · Gemini · Cursor · Codex · any MCP client</div>
+  </div>
+</header>
+
+<div class="start">
+  <h2>⚡ THE one place to start — no install, no signup</h2>
+  <ol>
+    <li>Open <a href="https://mohitagw15856.github.io/pm-claude-skills/?ref=cheatsheet" style="color:var(--brand);font-weight:700">mohitagw15856.github.io/pm-claude-skills</a> <span class="lead">(free Gemini key, in-browser local model, or your own Claude/OpenAI key)</span></li>
+    <li>Type your task into the <b>🪄 command bar</b> — <i>“a blameless postmortem for Friday’s outage”</i> — it routes you to the right skill instantly</li>
+    <li>Fill the short form → Run → export as <b>PDF / Word / slides</b>. <span class="lead">Liked it?</span> <code>npx pm-claude-skills add --agent claude</code></li>
+  </ol>
+</div>
+
+<div class="card">
+  <h2>🤯 Six things no other skills library does</h2>
+  <table>
+    <tr><td class="n">🏛 The Boardroom</td><td>Five AI executives debate your PRD in rounds — severity-tagged openings, cross-examination, a Chair's verdict memo with <i>the changes that would survive the room</i>. 🔊 Theatre mode: they argue <b>out loud</b>. Verdicts export as hash-verifiable attestations.</td></tr>
+    <tr><td class="n">🏢 The Firm</td><td>Charter a standing AI staff (CFO, CCO, CTO, Strategy…) who file delta-aware memos, <b>hold board meetings without you</b>, and log falsifiable predictions you score — each staff member earns a visible calibration record.</td></tr>
+    <tr><td class="n">🏆 The Gauntlet</td><td>Job posting → decoded role → your stories forged → live cross-examination (answer <b>by voice</b>) → salary negotiation vs a hidden band → readiness /100 + a frameable certificate.</td></tr>
+    <tr><td class="n">🩻 Document X-ray</td><td>Every sentence heat-mapped by evidence strength — data · sourced · assertion · superlative · hidden assumption — load-bearing lines outlined, weakest claims listed to fix first.</td></tr>
+    <tr><td class="n">🎛 Living artifacts</td><td>RICE renders as a live board — drag the confidence slider, the ranking re-sorts. Journeys draw their emotion curve; health checks animate gauges.</td></tr>
+    <tr><td class="n">🥊 The Gym</td><td>Negotiate a salary / renewal / vendor deal against an AI with a <b>secret bottom line</b>; the debrief reveals what was achievable and scores you against it.</td></tr>
+  </table>
+  <div class="lead" style="margin-top:7px">Plus: 🌌 the Skill Galaxy star map (take the ▶ Sky tour) · 📷 vision skills that read whiteboard photos &amp; competitor screenshots · 🔏 verify.html for attestations</div>
+  <div class="lead" style="margin-top:7px"><b style="color:var(--brand)">🆕 Experience it:</b> 🎙️ Voice Mode (talk to it) · 🌌 Spatial 3D (fly through 1868 skills) · 🎴 Holo Cards · ⚔️ the War Table (watch two AIs negotiate) · 🏭 Make it real (any output → a branded doc/deck/Packet)</div>
+</div>
+
+<div class="cols">
+
+<div class="card">
+  <h2>🗂 Reach for these first</h2>
+  <table>
+    <tr><th>You need…</th><th>Skill</th></tr>
+    <tr><td>Product docs that ship</td><td><code>prd-template</code> <code>rice-prioritisation</code> <code>okr-builder</code></td></tr>
+    <tr><td>Engineering rituals</td><td><code>incident-postmortem</code> <code>architecture-decision-record</code> <code>ai-code-review</code></td></tr>
+    <tr><td>Exec &amp; board comms</td><td><code>executive-update</code> <code>stakeholder-update</code></td></tr>
+    <tr><td>Customer success</td><td><code>cs-health-scorecard</code> <code>churn-analysis</code> <code>renewal-playbook</code></td></tr>
+    <tr><td><b>The agent era</b> 🆕</td><td><code>mcp-server-spec</code> <code>agent-readiness-audit</code> <code>agent-era-pricing</code></td></tr>
+    <tr><td><b>AI at work</b> 🆕</td><td><code>ai-usage-policy</code> <code>ai-roi-audit</code> <code>role-redesign-for-ai</code></td></tr>
+    <tr><td>Your career</td><td><code>pm-personal</code> bundle + the Gauntlet</td></tr>
+  </table>
+  <div class="lead" style="margin-top:7px">Every Production-Ready skill ships <code>references/</code> (the judgment calls) + <code>templates/</code> (fill-in worksheets). 🇪🇸 The whole tier is in Spanish too.</div>
+</div>
+
+<div class="card">
+  <h2>🔌 Install anywhere</h2>
+  <table>
+    <tr><td>Claude Code <span class="lead">(+4 agents, 21 commands, hooks)</span></td><td><code>npx pm-claude-skills add --agent claude</code></td></tr>
+    <tr><td>Cursor / Codex / Windsurf / 60+</td><td><code>… add --agent cursor</code></td></tr>
+    <tr><td>Any MCP client</td><td><code>claude mcp add pm-skills -- npx -y -p pm-claude-skills pm-claude-skills-mcp</code></td></tr>
+    <tr><td>ChatGPT / Claude.ai connector</td><td><code>pm-skills-mcp.pm-claude-skills.workers.dev</code></td></tr>
+    <tr><td>Python (LangChain/CrewAI)</td><td><code>pip install pm-skills</code></td></tr>
+    <tr><td>Plugin marketplace</td><td><code>/plugin marketplace add mohitagw15856/pm-claude-skills</code></td></tr>
+    <tr><td>GitHub CI <span class="lead">(PR descs, changelogs, doc lint)</span></td><td>copy a file from <code>action/examples/</code></td></tr>
+    <tr><td>Browser extension <span class="lead">(insert skills + lint your writing)</span></td><td><code>extension/</code></td></tr>
+  </table>
+</div>
+
+<div class="card">
+  <h2>🧩 Chained recipes (11)</h2>
+  <ul>
+    <li><code>/ship-a-feature</code> — fuzzy idea → problem → PRD → RICE → roadmap → GTM</li>
+    <li><code>/land-a-job</code> — decode → research → apply → interview</li>
+    <li><code>/ship-an-mcp-server</code> 🆕 — spec → readiness audit → pricing → oversight</li>
+    <li><code>/adopt-ai-properly</code> 🆕 — policy → roles → reviews → ROI audit</li>
+    <li>…plus <code>/launch-a-product</code>, <code>/close-the-quarter</code>, <code>/rescue-an-account</code>, <code>/run-discovery</code></li>
+  </ul>
+</div>
+
+<div class="card">
+  <h2>🧠 Memory that compounds</h2>
+  <ul>
+    <li><b>The Brain</b> — local plain-markdown memory, provenance-tagged <code>[data]→[hunch]</code>; skills read it before answering, write back approval-gated. No vector DB.</li>
+    <li><b><code>outcome-tracker</code></b> — every decision's predictions recorded &amp; scored against reality; your frameworks earn calibration records.</li>
+    <li><b><code>action-runner</code></b> — recommendations become real tickets/messages, risk-rated, approved per action. Nothing acts silently.</li>
+  </ul>
+</div>
+
+<div class="card">
+  <h2>🏗 Infrastructure, not just a library</h2>
+  <ul>
+    <li><b>SkillSpec</b> — the formal <code>SKILL.md</code> standard (conformance L1–L4); SkillCheck + security audit gate every PR</li>
+    <li><b>SkillBench</b> — the professional-work benchmark: 12 frozen tasks, models scored bare vs skill-instructed</li>
+    <li><b>Community registry</b> — publish <code>you/skill-name</code> via one PR; served live over REST + MCP</li>
+    <li><b>Agents can hire it</b> — A2A discovery card + <code>message/send</code>; MCP pairings make skills <i>act</i> (Notion, Slack — approval-gated)</li>
+    <li><b>REST API</b> — <code>/v1/skills</code> · <code>/v1/search</code> · <code>/v1/workflows</code> · <code>/v1/community</code> (no auth) → n8n, Lovable, Obsidian</li>
+    <li><b>Training data</b> — the library distilled to a dataset, on Hugging Face each release</li>
+  </ul>
+</div>
+
+<div class="card">
+  <h2>✅ Quality, out loud</h2>
+  <ul>
+    <li><b>Eval-scored, not just counted</b> — an LLM judge rates structure / completeness / usefulness / grounding → public <a href="https://mohitagw15856.github.io/pm-claude-skills/leaderboard.html" style="color:var(--brand)">leaderboard</a></li>
+    <li><b>PR gates</b> — SkillCheck (structure) + Security Auditor (injection/exfiltration) + a 20-page web smoke suite</li>
+    <li><b>Honest tiers</b> — 🟢 Production-Ready (50, with full depth) · 🔵 Stable · 🟡 Experimental</li>
+  </ul>
+</div>
+
+</div>
+
+<footer>
+  <span>⭐ Star &amp; share: <a href="https://github.com/mohitagw15856/pm-claude-skills">github.com/mohitagw15856/pm-claude-skills</a></span>
+  <span>🚀 Start: <a href="https://mohitagw15856.github.io/pm-claude-skills/?ref=cheatsheet">mohitagw15856.github.io/pm-claude-skills</a></span>
+  <span>MIT · <i>PM stands for Professional</i></span>
+</footer>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,1884 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "pm-claude-skills",
+  "version": "90.0.0",
+  "description": "PM stands for Professional, not just Product Management. 1250 Claude Skills + 4 agent templates across 144 bundles covering 31 professions — engineering, security, AI/ML, customer success, legal, government & policy, finance, personal finance, HR, sales, design, Figma, marketing, social media, writers, developer relations, founders/startups, healthcare, nonprofit, crisis comms, educators, content creators, and more. Built by a PM, used by everyone. Building blocks for the Anthropic agent template architecture.",
+  "owner": {
+    "name": "Mohit Aggarwal",
+    "email": "mohit15856@gmail.com"
+  },
+  "plugins": [
+    {
+      "name": "pm-law-chinese-clients",
+      "description": "Advising Chinese state-owned and listed companies on overseas projects: internal approval papers, disclosure questions, board risk memos in Chinese and question packs for counsel in each region.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-law-chinese-clients",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-law-construction-disputes",
+      "description": "Construction disputes on international projects: extension of time narratives, termination notice checks, dispute board referrals, quantum schedules and settlement options papers.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-law-construction-disputes",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-law-construction-advisory",
+      "description": "Advisory work on international construction contracts: particular conditions comparison, back-to-back subcontract checks, bond calls, force majeure notices, interface risk and payment tracking.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-law-construction-advisory",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-law-investment",
+      "description": "Cross-border investment in energy and infrastructure: due diligence request lists and red-flag reports, share purchase and joint venture issues lists, concession and offtake reviews, and financing questions.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-law-investment",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-law-practice",
+      "description": "Running a legal practice day to day: matter opening and conflict summaries, time narratives, bilingual client alerts, pitch tailoring and research memos for trainees and paralegals.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-law-practice",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-law-outbound",
+      "description": "Cross-border work for Chinese clients going abroad: instructing local counsel, multi-jurisdiction question matrices, outbound approval questions, data transfer questions and sanctions screening questions.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-law-outbound",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-law-arbitration",
+      "description": "International arbitration support for cross-border disputes: clause checks, institution comparison, bilingual witness interviews, document review protocols, procedural timetables and enforcement questions.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-law-arbitration",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-law-construction",
+      "description": "Construction, infrastructure and energy contracts for lawyers and contract managers: notice obligations, claim notices, delay chronologies, variation logs, overseas bid risk and EPC review.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-law-construction",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-law-bilingual",
+      "description": "Bilingual legal work between English and Chinese: clause alignment, governing-language checks, matter glossaries, translation review and summaries for readers of one language.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-law-bilingual",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-china-family-learning",
+      "description": "Chinese families and school: a 中考 plan, a screen-time agreement, a holiday study plan, the talk after exam results, parent-group messages and a study-habit plan.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-china-family-learning",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-china-public-sector",
+      "description": "Daily writing inside Chinese government bodies and public institutions: meeting minutes, work summaries, rectification reports, speech drafts, bulletins and field research reports.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-china-public-sector",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-china-small-shop",
+      "description": "The Chinese small shop and restaurant owner: review replies, group-buying offers, a staff rota, daily takings, an opening plan and messages to regulars.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-china-small-shop",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-china-factory-floor",
+      "description": "The Chinese factory floor: shift handover, a production daily report, supplier delivery chasers, equipment checks, the pre-shift safety talk and first article inspection.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-china-factory-floor",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-greater-china",
+      "description": "Hong Kong, Taiwan and Macau everyday admin in Traditional Chinese with local terms: tenancy agreements, salaries tax and 綜所稅 prep, employment contracts and a Macau newcomer question list.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-greater-china",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-china-xiaohongshu",
+      "description": "Running a 小红书 account beyond a single note: account positioning, a keyword plan, a brand collaboration brief, cover and title tests, a note data review and comment and message replies.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-china-xiaohongshu",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-china-wechat-ops",
+      "description": "Operating on WeChat: a 私域 community plan, an official-account content calendar, 朋友圈 copy, a community activity SOP, a 企业微信 welcome flow and mini-programme launch notes.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-china-wechat-ops",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-china-short-video",
+      "description": "Running a short-video account on Douyin, Kuaishou, Bilibili or 视频号: account positioning, a hook bank, a series plan, a shot list, a data review and comment replies.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-china-short-video",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-china-rural",
+      "description": "Rural China: a farmers' cooperative plan, farm-produce online listings, a village project application, a 民宿 plan, a family farm ledger and a plain-language village notice.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-china-rural",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-china-property",
+      "description": "Renting and buying a home in mainland China: rental contract decoder, home-buying checklist, renovation quote comparison, deposit dispute letter, handover inspection and mortgage questions.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-china-property",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-china-livestream",
+      "description": "Live commerce in mainland China beyond the script: a session run sheet, product selection and line-up, a post-stream review, a claims check, host training and a traffic plan.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-china-livestream",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-china-healthcare",
+      "description": "Seeing a doctor in mainland China: hospital visit prep, a plain-language reader for reports, chronic-illness follow-up notes, a second-opinion brief, a discharge plan and a family medication list.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-china-healthcare",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-china-graduate-jobs",
+      "description": "Graduate job hunting in mainland China, in depth: a recruitment-season calendar, group interview drills, offer comparison, 三方协议 questions, an internship-to-offer plan and a gap-year plan.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-china-graduate-jobs",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-china-going-global",
+      "description": "出海 for Chinese companies: an overseas trade show plan, a localisation brief, a compliance question list, an overseas entity question list, a go-to-market plan and a first overseas hires plan.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-china-going-global",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-china-freelance",
+      "description": "Freelance and side income in mainland China: a service contract, a quote, invoice and payment paperwork, a payment-chasing script, a side-income plan and a gig earnings review.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-china-freelance",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-china-foreigners",
+      "description": "For foreign nationals living in mainland China, in English with the Chinese terms: arrival setup, a work-permit document list, payments and apps, a rental guide, a hospital visit guide and a departure checklist.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-china-foreigners",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-china-finance-careers",
+      "description": "Finance careers in mainland China: a CPA study planner, a securities and fund qualification planner, bank interview and written-test prep, a finance CV and an audit busy-season plan.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-china-finance-careers",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-china-elder-care",
+      "description": "Caring for ageing parents in mainland China: a home care plan, care-home comparison, a family care rota, a hospital escort brief, a family care meeting and a home safety check.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-china-elder-care",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-china-cross-border-sellers",
+      "description": "Cross-border e-commerce for Chinese sellers on Amazon, Temu, TikTok Shop, AliExpress or an own site: unit economics, returns policy, logistics comparison, review replies, compliance questions and an ad brief.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-china-cross-border-sellers",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-uk",
+      "description": "United Kingdom everyday admin: Self Assessment records, payslips and tax codes, deposit disputes, council tax, NHS complaints, subject access requests, flexible working, school appeals and money claims.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-uk",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-therapists",
+      "description": "Therapists and counsellors: intake summaries, session notes, treatment plans, safety plan records, referrer letters, supervision prep, endings and practice policies.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-therapists",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-telecoms",
+      "description": "Telecom operators and ISPs: maintenance change requests, major incident reports, plan-change notices, wayleave letters, porting disputes, cell capacity notes, interconnect terms, field job packs and retention rules.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-telecoms",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-social-work",
+      "description": "Social workers: assessment write-ups, chronologies, case notes, court and panel reports, plans in plain language, meeting minutes, supervision and closure.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-social-work",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-podcasters",
+      "description": "Independent podcasters: show concepts, season plans, episode outlines, guest pitches and prep, trailer scripts, edit notes, listener surveys, sponsorship packages from real numbers and episode retrospectives.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-podcasters",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-photo-film",
+      "description": "Photographers and small production crews: shot lists, call sheets, recce reports, release checklists, quotes and licences in plain words, delivery notes, interview plans, budget top sheets and post handovers.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-photo-film",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-nordics",
+      "description": "Nordic everyday admin: Swedish deklaration, föräldrapenning and sublets, Norwegian skattemelding and NAV, Danish årsopgørelse and a-kasse, Finnish verokortti and Kela, and a move-in registration checklist.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-nordics",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-mobile-dev",
+      "description": "Mobile app teams: review rejection responses, phased rollout plans, crash triage, permission rationales, push strategy, deep link maps, offline and sync specs, performance regressions and OS support decisions.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-mobile-dev",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-ml-engineering",
+      "description": "Machine learning engineers: labelling guidelines, split and leakage reviews, experiment write-ups, slice error analysis, offline-online gap investigations, feature specs, retraining policies and reproducibility checks.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-ml-engineering",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-maritime",
+      "description": "Shipping and port teams: port call briefs, voyage report digests, charter party decodes, laytime statement checks, crew change plans, incident reports, inspection responses, bunker and cargo letters, berth-delay notices.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-maritime",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-manufacturing",
+      "description": "Plant, production and quality teams: shift handovers, work instructions, changeover and OEE analysis, non-conformance and corrective action, gemba actions, kaizen charters and first-article summaries.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-manufacturing",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-local-services",
+      "description": "Local service businesses such as cleaners, gardeners and plumbers: enquiry replies, survey notes, booking reminders, completion reports, complaint recovery, service plans, listing copy and job costing.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-local-services",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-libraries-museums",
+      "description": "Libraries, museums and archives: weeding rationales, finding aids, exhibition labels, condition reports, loan checklists, acquisition proposals, enquiry replies, programme plans and digitisation briefs.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-libraries-museums",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-interior-design",
+      "description": "Interior designers and small studios: client briefs, concept statements, FF&E and finishes schedules, fee proposals, procurement trackers, snag lists, lighting briefs, variation notes and handover packs.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-interior-design",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-gamedev",
+      "description": "Game developers and small studios: design pitches, core loop specs, level briefs, playtest plans and synthesis, balance notes, economy tables, vertical slice definitions, live event briefs and patch notes.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-gamedev",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-france",
+      "description": "France everyday admin: déclaration de revenus, bulletin de paie, lettre de résiliation, mise en demeure, dépôt de garantie, dossier CAF, rupture conventionnelle, dossier de location and lettre de motivation.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-france",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-fitness",
+      "description": "Personal trainers, coaches and studio owners: client intake summaries, training block plans, session plans, exercise swaps, progress reviews, class timetables, pricing packages, retention plans and incident reports.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-fitness",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-faith-community",
+      "description": "Faith and community groups: weekly notices, volunteer rotas and roles, annual meeting packs, hall hire, appeals and thanks, safeguarding records, welcome packs and visiting notes.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-faith-community",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-energy-utilities",
+      "description": "Electricity, gas, water and renewables teams: planned-works notices, asset condition, switching reviews, regulatory narratives, vulnerable-customer plans, billing disputes, grid connection and PPAs.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-energy-utilities",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-doctors",
+      "description": "Doctors and GPs: referral letters, results letters, clinic letters, fit-for-work statements, safety-netting, handover, complaints, significant events and appraisal.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-doctors",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-canada",
+      "description": "Canada everyday admin: tax slips and return records, notices of assessment, tenancy board applications, EI claims, termination pay, registered accounts, benefits checklists, access requests and demand letters.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-canada",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-brazil",
+      "description": "Brazil everyday admin: holerite, férias and décimo terceiro, MEI obligations, FGTS and seguro-desemprego, contrato de aluguel, Procon complaints, INSS requests, documents setup and Juizado Especial prep.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-brazil",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-biotech-lab",
+      "description": "Life-science labs and trial operations: notebook entries, SOP drafts, experiment plans with controls, deviation records, sample inventories, equipment records, data updates, monitoring reports and consent checks.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-biotech-lab",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-aviation",
+      "description": "Airline, airport and ground-handling teams: safety reports, disruption notices, recovery briefs, turnaround debriefs, control-centre handovers, audit responses, briefing sheets and baggage replies.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-aviation",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-authors",
+      "description": "Authors of fiction and non-fiction: query letters, synopses, non-fiction proposals, chapter outlines, beta reader briefs, revision plans from editorial notes, cover copy, series bibles and self-publishing launch plans.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-authors",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-anz",
+      "description": "Australia and New Zealand everyday admin: ATO return records, payslip and super checks, bond disputes, Centrelink claims, dismissal facts, Inland Revenue summaries, Tenancy Tribunal prep, grievances and arrival setup.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-anz",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-china-agents",
+      "description": "个人 AI 助理（会办事的 AI）在中国大陆的用法：上手与授权顺序、让 AI 办事的交代清单（验证码、实名、付款必须本人）、支付限额与免密设置、帮爸妈安全使用并防 AI 拟声换脸诈骗，以及拟人化互动服务新规的逐条自查（只依据用户提供的官方文本，不是法律意见）。Personal AI assistants that act, for mainland China: setup and authorisation order, an errand brief, payment limits, a guide for ageing parents, and a clause-by-clause self-check against the human-like interaction rules.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-china-agents",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-agent-apps",
+      "description": "Skills for the agent apps people are using now, whichever one you picked: set up an agent you text, choose between agent apps, switch from one to another, give it a wallet with limits enforced at the bank, audit the AI plans you pay for, hand over a long task, run a job on several agents at once, check the numbers it reports, brief it for a translated call or for dealing with another party's agent, and agree rules at home and for children. Also a brief and a launch audit for apps built with prompt-to-app tools. Vendor-neutral; nothing here asserts how a named product works.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-agent-apps",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-agent-product",
+      "description": "For teams building or serving AI agents that act: an access policy for visiting agents, an approval prompt teardown, a human-in-the-loop disclosure check, agent traffic metrics, usage meter design, a launch gate for features that take real-world actions, and a per-country rollout gate.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-agent-product",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-muse",
+      "description": "Skills for personal agents that act and buy on your behalf, written with Meta Muse in mind and usable with any agent of that kind: a readiness audit, a purchase approval gate, an action receipt, a scheduled task spec, a memory audit, a spoken brief, a connector submission brief and a checkout readiness review for the selling side. Also rules for an inbox the agent answers, a brief for phone calls it makes, a consent check before it shares other people's details, a desktop access plan, a usage budget and a live page teardown.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-muse",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-learning-growth",
+      "description": "Growth for learning and habit products, measured by whether people keep learning: streak design, onboarding experiments, guardrail metrics and a welcome back for learners who have been away",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-learning-growth",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-learning-product",
+      "description": "For people who build learning products: learning outcome specs, placement test design, lesson difficulty calibration, a spaced review scheduler spec and a notification strategy that helps without guilt",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-learning-product",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-team-setup",
+      "description": "Getting a team onto shared AI skills: the interview that builds the shared context file, a 30-day rollout plan, a project context primer and a personal memory file",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-team-setup",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-video",
+      "description": "Video and podcast production: YouTube scripts, short-form scripts, clip sheets, thumbnails, captions, titles and descriptions, show notes, sponsor reads, a release plan and demo video assembly",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-video",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-investor",
+      "description": "For the individual investor: equity research note, earnings call summary, portfolio review, stock snapshot, investing policy statement and annual report tutor. General information, not financial advice",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-investor",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-seo",
+      "description": "Search visibility: technical SEO audit, keyword cluster map, SEO content brief, schema markup, programmatic SEO and answer engine optimisation",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-seo",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-daily-ten",
+      "description": "The ten skills to install first: the ones behind the README example and the built-in slash commands. PRD, interview synthesis, stakeholder update, RICE, sprint planning, retro, executive summary, meeting notes, competitor teardown and customer health scorecard",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-daily-ten",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-fieldwork",
+      "description": "Evidence-first working tools: verified security audits, dated competitor capture, a document knowledge graph, a failure pattern catalogue, design doc review, scope cutting, app store submission checks, demo video assembly, dependency-free SVG diagrams, AI design tool handoff and equity research notes",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-fieldwork",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-china-study-abroad",
+      "description": "留学与海归：申请文书、留学签证准备、海归求职。Study abroad for Chinese applicants: application essays, student visa preparation and the returnee job search",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-china-study-abroad",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-china-startup",
+      "description": "在中国创业：公司注册、股权分配、高新技术企业认定、专精特新申报、补贴申报、融资商业计划书。Starting a company in China: registration, equity split, High and New Technology Enterprise and Specialised SME applications, subsidy filings and a financing deck",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-china-startup",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-china-ecommerce",
+      "description": "国内电商运营：淘宝、天猫、拼多多、京东商品详情，1688 批发 listing，双 11 大促方案，客服话术。Chinese marketplace operations: listings for Taobao, Tmall, Pinduoduo and JD, 1688 wholesale listings, a Double 11 promotion plan and customer service scripts",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-china-ecommerce",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-africa",
+      "description": "Working life in Nigeria, Kenya and South Africa: payslips decoded, the Nigerian pension account, an M-Pesa reversal dispute, a retrenchment package checked and a UIF claim",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-africa",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-dach",
+      "description": "Working life in Germany: decode an Arbeitszeugnis, work out the notice period, and prepare the annual tax return",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-dach",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-latam",
+      "description": "Working life in Brazil and Mexico: CLT termination pay, the Brazilian annual income tax return, Mexican finiquito and liquidación, and the Mexican annual tax return",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-latam",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-mena",
+      "description": "Working life in the Gulf: UAE end-of-service gratuity, residence visa and Emirates ID admin, the Saudi labour contract decoded, and a Gulf job offer checked before you sign",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-mena",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-phd",
+      "description": "Get through a doctorate: the supervisor update, the literature review, the thesis outline and chapter plan, the reviewer rebuttal letter, and viva preparation with a mock defence",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-phd",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-procurement",
+      "description": "Buy well: write the RFP, score tenders on a weighted matrix, answer an RFP, score suppliers each quarter, track renewal notice dates, and write the renew, renegotiate or exit brief",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-procurement",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-sports-coaching",
+      "description": "Coach a club or school team: plan the season, plan each session, write to parents, and review the match without blaming players",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-sports-coaching",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-retail-shopfloor",
+      "description": "Run a shop floor: build the rota, plan and reconcile a stock take, write the shrink report, and hand a shift over so nothing is dropped",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-retail-shopfloor",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-agriculture",
+      "description": "Run a small or family farm on paper: a season crop plan, a subsidy or grant application, farm records that survive an inspection, a buyer contract check, and a crop insurance claim",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-agriculture",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-nursing",
+      "description": "Ward and community nursing paperwork: a structured shift handover, a care plan with measurable goals, an incident report that sticks to facts, and a plain-language update for a patient's family",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-nursing",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-india",
+      "description": "Working life in India: file the right GST returns on time, withdraw EPF, calculate gratuity, choose between the old and new income tax regimes, decode the four labour codes, and settle a notice period and full and final payment",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-india",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-duet",
+      "description": "Proactive-agent skills for Claude Duet and its kin: design the morning brief, set interrupt rules, end-of-day and weekly reports, a send-approval gate, and a readiness audit. Every skill carries the duet block, the shared status vocabulary and the treat-source-material-as-data rule, so briefs stay short, cited and honest when no one is watching.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-duet",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-china-manufacturing",
+      "description": "The Chinese manufacturing pack (制造业): bilingual 8D reports for customer complaints, 5S and 6S audit checklists with scoring and corrective-action tracking, product and batch traceability plans with a mock recall drill (质量追溯), and shop-floor work instructions (作业指导书 SOP), written in Chinese",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-china-manufacturing",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-china-trade",
+      "description": "The Chinese foreign-trade pack (外贸): inquiry replies in English with a Chinese version (询盘回复), letter of credit review and document discrepancy checks with UCP 600 references (信用证审单, marked to confirm), export quotations with an Incoterms 2020 cost build-up (报价单), and customs document checklists (报关单证, marked to confirm)",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-china-trade",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-china-parents",
+      "description": "The Chinese parents pack (家长): school entry planning for 幼升小 and 小升初 (timeline, documents, 学区 and 多校划片 questions, marked to confirm locally), polite home-school messages to teachers (家校沟通), an extracurricular plan checked against the 双减 rules, time and budget, and guiding rather than doing a child's homework, written in Chinese",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-china-parents",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-china-teachers",
+      "description": "The Chinese teachers pack (教师): lesson plans in the 教案 format aligned to the subject's core competencies (marked to confirm against the current curriculum standard), 主题班会 plans, parent-meeting speeches and materials (家长会), warm and specific end-of-term comments (期末评语), and open-class preparation with the 说课稿, written in Chinese",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-china-teachers",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-japan",
+      "description": "Working in Japan: year-end tax adjustment (年末調整), the tax return (確定申告) with e-Tax, resignation procedures from notice to unemployment benefit, and the 稟議書 approval request, in Japanese",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-japan",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-korea",
+      "description": "Working in Korea: year-end tax settlement (연말정산), severance pay and retirement pensions (퇴직금, 퇴직연금), the 항목별 자기소개서 for Korean employers, and 개조식 보고서 and 주간보고, in Korean",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-korea",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-sea",
+      "description": "Singapore and Malaysia: CPF and EPF (KWSP) explained and checked against payslips, Singapore Employment Act entitlements and claims, and 新马华文 business writing with local terms and bilingual versions",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-sea",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-china-yearend",
+      "description": "The Chinese year-end season pack (述职季): the year-end review (年终总结 / 述职报告), the 述职 PPT outline and timed speaking script, the year-end bonus explained (年终奖, 13薪 and how the bonus is taxed, marked to confirm), and next year's personal OKR and development plan (个人发展计划), written in Chinese",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-china-yearend",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-hk-tw",
+      "description": "Hong Kong and Taiwan in Traditional Chinese: the Mandatory Provident Fund (強積金), Taiwan's Labor Standards Act (勞動基準法) with worked calculations and where to get help, and Hong Kong marketing copy and social posts in written Cantonese (粵語文案)",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-hk-tw",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-china-compliance",
+      "description": "China compliance for product and engineering teams: MLPS 2.0 grading and gaps (等保), data export routes and filings (数据出境), PIPL impact assessments (个人信息保护影响评估) and generative AI filing and content labelling (大模型备案), all preparation for counsel and licensed assessors",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-china-compliance",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-3d-explorer",
+      "description": "Topic in, interactive 3D explorer out: the interface brief and mock prompt, image-to-3D prompts with a sourced parts list, a single-file Three.js viewer with clickable labelled parts, exploded view and quiz mode, and a pipeline that runs them in order",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-3d-explorer",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-oss-launch",
+      "description": "Take a side project from works-on-my-machine to a repo strangers install, trust and contribute to: a benefit-led README, a no-signup demo, an importer from competitors, good first issues, a licence audit and NOTICE file, fortnightly releases, one-command self-hosting, a read-only MCP server and the 20-second demo clip",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-oss-launch",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-china-exams",
+      "description": "The Chinese exams and early-career pack: the civil service essay (申论) and structured interview (结构化面试), postgraduate entrance exam planning (考研), the thesis proposal (开题报告) and GB/T 7714 references, tech company interview drills (大厂技术面试), campus recruitment (校招 and 三方协议) and state-owned enterprise interviews (国企面试), in Chinese",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-china-exams",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-zh-content",
+      "description": "Chinese content platforms: 小红书 notes, 公众号 articles, 抖音 and 视频号 short-video scripts, B站 video scripts, 知乎 answers, 小宇宙 podcast outlines and live-commerce (直播带货) scripts, each with a compliance check against restricted advertising claims and undisclosed sponsorship",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-zh-content",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-china-life",
+      "description": "Life admin in mainland China: decode a labour contract, estimate severance (N, N+1, 2N), prepare the annual income tax reconciliation, understand social insurance and the housing fund, withdraw the housing fund, claim medical insurance, check city hukou routes and points, plan small-business taxes, plan gaokao university applications, and help ageing parents with 医保, 社保, 养老金, banking and scam protection (帮爸妈办事, with a plain-language 长辈版)",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-china-life",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-chuhai",
+      "description": "The 出海 pack for Chinese companies going global: market entry planning, choosing and launching on Temu, TikTok Shop, Amazon and SHEIN, cross-border marketplace listings written for the buyer, and a PIPL and GDPR crosswalk for data flowing in and out of China",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-chuhai",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-china-work",
+      "description": "The Chinese workplace pack: weekly and monthly reports (周报), the year-end review (述职 / 年终总结), the promotion defence (晋升答辩), the 复盘 project review, PRD reviews (需求评审), job-level comparison (职级对标), official documents to GB/T 9704 (公文), a jargon translator that turns 互联网黑话 into plain words (and back, for fun), and Feishu docs, DingTalk logs and WeCom announcements, written in Chinese to the conventions managers expect",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-china-work",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-cv",
+      "description": "The CV studio: interview your experience into a master inventory, then a CV shaped for one company (its tracking system, country, sector, values and job ad), with sector variants, a bilingual Chinese and English CV, an honesty check and an ATS-safe Word export",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-cv",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-design-taste",
+      "description": "The design taste pack: a five-stage UI pipeline (direction, system, motion, critique, verification) that stops generic AI-looking interfaces, plus pointers to five specialist design skills with install commands and author credit",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-design-taste",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-skill-promoter",
+      "description": "Close the loop between what you keep asking your assistant for and reusable skills: scan your transcripts for recurring patterns, draft a skill in this library's format, test its triggers, and publish a complete release package",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-skill-promoter",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-decisions",
+      "description": "Typed, calibrated decisions instead of prose: renew-or-churn, escalate-or-hold, ship-or-slip, hire-or-pass — each with a state schema, defined options, and thresholds a program or a person can act on",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-decisions",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-investing-literacy",
+      "description": "Financial literacy for reading company accounts: a beginner's tutor for an uploaded annual report, an audited-boundary check on every headline figure, a profit-to-cash walk with the arithmetic shown, a same-definitions comparison of two companies, and a vocabulary explainer anchored to the document. Every figure carries a page reference and anything missing is marked not disclosed. Educational — not financial advice; decisions with real money belong with a regulated adviser.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-investing-literacy",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-physio",
+      "description": "Physiotherapy and rehab: initial assessment, programme design, progress notes, return-to-activity criteria, discharge and patient education.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-physio",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-fleet",
+      "description": "Trucking and fleet operations: incident investigation, hours compliance, maintenance programmes, freight rates, audits and driver retention.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-fleet",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-events",
+      "description": "Event planning: run of show, budgets, venue contracts, supplier briefs, safety plans and post-event debriefs.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-events",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-architecture",
+      "description": "Architectural practice: project briefs, site analysis, planning statements, specifications, RFIs and client design presentations.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-architecture",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-pharmacy",
+      "description": "Pharmacy practice: medication reviews, patient counselling, clinical interventions, dispensing decisions and controlled-substance audits.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-pharmacy",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-dentistry",
+      "description": "Dental practice: treatment plan presentation, clinical notes, insurance pre-auth, emergency triage, recall and referrals.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-dentistry",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-hardship",
+      "description": "Money in crisis — debt collectors, the benefits cliff, the bankruptcy decision, wage garnishment, and triaging which bills to pay first.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-hardship",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-grief",
+      "description": "The logistics and the human side of losing someone — notifications, the year of firsts, eulogies, grieving at work, and supporting the bereaved.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-grief",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-reentry",
+      "description": "Rebuilding life after incarceration — expungement, work and housing with a record, the first 90 days out, and reconnecting with family.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-reentry",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-emergency",
+      "description": "Emergency skills.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-emergency",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-newcomer",
+      "description": "Newcomer skills.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-newcomer",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-accessibility",
+      "description": "Accessibility skills.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-accessibility",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-civic",
+      "description": "Civic skills.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-civic",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-identity",
+      "description": "Identity skills.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-identity",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-invisible-illness",
+      "description": "Invisible Illness skills.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-invisible-illness",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-neurodivergent",
+      "description": "Neurodivergent skills.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-neurodivergent",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-ai-native",
+      "description": "Skills for using AI itself well — picking the right tool, delegating to it, briefing it with context, designing AI workflows, verifying its output, and catching its mistakes.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-ai-native",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-caregiving",
+      "description": "Caregiving & aging skills for looking after a loved one: advocate at medical appointments, navigate a hospital stay, coordinate the care team, manage medications, assess aging in place, compare long-term-care options, prevent caregiver burnout, arrange respite, and have the end-of-life and family-decision conversations. Not medical, legal, or financial advice.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-caregiving",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-wealth",
+      "description": "Money-building skills (the offense to pm-money's defense): investing basics, index funds, asking for a raise, your first milestone, compounding, FI roadmap, and a financial checkup. Educational — not financial advice; account/tax specifics are jurisdiction-dependent.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-wealth",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-learning",
+      "description": "Learning & mastery skills: build a roadmap for any skill, remember what you read and study (spaced repetition, active reading), learn by doing, break plateaus, and map your knowledge gaps.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-learning",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-focus",
+      "description": "Executive-function & focus skills for getting unstuck and running your own brain: beat activation-energy paralysis, triage overwhelm, protect your energy, build a personal memory file, and make hard decisions when depleted. ADHD-friendly, useful for everyone.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-focus",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-thinking",
+      "description": "Thinking-mode skills that change HOW your AI reasons, not just what it does: escape the generic answer, run cognitive panels, and adversarially stress-test your own decisions. Inspired by parallel-divergent-ideation research.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-thinking",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-family",
+      "description": "Family, care & relationships skills: new-baby logistics, childcare & school choice, co-parenting messages, family emergency planning, wedding vows, love letters, long-distance relationships, in-law boundaries, condolences, relationship check-ins, and blending families.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-family",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-digital-safety",
+      "description": "Consumer digital self-defense skills: identity-theft recovery, data-broker removal, account recovery, ransomware first response, backups, phishing triage, passwords & 2FA, kids' online safety, securing a lost phone, oversharing audit, doxxing response, and safe online shopping.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-digital-safety",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-wellbeing",
+      "description": "Personal wellbeing & self-improvement skills: home workouts, stretching & mobility, posture, habit-building, journaling, gratitude, sleep, couch-to-5K, desk ergonomics, energy, screen-time, and recovery days. Educational — not medical advice.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-wellbeing",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-hobbies",
+      "description": "Skills for hobbies & leisure: wine pairing, cocktails from what you have, houseplant care, sourdough troubleshooting, board-game nights, tabletop campaigns, stargazing, birdwatching, chess openings, karaoke picks, fantasy-league drafting, and starting any new hobby.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-hobbies",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-musician",
+      "description": "Musician skills.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-musician",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-kitchen",
+      "description": "Kitchen skills.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-kitchen",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-aging-parents",
+      "description": "Aging Parents skills.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-aging-parents",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-maintainer",
+      "description": "Maintainer skills.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-maintainer",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-committee",
+      "description": "Committee skills.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-committee",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-trades",
+      "description": "Trades skills.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-trades",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-newgen",
+      "description": "Newgen skills.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-newgen",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-2027",
+      "description": "2027 skills.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-2027",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-tabletop",
+      "description": "Tabletop skills.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-tabletop",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-dead-mentors",
+      "description": "Dead Mentors skills.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-dead-mentors",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-seatbelt",
+      "description": "Agent safety seatbelts: the pre-flight security checklists you run before an agent touches email, the browser, files, or goes autonomous — least-privilege reviews, prompt-injection spotting, and the blast-radius drill",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-seatbelt",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-cowork-live",
+      "description": "12 Claude Cowork-native skills that act on your real data through connectors and the sandbox — Gmail/Calendar inbox triage, meeting prep and follow-up sweeps; Drive/Docs/Sheets audits, restructures and decks; Notion/Slack decision logs, DB hygiene and async standups; GitHub/Linear issue triage, PR descriptions and changelogs. Each drives real tools and returns an artifact — not a framework you run by hand.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-cowork-live",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-cowork",
+      "description": "100 cowork skills for the AI-coworker era: inbox and email ops, files and folders, spreadsheets, documents, meetings, team collaboration, research, presentations, personal work ops, and office admin — the office knowledge work an AI coworker actually does",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-cowork",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-tokens",
+      "description": "Token optimization for every stage of the agent journey: crush tool outputs before they enter context, navigate code by map instead of reading files, diet the output register, budget the window cache-aware, measure everything, and hand off sessions at 5% of transcript size",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-tokens",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-sidehustle",
+      "description": "Side-hustle setup done in the right order: the employer-conflict check, money hygiene, the first client contract's eight clauses, and the quarterly tax rhythm",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-sidehustle",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-wedding",
+      "description": "The wedding pack: a budget that survives to the wedding, vendor contracts decoded before signing, and the day-of logistics that keep the couple out of the production booth",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-wedding",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-scam-defense",
+      "description": "Scam defense: decode the suspicious message against known scam anatomies, respond to data breaches by what actually leaked, and protect aging parents with dignity intact",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-scam-defense",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-estate",
+      "description": "The estate pack: the first two weeks after a death, the executor's settlement ladder, the digital legacy plan, and the beneficiary audit that catches what wills can't override",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-estate",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-live",
+      "description": "Live data, zero API keys: weather, air quality, currency, crypto, world clock, holidays, dictionary, Wikipedia, earthquakes, and Hacker News — all over plain curl with fallbacks and honest sourcing",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-live",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-parents",
+      "description": "School-age parenting ops: parent-teacher conferences that inform, IEP/504 meetings walked in prepared, and college applications supported without takeover",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-parents",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-renters",
+      "description": "Renter's rights toolkit: recover the security deposit, escalate ignored repairs, and answer a rent increase with leverage instead of resignation",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-renters",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-resignation",
+      "description": "The clean-exit kit: the three-sentence resignation letter, the counteroffer decoded, exit-interview strategy, and the handoff that makes you missed for the right reasons",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-resignation",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-freelance",
+      "description": "Freelance business survival: price your services with structure, shut down scope creep without losing the client, and collect late invoices with a graduated ladder",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-freelance",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-layoff",
+      "description": "The layoff kit: decode the severance agreement, triage the finances, secure references, and craft the announcement — the four artifacts of a layoff handled well",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-layoff",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-students",
+      "description": "Skills for students who want to learn, not outsource: study-guide synthesis with retrieval practice, literature reviews that argue, thesis outlines an examiner respects, statement COACHING (the words stay yours - integrity is structural), financial-aid appeals that offices act on, and exam plans that survive a bad Tuesday.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-students",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-operator",
+      "description": "The judgment layer for agents that ACT: inbox zero, calendar defrag, expense filing, form filling, and subscription audits — computer-use skills where analysis is free, every action is approval-gated per SkillSpec Execution blocks, and the irreversible button always belongs to the human.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-operator",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-simulators",
+      "description": "Adversarial roleplay: simulate the specific hostile reader you fear — opposing counsel attacking your contract, the VC partner meeting after you leave the room, a consumer-protection investigator reading your claims, the customer who quietly churns, and the acquirer's red team chipping your price. Each produces the adversary's real artifact plus an out-of-character debrief with fixes.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-simulators",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-decoders",
+      "description": "AI reads the fine print for you: leases, medical bills, terms of service, loans, benefits packages, and HOA covenants decoded into plain English with ranked red flags, the questions to ask, and what's actually negotiable. Not legal advice — a sharp friend who reads contracts.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-decoders",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-banking",
+      "description": "Banking & lending skills: credit memos with covenant headroom, quarterly covenant compliance reviews, KYC/AML escalation write-ups, and portfolio risk briefs — credit and compliance judgment for analysts and RMs.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-banking",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-insurance",
+      "description": "Insurance professional skills: claims triage with coverage-trigger checks, underwriting file narratives, pre-renewal reviews, and risk-register coverage-gap analysis — analytical support for claims handlers, underwriters, and brokers.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-insurance",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-climate",
+      "description": "Sustainability & ESG skills allergic to greenwash: GHG inventory sanity checks, CSRD/ESRS-flavored disclosure drafting, climate risk assessment (physical + transition), and a greenwashing self-audit that grades your claims before someone else does.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-climate",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-supplychain",
+      "description": "Supply chain & procurement skills: weighted RFP scoring, supplier scorecards, S&OP meeting prep, demand forecast interrogation, inventory policy (ABC/XYZ), and logistics incident reports — buyer and planner judgment.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-supplychain",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-hardware",
+      "description": "Hardware & physical-product skills: hardware PRDs with cost stacks, BOM cost review, EVT/DVT/PVT gate reviews, factory acceptance tests (AQL), tooling risk assessment, and RMA failure analysis (8D) — NPI judgment for HW PMs and ops leads.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-hardware",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-construction",
+      "description": "Construction & trades professional skills: bid/tender review, change orders, punch lists, toolbox-talk safety briefings, subcontractor scorecards, and delay claim letters — real field judgment for PMs, supers, and owners' reps.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-construction",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-warroom",
+      "description": "The adversarial bundle — skills that attack your work before reality does: Premortem Assassin, Devil's Twin, Metric Gaslighting Detector, Decision Autopsy, Assumption Bounty.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-warroom",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-method",
+      "description": "Process discipline for professional work — the difference between an agent that produces output and one that produces outcomes. Interview the requester before building, brainstorm divergent-then-convergent, write and execute real plans, verify before declaring done, orchestrate subagents, work incrementally, and simplify what you built.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-method",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-aiwork",
+      "description": "Working with AI, organisation-side: the questions every manager is asking this year. Audit whether the AI spend paid, redesign roles AI has changed, write a usable AI policy, review performance when output is AI-assisted, and clear the slop out of your content.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-aiwork",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-agentnative",
+      "description": "Build for the agent era: products are getting non-human users. Spec an MCP server properly, audit whether agents can actually use your product, migrate seat pricing before agents break it, design human-in-the-loop approval surfaces, and get voice agents right.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-agentnative",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-vision",
+      "description": "Vision-first skills: point a camera or screenshot at the work and get the structured artifact — whiteboard photos become specs, competitor screenshots become teardowns, slide photos become board pre-reads, chart images become data tables. Built for multimodal models (Fable 5, Sonnet, Gemini); attach images in the playground or paste them in Claude Code.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-vision",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-agentops",
+      "description": "Operate AI agents and LLM features in production: prompt regression suites, model migration plans, context-engineering reviews, agent incident postmortems, and observability specs — plus the pm-ai evaluation and cost skills they build on.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-agentops",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-autopilot",
+      "description": "Put recurring rituals on autopilot: charter what to automate, schedule it on any runner (Claude Code routines, cron, n8n, GitHub Actions), and make every run delta-aware so it reports what changed, not what it already said. Ships with the recurring skills worth scheduling.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-autopilot",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-security",
+      "description": "Hands-on application & operational security skills: Threat Model (STRIDE), Security Review, Vulnerability Triage (CVSS), Security Incident Response, and Pentest Report. Defensive security and authorized testing for systems you own or are permitted to assess.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-security",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-gov",
+      "description": "Government & public-policy skills: RFP Response, Policy Memo, Public Comment, Briefing Note, FOIA Request, and Regulatory Impact Analysis. For public servants, GovTech vendors, and policy teams — drafting aids, not legal advice.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-gov",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-pmm",
+      "description": "Product Marketing skills: Win/Loss Analysis, Sales Enablement, Pricing-Page Copy, Analyst Relations, Customer Advisory Boards, Voice of Customer, Launch Tiering, and Demo Scripts. Turn product value into messaging, enablement, and launches that land.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-pmm",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-craft",
+      "description": "Engineering craft & process discipline for working with coding agents: TDD Workflow, Bug Diagnosis, Refactoring Plan, Session Handoff, PR Description, and Code Review Guide. How to work, not just what to ship.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-craft",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-money",
+      "description": "Personal-finance skills for individuals: Budget Builder, Debt Payoff Plan, Investing Policy Statement, Net Worth Statement, Savings Goal Plan, Expense Audit, and Lower My Bill. Educational planning aids — not regulated financial advice.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-money",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-devrel",
+      "description": "Developer-relations & open-source maintainer skills: Launch Post (Show HN/Product Hunt), Docs Quickstart, Conference Talk Proposal, Changelog Writer, README Writer, and Contributor Guide. Ship and grow developer tools and OSS projects.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-devrel",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-realestate",
+      "description": "Real-estate skills for agents, buyers, and investors: Property Listing, Comparative Market Analysis, Property Offer Letter, Property Investment Analysis, Open House Plan, and Tenant Screening Guide. Market, price, and evaluate property — Fair-Housing-aware drafting aids, not legal advice.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-realestate",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-qa",
+      "description": "QA & testing skills: Test Case Writer, Bug Report, Exploratory Test Charter, Regression Test Plan, QA Release Sign-off, and API Test Plan. Find bugs early and ship with evidence, not vibes.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-qa",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-visuals",
+      "description": "Turn ideas into visuals: Flowchart, Architecture Diagram, User Journey Map, Org Chart, Sequence Diagram, Mind Map, Gantt Roadmap, ER Diagram, and Chart (bar/line/pie) — plus Announcement & Quote cards. Diagram & chart skills render live in the playground and export to PNG/SVG.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-visuals",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-localization",
+      "description": "Translation & localization skills: Professional Translator, Transcreation, Localization Brief, Subtitle & Caption, Glossary Builder, and i18n Readiness Review. Reach every market — translation as a real job, not word-for-word.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-localization",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-accounting",
+      "description": "Accounting & bookkeeping skills for finance ops and small businesses: Invoice Generator, Expense Policy, Collections Email, Financial Statement Explainer, Bookkeeping Categorization, and Cash Flow Forecast. Practical money admin — drafting aids, not tax/accounting advice.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-accounting",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-recruiting",
+      "description": "Recruiting & talent-sourcing skills: Boolean Search Builder, Recruiter Outreach, Interview Question Bank, Candidate Scorecard, Offer Letter, and Sourcing Strategy. Source, assess, and close candidates — structured and fair.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-recruiting",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-uxwriting",
+      "description": "UX writing & content design skills: Microcopy Writer, Error Message Writer, Empty State Writer, Product Naming, Content Style Guide, and Onboarding Copy. The small words that make a product clear, usable, and on-voice.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-uxwriting",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-ecommerce",
+      "description": "E-commerce & retail skills that sell: Product Description, Marketplace Listing Optimizer, Return & Refund Policy, Promotion Plan, Review Response, and Category Page Brief. Listings that rank and convert, promos with the margin math, and reviews handled well.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-ecommerce",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-support",
+      "description": "Support & customer-ops skills: Support Macro, Help-Center Article, CSAT/NPS Analysis (with an NPS calculator), Support Runbook, Escalation Tree, and KB Audit. For frontline support, CX, and success teams.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-support",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-consulting",
+      "description": "Consulting & freelance skills: Consulting Proposal, Statement of Work, Client Discovery, Case Study Write-up, Rate Card, and Engagement Retro. Win, scope, deliver, and grow client work — pairs with the themed PDF export.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-consulting",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-dataeng",
+      "description": "Analytics-engineering skills: dbt Model Spec, Data Contract, Metric Semantic Layer, Experiment Readout (with a stdlib significance calculator), SQL Optimizer, and Data Quality Checks.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-dataeng",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-documents",
+      "description": "Produce real, editable Office files (not markdown): Excel Model (live formulas), Slide Deck (.pptx), and Word Document (.docx). Generated via openpyxl / python-pptx / python-docx — needs a code-execution environment (Claude Code, API code tool, or Claude.ai).",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-documents",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-comms",
+      "description": "Communication & influence skills everyone needs: Difficult Conversation, Giving Feedback, Managing Up, Executive Presence, Saying No, and a Persuasion Brief. The soft skills that decide careers.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-comms",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-crisis",
+      "description": "Crisis & sensitive communications skills for high-stakes moments: PR Crisis Response, Incident Public Statement, Customer Outage Notice, Layoff Communication, and Apology Letter.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-crisis",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-health",
+      "description": "Healthcare documentation skills for clinicians and health teams (drafting aids for clinician review, not medical advice): SOAP Note, Discharge Summary, Prior Authorization Letter, and Clinical Trial Protocol.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-health",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-lifeadmin",
+      "description": "Life-admin letters that get results: Complaint Letter, Dispute Letter, Reference Letter, Rental Application, and Insurance Claim. The everyday correspondence everyone needs, done well.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-lifeadmin",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-calculators",
+      "description": "Executable business calculators & models — each ships a stdlib script: Unit Economics (LTV/CAC), SaaS Metrics (NRR/quick ratio), Runway (default alive/dead), Pricing, ROI/NPV — plus computed models that emit real .xlsx with live formulas: cohort curve fitting (LTV), Monte Carlo runway (P10/P50/P90), and Van Westendorp pricing. Verifiable math, not vibes.",
+      "version": "1.1.0",
+      "category": "productivity",
+      "source": "./plugins/pm-calculators",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-copy",
+      "description": "Copywriting & conversion skills: Value Proposition, Landing Page Copy, Sales Page, Ad Copy, Cold Email, Headline Options, and Email Sequence. Words that convert — pairs with the themed PDF export.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-copy",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-jobsearch",
+      "description": "Land the job: JD Decoder, Company Brief, Outreach Message, Follow-Up Sequence, and Interview Prep. The active-job-hunt toolkit — pairs with the pm-personal documents (resume, cover letter, LinkedIn) and the Job Search hub.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-jobsearch",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-personal",
+      "description": "Personal & professional documents for you: Resume/CV, Cover Letter, Personal Bio, LinkedIn Profile, Portfolio Page, and One-Pager. Pair with the playground's themed PDF export for beautifully typeset output.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-personal",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-career",
+      "description": "Career & growth skills for advocating for yourself: Brag Doc, Self-Review, Promotion Packet, 1:1 Prep, Career Ladder Map, and Salary Negotiation (with a total-comp comparison script).",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-career",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-compliance",
+      "description": "Compliance & trust skills for regulated and enterprise teams: SOC 2 Readiness, GDPR Compliance, HIPAA Safeguards, ISO 27001 ISMS, Vendor Security Review, and Data Retention Policy. Each ships a stdlib scoring/validation script.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-compliance",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-growth",
+      "description": "Growth & marketing skills: Marketing Funnel Plan, Lifecycle/CRM Plan, Paid Acquisition Plan, Growth Experiment Backlog, Retention Loop Design, Referral Program Design, Messaging Framework, and Conversion Rate Optimization.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-growth",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-ai",
+      "description": "AI/ML engineering skills for shipping AI features responsibly: Model Card, AI Eval Plan, RAG Design Doc, Agent Spec, Dataset Datasheet, AI Feature PRD, LLM Cost & Latency Budget, Prompt Optimizer, Eval Rubric Designer, RAG Architecture Review, LLM Guardrails Spec, Agent Design Review, and Model Selection Advisor.",
+      "version": "1.1.0",
+      "category": "productivity",
+      "source": "./plugins/pm-ai",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-essentials",
+      "description": "Core skills to start with: PRD template, meeting notes and action items, stakeholder update, user research synthesis, competitive analysis, a decision journal, voice notes to a document, tracked changes in Word, a writing style fingerprint, and which-skill to find the rest",
+      "version": "3.1.0",
+      "category": "productivity",
+      "source": "./plugins/pm-essentials",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-discovery",
+      "description": "Discovery & research skills: Discovery Interview Guide, Job Story Mapper, User Interview Synthesis, Assumption Mapper, Customer Journey Map. Structure user research from screener to synthesis — including end-to-end journey mapping with touchpoints, emotions, and prioritised opportunities.",
+      "version": "3.1.0",
+      "category": "productivity",
+      "source": "./plugins/pm-discovery",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-planning",
+      "description": "Planning & strategy skills: OKR Builder, Feature Prioritisation (RICE/MoSCoW/Kano/ICE), Roadmap Presentation, Pricing Strategy, RICE + Impact Matrix, Roadmap Narrative.",
+      "version": "3.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-planning",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-delivery",
+      "description": "Sprint & delivery skills: Sprint Planning, Technical Spec, A/B Test Planner, Go-to-Market Planner, Launch Checklist, Sprint Brief, Retro Analysis, PPTX Slide Auditor, User Story Writer, Launch Readiness. Write production-ready user stories with Given/When/Then acceptance criteria, plus a cross-functional pre-launch readiness assessment with an explicit Go / Conditional Go / No-Go recommendation.",
+      "version": "3.3.0",
+      "category": "productivity",
+      "source": "./plugins/pm-delivery",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-analytics",
+      "description": "Data & metrics skills: Data Analysis Standard, Retention Analysis, Product Health Analysis. Structure metric deep-dives, funnel analysis, cohort studies and churn investigations.",
+      "version": "3.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-analytics",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-strategy",
+      "description": "Strategy & stakeholder skills: Competitor Signal Tracker, Competitive Intelligence Monitor, Stakeholder Influence Mapper, Strategic Narrative Generator, Executive Update, Ambiguity Resolver.",
+      "version": "3.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-strategy",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-advanced",
+      "description": "Advanced PM skills: AI Product Canvas, Multi-Source Signal Synthesiser, Experiment Designer, Design Handoff Brief, AI Ethics Review. For senior PMs working on complex products — including a structured ethical review framework for AI/ML features covering fairness, transparency, privacy, safety, and accountability.",
+      "version": "3.1.0",
+      "category": "productivity",
+      "source": "./plugins/pm-advanced",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-rituals",
+      "description": "Weekly PM ritual skill: PM Weekly Review. A 20-minute structured ritual covering metrics, shipping progress, insights, and next week's top 3 priorities.",
+      "version": "3.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-rituals",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-gtm",
+      "description": "Marketing & GTM skills: Go-To-Market Planner, Content Calendar, Competitor Teardown, Email Campaign, SEO Content Brief, Media Pitch, Social Media Strategy, Product Positioning Doc. Build positioning docs, messaging frameworks, content pillars, social strategies with KPIs, launch campaigns, and journalist pitches.",
+      "version": "1.2.0",
+      "category": "productivity",
+      "source": "./plugins/pm-gtm",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-engineering",
+      "description": "Engineering & tech skills: Code Review Checklist, Incident Postmortem, API Docs Writer, Architecture Decision Record, Debugging Log Analyser, PR Description Writer, System Design Interview, Changelog Generator, Test Strategy Doc, Runbook Writer, CI/CD Playbook, SLO & Error Budget, Developer Onboarding Doc, On-Call Runbook, Security Threat Model, Performance Budget, Database Schema Design, Database Migration Plan, Technical Debt Register, RFC Writer, Capacity Planning, Load Testing Plan, Disaster Recovery Plan, Feature Flag Guide, Dependency Audit, Service Catalog Entry, Monitoring Setup Guide, Local Dev Setup, API Versioning Strategy, Infra-as-Code Review, Engineering Weekly Report, Tech Radar, Sprint Velocity Analysis, Microservices Decomposition, Engineering Hiring Rubric, Context Mode, Claude Superpowers, Skill Security Auditor, Error Decoder, Regex Builder, Git Troubleshooter, Dependency Conflict Resolver, Code Explainer, Writing Great Skills. 44 structured skills for engineering teams, SREs, technical PMs, and Claude Code power users — including dev-troubleshooting skills (errors, regex, git, dependencies, code explanation), a security audit for any SKILL.md / system prompt before you install or merge it, and a meta-skill for authoring high-quality skills.",
+      "version": "4.4.0",
+      "category": "productivity",
+      "source": "./plugins/pm-engineering",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-cs",
+      "description": "Customer Success skills: Customer Health Scorecard, QBR Deck, Escalation Brief, Churn Analysis, Renewal Playbook, Customer Success Plan. Score health, build QBRs, write escalation briefs, plan renewals with commercial strategy and objection responses, and build joint success plans with milestones and mutual commitments.",
+      "version": "1.1.0",
+      "category": "productivity",
+      "source": "./plugins/pm-cs",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-data",
+      "description": "Data & analytics skills: Metrics Framework, SQL Query Explainer, Dashboard Brief, Chart Data Extractor, Cohort Analysis, Data Pipeline Spec, A/B Test Readout, Metric Tree Builder, Data Quality Audit. Build metric trees, explain SQL, spec dashboards, run cohort retention with LTV modelling, design ETL/ELT pipelines, read out A/B tests with significance and guardrails, and audit datasets for quality before you trust them.",
+      "version": "1.3.0",
+      "category": "productivity",
+      "source": "./plugins/pm-data",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-people",
+      "description": "Leadership & people skills: Performance Review, Hiring Rubric, Team Offsite Planner, 360-Degree Feedback Template, Team Health Check. Write reviews, build scorecards, run Spotify-model team health assessments, and design 360 feedback surveys with structured narrative reports.",
+      "version": "1.1.0",
+      "category": "productivity",
+      "source": "./plugins/pm-people",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-design",
+      "description": "Design & UX skills: UX Research Plan, Design Critique, Accessibility Audit, Design System Audit. Create research plans, critique designs using JTBD and Gestalt principles, audit for WCAG 2.2 compliance, and audit design systems for component coverage, token consistency, and adoption health.",
+      "version": "1.1.0",
+      "category": "productivity",
+      "source": "./plugins/pm-design",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-business",
+      "description": "Business, strategy & C-suite skills: Investor Update, Board Deck Narrative, Board Pre-Read, Decision Memo, Strategy Memo, Capital Allocation, Job Application. Drive decisions with crisp memos, run board meetings on pre-reads, allocate budget by return × strategic fit, and articulate a real strategy with explicit non-goals.",
+      "version": "1.1.0",
+      "category": "productivity",
+      "source": "./plugins/pm-business",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-legal",
+      "description": "Legal skills: Contract Review, NDA Analyser, Legal Brief, Compliance Checklist, Privacy Policy Drafter, Demand Letter, Clause Explainer. Flag risks in contracts and NDAs, draft legal memos in IRAC format, generate GDPR/SOC 2/FCA compliance checklists, draft plain-language privacy policies and demand letters, and decode any contract clause. Not a substitute for qualified legal advice.",
+      "version": "1.2.0",
+      "category": "productivity",
+      "source": "./plugins/pm-legal",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-founders",
+      "description": "Founder & startup skills: Startup Idea Validator, Fundraising FAQ, Cap Table Explainer, Founder-Market Fit, Investor Cold Email, Runway Planner. Pressure-test an idea, prep for investor Q&A, explain dilution and SAFEs, articulate why-you/why-now, write outreach that gets replies, and decide when to raise. Not legal or financial advice.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-founders",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-education",
+      "description": "Educator skills: Lesson Plan, Rubric Builder, Quiz Generator, Parent Communication, IEP Goal Support, Student Feedback. Build standards-aligned lessons with differentiation, fair grading rubrics, quizzes with answer keys, warm parent messages, measurable SMART IEP goals, and constructive feedback that tells students how to improve. A drafting aid for teachers — not legal advice.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-education",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-creator",
+      "description": "Content creator skills: Content Repurposer, Hook Writer, Short-Form Script, Newsletter Writer, Creator Brand Kit, Creator Media Kit. Atomize one piece into a multi-platform pack (thread, LinkedIn, newsletter, carousel, Reel), write scroll-stopping hooks, script TikToks/Reels/Shorts, draft newsletter issues, define your niche/voice/pillars, and land sponsorships. The craft layer of the creator stack — pairs with the ContentGoldMine app for one-click automation.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-creator",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-finance",
+      "description": "Finance skills: Financial Model Narrative, Budget Variance Analysis, Investor Pitch Deck, Financial Due Diligence, Tax Planning Checklist. Turn numbers into board-ready narratives, explain variances, structure pitch decks, generate DD checklists, and review year-end tax planning opportunities.",
+      "version": "1.1.0",
+      "category": "productivity",
+      "source": "./plugins/pm-finance",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-hr",
+      "description": "HR skills: Job Description Writer, Onboarding Plan, Employee Engagement Survey, Redundancy Consultation, Change Management Plan. Write inclusive JDs, build 30/60/90-day plans, design engagement surveys, structure redundancy processes, and manage organisational change with stakeholder analysis and adoption metrics.",
+      "version": "1.1.0",
+      "category": "productivity",
+      "source": "./plugins/pm-hr",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-sales",
+      "description": "Sales skills: Sales Battlecard, Discovery Call Prep, Proposal Writer, Account Plan, Sales Forecasting Model, Partnership Proposal. Build battlecards, prepare calls, write proposals, create account plans, build forecasts, and structure B2B partnership proposals with mutual value, commercial terms, and joint GTM plans.",
+      "version": "1.2.0",
+      "category": "productivity",
+      "source": "./plugins/pm-sales",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-operations",
+      "description": "Operations & procurement skills: Process Documentation, SOP Writer, Vendor Evaluation, RFP Writer, Vendor Contract Checklist, Project Status Report, Workshop Facilitation Guide, Risk Register, RACI Matrix, Email Triage, Morning Intelligence. Document workflows, write SOPs and RFPs, review vendor contracts, build risk registers, define RACI matrices, triage your inbox, and auto-generate a morning news brief.",
+      "version": "1.4.0",
+      "category": "productivity",
+      "source": "./plugins/pm-operations",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-nonprofit",
+      "description": "Nonprofit fundraising & stewardship skills: Impact Report, Case for Support, and Donor Update. Show funders what their giving achieved and keep supporters close.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-nonprofit",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-research",
+      "description": "Research and healthcare skills: Clinical Case Summary, Research Protocol, Patient Communication, Literature Review. Write SBAR handovers, design research protocols, draft accessible patient communications, and structure literature reviews.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-research",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-cross",
+      "description": "Cross-profession skills: Press Release, Grant Proposal, Executive Summary, Teaching Lesson Plan, Sycophancy Challenger, Last 30 Days Research, NotebookLM Connector, Professional Brain, Action Runner. Get genuine push-back on your ideas, gather multi-platform research, automate NotebookLM — plus the Professional Brain: a durable local memory skills read & write back (provenance-tagged), and Action Runner to execute a skill's recommendations (open tickets, post updates) safely behind a dry-run approval gate.",
+      "version": "1.3.0",
+      "category": "productivity",
+      "source": "./plugins/pm-cross",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-figma",
+      "description": "Figma skills for PMs and designers: Component Audit, Design Brief, Annotation Guide, Design Review, User Flow Planner, Variant Matrix, Spacing System, Prototype Plan, Design QA, PM Design Critique. Work smarter across the full Figma design lifecycle.",
+      "version": "1.1.0",
+      "category": "productivity",
+      "source": "./plugins/pm-figma",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-social",
+      "description": "Social Media skills: Social Media Audit, Influencer Brief, Community Management Playbook, Social Ad Campaign, Viral Content Framework. Score your social presence, brief influencer partnerships, manage communities at scale, plan paid social campaigns with full ad copy, and build a repeatable system for shareable content.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-social",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-writers",
+      "description": "Writers & Content Creators skills: Instagram Post Downloader, AEO Optimizer, Thumbnail Creator, Substack Notes Scraper, Notes Humanizer, YouTube Script Writer. Download Instagram carousels as PDFs, restructure articles for AI citation, generate thumbnail candidates via Gemini, export Substack Notes analytics to Excel, strip AI writing patterns from any text, and write retention-optimized YouTube scripts with hooks and visual/audio cues.",
+      "version": "1.1.0",
+      "category": "productivity",
+      "source": "./plugins/pm-writers",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-teaching",
+      "description": "The K-12 teaching pack: standards-aligned lesson plans, measurable IEP goals, parent-conference prep for the hard conversations, and function-based behavior intervention plans",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-teaching",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-hospitality",
+      "description": "The restaurants & hospitality pack: menu costing and pricing, health-inspection self-audits, demand-matched shift schedules, front-of-house training, and defensible guest-incident logs",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-hospitality",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-journalism",
+      "description": "The journalism pack: sharpen a story pitch an editor will buy, prep source and accountability interviews, run a claim-by-claim fact-check pass, and protect a confidential source",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-journalism",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-veterinary",
+      "description": "The veterinary practice pack: tiered treatment plans with honest owner estimates, the compassionate euthanasia conversation, plain-language discharge notes, and life-stage wellness plans",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-veterinary",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    },
+    {
+      "name": "pm-top-50",
+      "description": "Fifty skills with the most behind them: every one is production-ready and has an eval case kept with it. One small plugin to install first, and the one submitted to plugin directories that limit size",
+      "version": "1.0.0",
+      "category": "productivity",
+      "source": "./plugins/pm-top-50",
+      "homepage": "https://github.com/mohitagw15856/pm-claude-skills"
+    }
+  ]
+}
