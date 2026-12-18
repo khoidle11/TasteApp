@@ -15,6 +15,12 @@ Status is an engineering inventory for counsel review. Retention periods and rig
 | Analytics                                    | Planned search, ranking, review, save and report events                                                                                                                 | Processor and export destination to be confirmed              | Define allowlisted fields, identifiers and retention before enabling. Avoid raw location queries.                                                                                          |
 | Review Photos                                | Phase 2 image object and metadata, ownership and moderation state                                                                                                       | Object storage and moderation processor to be selected        | Define deletion of objects and derived copies, export and takedown before uploads.                                                                                                         |
 
+## Location and abuse prevention
+
+- The public catalog API accepts typed `searchQuery` or device `searchLatitude` and `searchLongitude` in GET URLs. Check ingress, proxy and hosting logs for URL capture before rollout. The API event adapter omits the URL. Keep device coordinates session-only under [ADR 0022](../adr/0022-ask-for-device-location-with-typed-fallback.md). The current distance calculation uses them in memory and bypasses the geocoding cache.
+- On a typed cache miss, the API sends a normalized query to the configured provider and stores successful results. The cache has no TasteApp User key, so account deletion cannot automatically identify these rows. Decide how to handle retention and rights requests for them.
+- The catalog submission rate limiter holds Clerk provider subjects and request times in API process memory. The request window limits counts, but keys remain until the process exits. Include this store in retention review.
+
 ## Policy and launch follow-up
 
 - Legal entity, contact, effective date, jurisdictions and rights-request process remain open in the privacy policy scaffold.
@@ -23,7 +29,11 @@ Status is an engineering inventory for counsel review. Retention periods and rig
 - Before location launch, decide whether to retain search queries, validate cache retention against provider terms and implement expiry if required.
 - Before analytics or uploads, approve data minimization, retention and deletion procedures. Track these gaps as launch follow-ups with owners.
 
+[TST-56](https://linear.app/khoile11/issue/TST-56) tracks counsel review and [TST-22](https://linear.app/khoile11/issue/TST-22) covers product analytics. Separate engineering follow-ups are still needed for account export and deletion, geocoding cache expiry and platform log controls.
+
 ## Evidence
+
+- `apps/api/src/http.ts` parses location parameters and keys the submission limiter. `apps/api/src/location-discovery.ts` and `apps/api/src/prisma-location-discovery-repository.ts` distinguish device input from cached typed results.
 
 - `prisma/schema.prisma` defines the current account, catalog and geocoding cache fields and deletion relations. The cache also permits a provider payload; confirm its contents and minimization before use.
 - `apps/api/src/clerk-auth.ts` reads identity claims from verified tokens.
