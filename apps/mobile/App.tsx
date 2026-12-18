@@ -62,9 +62,10 @@ function TasteAppMobileShell({
 
   return (
     <ScrollView contentContainerStyle={styles.screen}>
-      <View style={styles.panel}>
+      <MobileDiscoverySurface />
+      <View style={styles.accountPanel}>
         <Text style={styles.eyebrow}>TasteApp Mobile</Text>
-        <Text style={styles.title}>{account.heading}</Text>
+        <Text style={styles.accountHeading}>{account.heading}</Text>
         <View style={styles.row}>
           <Text style={styles.label}>Account</Text>
           <Text style={styles.value}>{account.statusLabel}</Text>
@@ -81,6 +82,41 @@ function TasteAppMobileShell({
       </View>
       {isSignedIn ? <CatalogSubmissionPanel getAuthToken={getAuthToken} /> : null}
     </ScrollView>
+  );
+}
+
+function MobileDiscoverySurface() {
+  return (
+    <View style={styles.discoverySurface}>
+      <Text style={styles.eyebrow}>Dish-first discovery</Text>
+      <Text style={styles.title}>Find food worth the trip.</Text>
+      <Text style={styles.lede}>
+        Food-quality rank stays visible while distance and trust evidence stay close by.
+      </Text>
+      <TextInput
+        accessibilityLabel="Search for a dish"
+        placeholder="What are you craving?"
+        placeholderTextColor="#6d625a"
+        style={styles.searchInput}
+      />
+      <Text style={styles.sectionTitle}>Top near you</Text>
+      <View style={styles.dishCard}>
+        <View style={styles.dishFallback}>
+          <View style={styles.fallbackPlate} />
+          <View style={styles.fallbackDish} />
+        </View>
+        <View style={styles.dishCopy}>
+          <Text style={styles.dishName}>Spicy tonkotsu ramen</Text>
+          <Text style={styles.dishMeta}>Kizuki Ramen · Fremont</Text>
+          <Text style={styles.rank}>#1 · 4.8 food quality</Text>
+          <Text style={styles.dishMeta}>0.8 mi · $$</Text>
+          <Text style={styles.emerging}>Emerging</Text>
+        </View>
+      </View>
+      <Text style={styles.discoveryNote}>
+        Signed-out browsing stays open; save and review are explicit sign-in gates.
+      </Text>
+    </View>
   );
 }
 
@@ -258,7 +294,7 @@ function getClerkDisplayName(user: {
 
 const styles = StyleSheet.create({
   action: {
-    color: "#8b3f2b",
+    color: "#b83d37",
     fontSize: 15,
     fontWeight: "700",
     marginTop: 20
@@ -270,7 +306,7 @@ const styles = StyleSheet.create({
     marginTop: 12
   },
   eyebrow: {
-    color: "#8b3f2b",
+    color: "#b83d37",
     fontSize: 13,
     fontWeight: "700",
     marginBottom: 12,
@@ -282,9 +318,9 @@ const styles = StyleSheet.create({
     fontWeight: "600"
   },
   panel: {
-    backgroundColor: "#fffdfa",
-    borderColor: "#d6d0c6",
-    borderRadius: 8,
+    backgroundColor: "#ffffff",
+    borderColor: "#eadfd8",
+    borderRadius: 18,
     borderWidth: 1,
     marginBottom: 16,
     padding: 24,
@@ -310,13 +346,13 @@ const styles = StyleSheet.create({
     paddingTop: 12
   },
   screen: {
-    backgroundColor: "#f7f4ef",
+    backgroundColor: "#fff9f4",
     flexGrow: 1,
     justifyContent: "flex-start",
     padding: 24
   },
   sectionTitle: {
-    color: "#1f2523",
+    color: "#211c18",
     fontSize: 22,
     fontWeight: "700",
     lineHeight: 26,
@@ -352,7 +388,7 @@ const styles = StyleSheet.create({
   },
   submitButton: {
     alignItems: "center",
-    backgroundColor: "#8b3f2b",
+    backgroundColor: "#b83d37",
     borderRadius: 6,
     justifyContent: "center",
     marginTop: 16,
@@ -367,22 +403,136 @@ const styles = StyleSheet.create({
     fontWeight: "800"
   },
   success: {
-    color: "#1c6b4a",
+    color: "#2f7a58",
     fontSize: 14,
     fontWeight: "700",
     lineHeight: 19,
     marginTop: 12
   },
   title: {
-    color: "#1f2523",
+    color: "#211c18",
     fontSize: 34,
     fontWeight: "700",
     lineHeight: 36,
     marginBottom: 28
   },
   value: {
-    color: "#1f2523",
+    color: "#211c18",
     fontFamily: "Courier",
     fontSize: 15
+  },
+  accountPanel: {
+    backgroundColor: "#ffffff",
+    borderColor: "#eadfd8",
+    borderRadius: 18,
+    borderWidth: 1,
+    marginBottom: 16,
+    padding: 20,
+    width: "100%"
+  },
+  accountHeading: {
+    color: "#211c18",
+    fontSize: 24,
+    fontWeight: "700",
+    lineHeight: 29,
+    marginBottom: 18
+  },
+  discoverySurface: {
+    backgroundColor: "#ffffff",
+    borderColor: "#eadfd8",
+    borderRadius: 28,
+    borderWidth: 1,
+    marginBottom: 16,
+    padding: 20,
+    width: "100%"
+  },
+  lede: {
+    color: "#6d625a",
+    fontSize: 15,
+    lineHeight: 22,
+    marginBottom: 16
+  },
+  searchInput: {
+    backgroundColor: "#fff0e8",
+    borderColor: "#eadfd8",
+    borderRadius: 18,
+    borderWidth: 1,
+    color: "#211c18",
+    fontSize: 16,
+    minHeight: 48,
+    paddingHorizontal: 16
+  },
+  dishCard: {
+    backgroundColor: "#fff9f4",
+    borderRadius: 18,
+    flexDirection: "row",
+    gap: 12,
+    marginTop: 12,
+    padding: 12
+  },
+  dishFallback: {
+    alignItems: "center",
+    backgroundColor: "#fff0e8",
+    borderRadius: 16,
+    height: 112,
+    justifyContent: "center",
+    overflow: "hidden",
+    position: "relative",
+    width: 112
+  },
+  fallbackPlate: {
+    backgroundColor: "#ffffff",
+    borderRadius: 40,
+    height: 66,
+    position: "absolute",
+    width: 78
+  },
+  fallbackDish: {
+    backgroundColor: "#e65c52",
+    borderRadius: 28,
+    height: 34,
+    position: "absolute",
+    transform: [{ rotate: "-8deg" }],
+    width: 52
+  },
+  dishCopy: {
+    flex: 1,
+    justifyContent: "center"
+  },
+  dishName: {
+    color: "#211c18",
+    fontSize: 16,
+    fontWeight: "700",
+    lineHeight: 20
+  },
+  dishMeta: {
+    color: "#6d625a",
+    fontSize: 13,
+    lineHeight: 18,
+    marginTop: 4
+  },
+  rank: {
+    color: "#b83d37",
+    fontSize: 14,
+    fontWeight: "800",
+    marginTop: 8
+  },
+  emerging: {
+    alignSelf: "flex-start",
+    backgroundColor: "#e8f3ec",
+    borderRadius: 999,
+    color: "#2f7a58",
+    fontSize: 12,
+    fontWeight: "800",
+    marginTop: 6,
+    overflow: "hidden",
+    paddingHorizontal: 8,
+    paddingVertical: 4
+  },
+  discoveryNote: {
+    color: "#325d8c",
+    fontSize: 13,
+    lineHeight: 18,
+    marginTop: 16
   }
 });
