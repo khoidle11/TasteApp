@@ -241,3 +241,9 @@ test("new ownership boundaries and proposed reuse require design review", () => 
   pr.body = "Propose a shared library";
   assert.equal(assess(pr).canRepair, false);
 });
+
+test("ordinary PR template language cannot disable repairs", () => {
+  const pr = issue();
+  pr.body = "## Test Plan\nVerified on CI.\n## SWE checklist\n- [x] Reviewed latest ADRs";
+  assert.equal(assess(pr).canRepair, true);
+});

@@ -11,7 +11,7 @@ const topics = [
   ],
   [
     "Ranking, review integrity or public promises",
-    /rank|moderation|review|verif|restaurant.?dish|match|trust|legal|marketing|product|context\.md/i
+    /rank|moderation|dish.?review|review.?integrity|verification.?state|restaurant.?dish|match|trust|legal|marketing|product|context\.md/i
   ],
   [
     "Identity, data use or retention",
