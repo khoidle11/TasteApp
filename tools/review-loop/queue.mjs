@@ -19,22 +19,20 @@ function open() {
     return page.data.repository.pullRequests.nodes;
   });
 }
-const cto = process.argv[3] === "--cto";
-const dir = new URL(
-  cto ? "../../.review-state/cto/" : "../../.review-state/engineering/",
-  import.meta.url
-);
+const role = { "--cto": "cto", "--ux": "ux" }[process.argv[3]] ?? "engineering";
+const advisory = role !== "engineering";
+const dir = new URL("../../.review-state/" + role + "/", import.meta.url);
 const file = (key) => new URL(key + ".json", dir);
 const [command, arg] = process.argv.slice(2);
 if (["queue", "all"].includes(command)) {
   for (const result of open().map(assess)) {
-    if (cto) result.key = [result.number, result.base, result.head].join("-");
+    if (advisory) result.key = [result.number, result.base, result.head].join("-");
     if (command === "all" || !existsSync(file(result.key))) console.log(JSON.stringify(result));
   }
 } else if (command === "record") {
   const receipt = JSON.parse(readFileSync(0, "utf8"));
   if (
-    !(cto ? /^[0-9]+-[a-f0-9]{40}-[a-f0-9]{40}$/ : /^[a-f0-9]{64}$/).test(receipt.key) ||
+    !(advisory ? /^[0-9]+-[a-f0-9]{40}-[a-f0-9]{40}$/ : /^[a-f0-9]{64}$/).test(receipt.key) ||
     !["clear", "decision", "blocked", "repaired"].includes(receipt.outcome) ||
     typeof receipt.evidence !== "string" ||
     !receipt.evidence.trim() ||
@@ -51,7 +49,7 @@ if (["queue", "all"].includes(command)) {
     }),
     { mode: 0o600, flag: "wx" }
   );
-} else if (command === "repair" && !cto) {
+} else if (command === "repair" && !advisory) {
   const plan = JSON.parse(readFileSync(0, "utf8"));
   const pr = open().find((p) => p.number === plan.number);
   if (

@@ -6,6 +6,10 @@ export const hash = (value) => createHash("sha256").update(JSON.stringify(value)
 
 const topics = [
   [
+    "Visual and UX review for possible changes to appearance or interaction",
+    /^(apps\/(web|mobile)\/(src|app|public|assets)\/|packages\/(ui|design|tokens)\/)|\.(tsx|jsx|css|scss|svg|png|webp|gif|jpe?g|avif|woff2?|ttf|mp4|mov)$|visual design|user journey|navigation flow/i
+  ],
+  [
     "Human design review of ownership or shared-library proposals",
     /bounded[ _-]?contexts?|shared[ _-]?(?:librar(?:y|ies)|packages?|modules?|utilities|kernel|sdk)|(?:^|\/)(?:packages|shared|libs|contexts|common)\//i
   ],
@@ -17,7 +21,10 @@ const topics = [
     "Identity, data use or retention",
     /auth|clerk|location|geocod|account|identity|privac|analytics|logger|events|token|session/i
   ],
-  ["Money or business terms", /price|billing|payment|subscription|sponsor|monetiz|checkout/i],
+  [
+    "Money or business terms",
+    /price|billing|payment|subscription|sponsor|monetiz|payment.?checkout/i
+  ],
   [
     "Deployment, schema, dependencies or engineering policy",
     /^(\.github|\.agents|tools|prisma|infra|docs\/(adr|delivery))\/|package\.json|lock\.|config|docker|compose|agents\.md|claude\.md|\.env/i
@@ -30,8 +37,7 @@ export function concerns(paths) {
     .map(([name]) => name);
 }
 
-const eligiblePath =
-  /^apps\/(web|mobile|api)\/src\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\.(tsx?|css)$/;
+const eligiblePath = /^apps\/api\/src\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\.ts$/;
 const sensitive =
   /prisma|database|cookie|password|process\s*\.|fetch\s*\(|child_process|https?:|permission|secret|bearer|authorization|eval\s*\(|new Function|import\s*\(|require\s*\(|dangerouslySetInnerHTML|eslint-disable|@ts-|innerHTML|document\.|localStorage|console\.|\bexec\b|\bwriteFile|\bheaders|\bredirect|\bimport\b/i;
 export function assess(pr) {

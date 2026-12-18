@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { assess, ciName, replacement, repository, concerns } from "./policy.mjs";
-const path = "apps/web/src/distance-label.ts";
+const path = "apps/api/src/distance.ts";
 function issue() {
   return {
     number: 123,
@@ -150,8 +150,8 @@ test("a repeated failure and a third repair are refused", () => {
   assert.equal(assess(pr).canRepair, false);
 });
 
-test("decision hints include data handling and pricing but leave a simple UI correction alone", () => {
-  assert.equal(concerns(["apps/web/src/label.ts"]).length, 0);
+test("decision hints include data handling and pricing but leave a simple internal correction alone", () => {
+  assert.equal(concerns(["apps/api/src/label.ts"]).length, 0);
   assert.equal(concerns(["location.ts", "billing.ts"]).length, 2);
 });
 
@@ -211,6 +211,10 @@ if(args.includes("--input")){
   assert.equal(payload.variables.input.expectedHeadOid, pr.headRefOid);
   run(["record"], { key: result.key, outcome: "repaired", evidence: "Synthetic regression" });
   assert.equal(run(["queue"]), "");
+  const ux = JSON.parse(run(["queue", "--ux"]));
+  assert.equal(ux.number, pr.number);
+  run(["record", "--ux"], { key: ux.key, outcome: "clear", evidence: "No visual change" });
+  assert.equal(run(["queue", "--ux"]), "");
   const cto = JSON.parse(run(["queue", "--cto"]));
   assert.notEqual(cto.key, result.key);
   run(["record", "--cto"], {
@@ -246,4 +250,22 @@ test("ordinary PR template language cannot disable repairs", () => {
   const pr = issue();
   pr.body = "## Test Plan\nVerified on CI.\n## SWE checklist\n- [x] Reviewed latest ADRs";
   assert.equal(assess(pr).canRepair, true);
+});
+
+test("client presentation and assets are outside autonomous edits", () => {
+  for (const source of [
+    "apps/web/src/Card.tsx",
+    "apps/mobile/src/badge.ts",
+    "apps/web/app/page.tsx",
+    "assets/ramen.webp",
+    "packages/ui/tokens.json"
+  ]) {
+    const pr = issue();
+    pr.files.nodes[0].path = source;
+    assert.equal(assess(pr).canRepair, false, source);
+    assert.ok(
+      assess(pr).decisions.some((t) => t.includes("Visual")),
+      source
+    );
+  }
 });
