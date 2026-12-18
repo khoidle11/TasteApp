@@ -49,3 +49,28 @@ it("returns suggestions only to signed-in contributors", async () => {
   });
   expect(result).toEqual({ body: { suggestions }, statusCode: 200 });
 });
+
+it("keeps the creator's unverified submission out of public search but available for nudges", async () => {
+  const accountRepository = new InMemoryTasteAppUserRepository();
+  const author = await accountRepository.findOrCreateByExternalIdentity(auth);
+  const mine = { id: "pending", name: "Ramen", verificationState: "unverified" as const };
+  const published = { id: "public", name: "Ramen", verificationState: "verified" as const };
+  const options = {
+    authContext: auth,
+    accountRepository,
+    canonicalDishRepository: {
+      create: () => Promise.resolve(mine),
+      search: (_query: string, owner?: string) =>
+        Promise.resolve(owner === author.id ? [published, mine] : [published])
+    }
+  };
+  const path = "/v1/catalog/canonical-dishes";
+  expect(await routeRequest("GET", path + "?q=ramen", options)).toEqual({
+    body: { dishes: [published] },
+    statusCode: 200
+  });
+  expect(await routeRequest("GET", path + "/suggestions?q=ramen", options)).toEqual({
+    body: { suggestions: [published, mine] },
+    statusCode: 200
+  });
+});

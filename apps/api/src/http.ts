@@ -128,14 +128,8 @@ export async function routeRequest(
       return { body: { error: "Authentication required" }, statusCode: 401 };
     }
     try {
-      const user = options.authContext
-        ? await resolveCurrentTasteAppUser(
-            options.authContext,
-            options.accountRepository ?? prismaTasteAppUserRepository
-          )
-        : undefined;
       const repository = options.canonicalDishRepository ?? prismaCanonicalDishRepository;
-      if (method === "POST" && user && options.authContext) {
+      if (method === "POST" && options.authContext) {
         if (
           !rateLimiter.consume(
             catalogSubmissionRateLimitKey(options.authContext),
@@ -145,6 +139,10 @@ export async function routeRequest(
         ) {
           return { body: { error: "Too many requests" }, statusCode: 429 };
         }
+        const user = await resolveCurrentTasteAppUser(
+          options.authContext,
+          options.accountRepository ?? prismaTasteAppUserRepository
+        );
         return {
           body: { dish: await createCanonicalDish(options.body, user.id, repository) },
           statusCode: 201
@@ -152,7 +150,11 @@ export async function routeRequest(
       }
       return {
         body: {
-          dishes: await searchCanonicalDishes(parsedUrl.searchParams.get("q"), user?.id, repository)
+          dishes: await searchCanonicalDishes(
+            parsedUrl.searchParams.get("q"),
+            undefined,
+            repository
+          )
         },
         statusCode: 200
       };
@@ -389,8 +391,7 @@ function requiresAuthContext(method: string | undefined, url: string | undefined
 
   return (
     (parsedUrl.pathname === "/v1/catalog/canonical-dishes/suggestions" && method === "GET") ||
-    (parsedUrl.pathname === "/v1/catalog/canonical-dishes" &&
-      (method === "GET" || method === "POST")) ||
+    (parsedUrl.pathname === "/v1/catalog/canonical-dishes" && method === "POST") ||
     (method === "GET" && parsedUrl.pathname === "/account/me") ||
     (method === "POST" && parsedUrl.pathname === catalogSubmissionPath)
   );
