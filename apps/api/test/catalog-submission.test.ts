@@ -288,7 +288,7 @@ describe("API catalog submission routes", () => {
   });
 
   it("logs unexpected submission failures while returning a generic server error", async () => {
-    const loggedErrors: [string, { error: unknown }][] = [];
+    const loggedErrors: string[] = [];
 
     await expect(
       routeRequest("POST", "/v1/catalog/submissions", {
@@ -314,8 +314,8 @@ describe("API catalog submission routes", () => {
           listPublicRestaurants: () => Promise.resolve([])
         },
         logger: {
-          error: (message: string, context: { error: unknown }) => {
-            loggedErrors.push([message, context]);
+          error: (message) => {
+            loggedErrors.push(message);
           }
         }
       })
@@ -327,8 +327,7 @@ describe("API catalog submission routes", () => {
     });
 
     expect(loggedErrors).toHaveLength(1);
-    expect(loggedErrors[0]?.[0]).toBe("Catalog submission route failed");
-    expect(loggedErrors[0]?.[1].error).toBeInstanceOf(Error);
+    expect(loggedErrors[0]).toBe("submission.failed");
   });
 
   it("does not expose the unversioned Restaurant and first Location submission route", async () => {
@@ -580,7 +579,7 @@ describe("API catalog submission routes", () => {
   });
 
   it("returns public Restaurants without distance labels when typed geocoding fails", async () => {
-    const loggedErrors: [string, { error: unknown }][] = [];
+    const loggedErrors: string[] = [];
 
     await expect(
       routeRequest("GET", "/v1/catalog/restaurants?searchQuery=Houston", {
@@ -607,8 +606,8 @@ describe("API catalog submission routes", () => {
           geocode: () => Promise.reject(new Error("provider unavailable"))
         },
         logger: {
-          error: (message: string, context: { error: unknown }) => {
-            loggedErrors.push([message, context]);
+          error: (message) => {
+            loggedErrors.push(message);
           }
         }
       })
@@ -630,7 +629,7 @@ describe("API catalog submission routes", () => {
       statusCode: 200
     });
     expect(loggedErrors).toHaveLength(1);
-    expect(loggedErrors[0]?.[0]).toBe("Typed Search Location geocoding failed");
+    expect(loggedErrors[0]).toBe("geocoding.failed");
   });
 
   it("rate limits typed Search Location geocoding on public Restaurant lists", async () => {

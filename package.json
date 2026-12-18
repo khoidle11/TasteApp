@@ -10,6 +10,7 @@
     "pnpm": ">=9.0.0"
   },
   "scripts": {
+    "uat": "bash tools/uat/run.sh",
     "build": "pnpm run build:root && turbo run build",
     "build:root": "tsc -p tsconfig.build.json",
     "check": "pnpm run format:check && pnpm run lint && pnpm run typecheck && pnpm run test && pnpm run build",
@@ -20,7 +21,8 @@
     "format:check": "prettier . --check",
     "lint": "pnpm run lint:root && turbo run lint",
     "lint:root": "eslint src test vitest.config.ts --max-warnings=0",
-    "test": "pnpm run test:root && turbo run test",
+    "test:standards": "node --test tools/standards/*.test.mjs",
+    "test": "pnpm run test:standards && pnpm run test:root && turbo run test",
     "test:root": "vitest run",
     "typecheck": "pnpm run typecheck:root && turbo run typecheck",
     "typecheck:root": "tsc --noEmit"
