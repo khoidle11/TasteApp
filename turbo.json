@@ -11,6 +11,11 @@
       "persistent": true
     },
     "lint": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/eslint.config.js",
+        "$TURBO_ROOT$/tools/standards/**"
+      ],
       "dependsOn": ["^build"],
       "outputs": []
     },

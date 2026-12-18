@@ -6,10 +6,10 @@ import { afterAll, describe, expect, it } from "vitest";
 import { resolveCurrentTasteAppUser } from "../src/identity.js";
 import { PrismaTasteAppUserRepository } from "../src/prisma-tasteapp-user-repository.js";
 
-process.env.DATABASE_URL ??= "postgresql://tasteapp:tasteapp@localhost:5432/tasteapp_dev";
+import { integrationEnabled } from "./integration-database.js";
 
 const createdProviderSubjects: string[] = [];
-const runDatabaseIntegrationTests = process.env.TASTEAPP_RUN_DB_INTEGRATION_TESTS === "1";
+const runDatabaseIntegrationTests = integrationEnabled();
 const prisma = runDatabaseIntegrationTests ? new PrismaClient() : null;
 const repository = prisma ? new PrismaTasteAppUserRepository(prisma) : null;
 
