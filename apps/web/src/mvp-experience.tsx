@@ -276,9 +276,14 @@ function RestaurantPage() {
       </div>
       <h2>Known dishes</h2>
       <div className="card-grid">
-        {demoCards.filter((card) => card.restaurantName === "Kizuki Ramen & Izakaya" && card.locationLabel === "Fremont").map((card) => (
-          <RankCard card={card} key={card.id} />
-        ))}
+        {demoCards
+          .filter(
+            (card) =>
+              card.restaurantName === "Kizuki Ramen & Izakaya" && card.locationLabel === "Fremont"
+          )
+          .map((card) => (
+            <RankCard card={card} key={card.id} />
+          ))}
       </div>
       <Link className="button button-secondary" href="/contribute">
         Add missing dish
