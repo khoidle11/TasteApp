@@ -1,3 +1,5 @@
+@AGENTS.md
+
 ---
 id: tasteapp-agent-context
 purpose: Provide comprehensive project context for AI agents working on the TasteApp repository.
