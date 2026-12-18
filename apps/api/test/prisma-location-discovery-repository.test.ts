@@ -6,9 +6,9 @@ import { afterAll, describe, expect, it } from "vitest";
 import { geocodeSearchLocation, type GeocodingProvider } from "../src/location-discovery.js";
 import { PrismaGeocodingCacheRepository } from "../src/prisma-location-discovery-repository.js";
 
-process.env.DATABASE_URL ??= "postgresql://tasteapp:tasteapp@localhost:5432/tasteapp_dev";
+import { integrationEnabled } from "./integration-database.js";
 
-const runDatabaseIntegrationTests = process.env.TASTEAPP_RUN_DB_INTEGRATION_TESTS === "1";
+const runDatabaseIntegrationTests = integrationEnabled();
 const prisma = runDatabaseIntegrationTests ? new PrismaClient() : null;
 const repository = prisma ? new PrismaGeocodingCacheRepository(prisma) : null;
 const providerId = `fake-maps-${randomUUID()}`;

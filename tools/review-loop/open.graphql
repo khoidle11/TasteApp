@@ -1,0 +1,100 @@
+query ($endCursor: String) {
+  repository(owner: "khoidle11", name: "TasteApp") {
+    pullRequests(
+      first: 20
+      after: $endCursor
+      states: OPEN
+      orderBy: { field: CREATED_AT, direction: ASC }
+    ) {
+      pageInfo {
+        hasNextPage
+        endCursor
+      }
+      nodes {
+        number
+        title
+        body
+        isDraft
+        headRefName
+        headRefOid
+        baseRefName
+        baseRefOid
+        mergeable
+        changedFiles
+        author {
+          login
+        }
+        headRepository {
+          nameWithOwner
+        }
+        files(first: 100) {
+          nodes {
+            path
+            changeType
+            additions
+            deletions
+          }
+        }
+        reviewThreads(first: 50) {
+          totalCount
+          nodes {
+            isResolved
+            isOutdated
+            comments(last: 1) {
+              nodes {
+                updatedAt
+              }
+            }
+          }
+        }
+        reviews(last: 1) {
+          totalCount
+          nodes {
+            updatedAt
+            state
+          }
+        }
+        commits(last: 20) {
+          totalCount
+          nodes {
+            commit {
+              oid
+              messageHeadline
+            }
+          }
+        }
+        latest: commits(last: 1) {
+          nodes {
+            commit {
+              oid
+              statusCheckRollup {
+                contexts(first: 40) {
+                  totalCount
+                  nodes {
+                    ... on CheckRun {
+                      name
+                      status
+                      conclusion
+                      detailsUrl
+                      databaseId
+                      checkSuite {
+                        app {
+                          databaseId
+                        }
+                        workflowRun {
+                          workflow {
+                            name
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
