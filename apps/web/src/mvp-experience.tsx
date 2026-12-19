@@ -285,6 +285,16 @@ function DetailPage({
   );
 }
 
+export function filterRestaurantCards(
+  cards: readonly DishExperienceCard[],
+  restaurantName: string,
+  locationLabel: string
+) {
+  return cards.filter(
+    (card) => card.restaurantName === restaurantName && card.locationLabel === locationLabel
+  );
+}
+
 function RestaurantPage() {
   return (
     <section className="page-section">
@@ -299,14 +309,9 @@ function RestaurantPage() {
       </div>
       <h2>Known dishes</h2>
       <div className="card-grid">
-        {demoCards
-          .filter(
-            (card) =>
-              card.restaurantName === "Kizuki Ramen & Izakaya" && card.locationLabel === "Fremont"
-          )
-          .map((card) => (
-            <RankCard card={card} key={card.id} />
-          ))}
+        {filterRestaurantCards(demoCards, "Kizuki Ramen & Izakaya", "Fremont").map((card) => (
+          <RankCard card={card} key={card.id} />
+        ))}
       </div>
       <Link className="button button-secondary" href="/contribute">
         Add missing dish
