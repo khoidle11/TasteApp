@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TasteApp · Component previews</title>
+    <link rel="stylesheet" href="../app/styles.css" />
+    <style>
+      html {
+        scroll-padding-bottom: min(45vh, 300px);
+      }
+      body.dark .dish-hero-large {
+        background: var(--ta-ink);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <!-- Next Link reads build-time flags from process.env. Vite serves this fixture outside Next. -->
+    <script>
+      window.process = { env: {} };
+    </script>
+    <script type="module" src="./showcase-entry.ts"></script>
+  </body>
+</html>
