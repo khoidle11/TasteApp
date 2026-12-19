@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { DishExperienceCardSchema, type DishExperienceCard } from "@tasteapp/contracts";
 
 import { HeroImage } from "./hero-image";
+import { filterDemoDishes } from "./demo-dish-search";
 
 const demoCards: DishExperienceCard[] = [
   DishExperienceCardSchema.parse({
@@ -92,13 +93,17 @@ type MvpExperiencePageProps = {
   page: MvpPageKey;
   signedIn?: boolean;
   detailCard?: DishExperienceCard;
+  searchQuery?: string;
+  missingPlaceEnabled?: boolean;
 };
 
 export function MvpExperiencePage({
   page,
   signedIn = false,
   detailCard,
-  heroAsset
+  heroAsset,
+  searchQuery,
+  missingPlaceEnabled = false
 }: MvpExperiencePageProps) {
   return (
     <main className="mvp-shell">
@@ -108,7 +113,13 @@ export function MvpExperiencePage({
       </p>
       <div className="mvp-container">
         {page === "home" ? <HomePage signedIn={signedIn} heroAsset={heroAsset} /> : null}
-        {page === "search" ? <SearchPage signedIn={signedIn} /> : null}
+        {page === "search" ? (
+          <SearchPage
+            signedIn={signedIn}
+            query={searchQuery}
+            missingPlaceEnabled={missingPlaceEnabled}
+          />
+        ) : null}
         {page === "ranking" ? <RankingPage signedIn={signedIn} /> : null}
         {page === "detail" ? (
           detailCard ? (
@@ -176,25 +187,50 @@ function HomePage({ signedIn, heroAsset }: { signedIn: boolean; heroAsset?: Hero
   );
 }
 
-function SearchPage({ signedIn }: { signedIn: boolean }) {
+function SearchPage({
+  signedIn,
+  query = "ramen",
+  missingPlaceEnabled
+}: {
+  signedIn: boolean;
+  query?: string;
+  missingPlaceEnabled: boolean;
+}) {
+  const results = filterDemoDishes(demoCards, query);
   return (
     <section className="page-section">
       <SectionHeading eyebrow="Search" title="Canonical dishes, not noisy restaurant lists" />
-      <SearchField value="ramen" />
+      <form action="/dishes" method="get">
+        <SearchField value={query} name="q" />
+        <button type="submit">Search</button>
+      </form>
       <div className="filter-row" aria-label="Search filters">
         <FilterChip label="Within 5 miles" selected />
         <FilterChip label="Best food quality" />
         <FilterChip label="Open now" />
       </div>
-      <p className="result-context">
-        3 canonical results near Fremont. Distance filters narrow visibility; they do not silently
-        change rank.
-      </p>
-      <div className="card-grid">
-        {demoCards.map((card) => (
-          <RankCard card={card} key={card.id} />
-        ))}
-      </div>
+      {results.length ? (
+        <>
+          <p className="result-context">
+            {results.length} sample results near Fremont. Distance filters narrow visibility; they
+            do not silently change rank.
+          </p>
+          <div className="card-grid">
+            {results.map((card) => (
+              <RankCard card={card} key={card.id} />
+            ))}
+          </div>
+        </>
+      ) : (
+        <div role="status">
+          <p>No matching dishes in this preview. Try another search.</p>
+          {missingPlaceEnabled && (
+            <Link className="text-link" href="/suggest-place">
+              Sorry we couldn’t find a match. Suggest a missing place for review.
+            </Link>
+          )}
+        </div>
+      )}
       {!signedIn ? (
         <SignedOutNote action="Browsing stays open. Sign in only when you save or review." />
       ) : null}
@@ -518,11 +554,11 @@ function SectionHeading({ eyebrow, id, title }: { eyebrow?: string; id?: string;
   );
 }
 
-function SearchField({ value = "" }: { value?: string }) {
+function SearchField({ value = "", name }: { value?: string; name?: string }) {
   return (
     <label className="search-field">
       <span className="sr-only">Search for a dish</span>
-      <input defaultValue={value} placeholder="What are you craving?" />
+      <input name={name} defaultValue={value} placeholder="What are you craving?" />
       <span aria-hidden="true">⌕</span>
     </label>
   );
