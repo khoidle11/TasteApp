@@ -308,6 +308,51 @@
         font-size: 13px;
         color: #665146;
       }
+      .location-popup {
+        width: min(350px, calc(100vw - 32px));
+        max-height: calc(100dvh - 40px);
+        margin: auto;
+        padding: 24px 20px 12px;
+        border: 0;
+        border-radius: 24px;
+        background: var(--ta-surface);
+        color: var(--ta-ink);
+        box-shadow: 0 20px 60px #21130e42;
+      }
+      .location-popup[open] {
+        display: grid;
+        gap: 14px;
+      }
+      .location-popup::backdrop {
+        background: #271c166b;
+      }
+      .location-popup .measure,
+      .location-popup summary {
+        font-size: 13px;
+        color: #654f42;
+      }
+      .location-popup summary {
+        text-align: center;
+      }
+      .loading-results > div {
+        display: grid;
+        gap: 12px;
+        padding: 24px 0;
+        border-bottom: 1px solid #e5d8d1;
+      }
+      .loading-results span {
+        display: block;
+        height: 14px;
+        background: #eaddd6;
+        border-radius: 6px;
+        width: 80%;
+      }
+      .loading-results span:nth-child(2) {
+        width: 56%;
+      }
+      .loading-results span:nth-child(3) {
+        width: 34%;
+      }
     </style>
   </head>
   <body>

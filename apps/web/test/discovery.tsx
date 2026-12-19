@@ -1,7 +1,7 @@
 import { Bowl } from "./ramen";
 import { SignInGate } from "../src/dish-actions";
 import { entries, resolveArea, implicitOrigin } from "./examples";
-import { useState, useRef, type ReactNode } from "react";
+import { useEffect, useState, useRef, type ReactNode } from "react";
 import { SearchField, FilterChip } from "../src/search-controls";
 const dishes = ["Tonkotsu ramen", "Miso ramen"];
 function Button({
@@ -81,6 +81,26 @@ export function Discovery({ scene }: { scene: string }) {
     scene === "denied" ? "denied" : scene === "unavailable" ? "unavailable" : ""
   );
   const [editing, edit] = useState(scene === "area" || !!permission);
+  const popup = useRef<HTMLDialogElement>(null);
+  const areaField = useRef<HTMLInputElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const requesting = !!dish && !area && !editing;
+  useEffect(() => {
+    if (!requesting) return;
+    const dialog = popup.current;
+    dialog?.showModal();
+    return () => {
+      dialog?.close();
+    };
+  }, [requesting]);
+  useEffect(() => {
+    if (permission === "allowed") heading.current?.focus();
+    else if (permission) areaField.current?.focus();
+  }, [permission]);
+  function manualEntry() {
+    respond("denied");
+    edit(true);
+  }
   const defaultOrigin = radiusCenter || implicitOrigin(area);
   const origin = location || defaultOrigin;
   const [filters, filter] = useState(
@@ -162,47 +182,62 @@ export function Discovery({ scene }: { scene: string }) {
             Back to dishes
           </Button>
           <header className="dish-title">
-            <h1>{dish}</h1>
+            <h1 tabIndex={-1} ref={heading}>
+              {dish}
+            </h1>
             <div>
               <Bowl angle={20} />
               <small>Dish illustration</small>
             </div>
           </header>
-          {!area && !editing ? (
+          {requesting ? (
             <>
-              <h2>Use your location?</h2>
-              <p>Find places nearby. You can change the area on the results page.</p>
-              <Button
-                primary
-                onClick={() => {
-                  respond("allowed");
-                  apply("Seattle");
-                }}
+              <section className="loading-results" aria-busy="true" aria-label="Dish rankings">
+                <p role="status">Loading results…</p>
+                {[0, 1, 2, 3].map((n) => (
+                  <div key={n} aria-hidden="true">
+                    <span />
+                    <span />
+                    <span />
+                  </div>
+                ))}
+              </section>
+              <dialog
+                className="location-popup"
+                ref={popup}
+                aria-labelledby="location-title"
+                aria-describedby="location-reason location-preview"
+                onCancel={manualEntry}
               >
-                Use my location
-              </Button>
-              <Button
-                onClick={() => {
-                  respond("denied");
-                  edit(true);
-                }}
-              >
-                Enter an area instead
-              </Button>
-              <p className="measure">
-                Preview only · Simulates Seattle. No location data is collected.
-              </p>
-              <details>
-                <summary>Preview options</summary>
+                <h2 id="location-title">Use your location?</h2>
+                <p id="location-reason">
+                  Find nearby places. You can change the area in your results.
+                </p>
+                <p className="measure" id="location-preview">
+                  Preview only · Simulates Seattle. No location data is collected.
+                </p>
                 <Button
+                  primary
                   onClick={() => {
-                    respond("unavailable");
-                    edit(true);
+                    respond("allowed");
+                    apply("Seattle");
                   }}
                 >
-                  Simulate unavailable location
+                  Use my location
                 </Button>
-              </details>
+                <Button onClick={manualEntry}>Enter an area instead</Button>
+                <details>
+                  <summary>Preview options</summary>
+                  <Button
+                    onClick={() => {
+                      respond("unavailable");
+                      edit(true);
+                    }}
+                  >
+                    Simulate unavailable location
+                  </Button>
+                </details>
+              </dialog>
             </>
           ) : editing ? (
             <>
@@ -228,6 +263,7 @@ export function Discovery({ scene }: { scene: string }) {
                 <label>
                   Where are you looking?
                   <input
+                    ref={areaField}
                     type="text"
                     autoComplete="off"
                     value={areaText}

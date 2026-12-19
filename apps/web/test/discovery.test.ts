@@ -121,3 +121,12 @@ it("preserves the eligible radius when changing only the measurement point", asy
 it("offers map adjustment only from the list", () => {
   expect(screen("map")).not.toContain("Adjust on map");
 });
+it("prompts in a labeled dialog over loading results without leaking sample places", () => {
+  const html = screen("location");
+  expect(html).toContain('aria-busy="true"');
+  expect(html).toContain("Loading results");
+  expect(html).toContain("<dialog");
+  expect(html).toContain('aria-labelledby="location-title"');
+  expect(html).not.toContain("Menya Musashi");
+  expect(screen("nearby")).not.toContain("<dialog");
+});
