@@ -1,4 +1,5 @@
-import { Prisma, PrismaClient } from "@prisma/client";
+import { Prisma, type PrismaClient } from "@prisma/client";
+import { apiPrisma } from "./prisma-client.js";
 import { randomUUID } from "node:crypto";
 
 import type { SubmitRestaurantWithFirstLocationInput } from "@tasteapp/contracts";
@@ -243,6 +244,4 @@ function isUniqueSubmissionFingerprintError(error: unknown): boolean {
   );
 }
 
-const prisma = new PrismaClient();
-
-export const prismaCatalogSubmissionRepository = new PrismaCatalogSubmissionRepository(prisma);
+export const prismaCatalogSubmissionRepository = new PrismaCatalogSubmissionRepository(apiPrisma);

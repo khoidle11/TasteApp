@@ -1,4 +1,5 @@
-import { PrismaClient } from "@prisma/client";
+import type { PrismaClient } from "@prisma/client";
+import { apiPrisma } from "./prisma-client.js";
 import type { CanonicalDish } from "@tasteapp/contracts";
 import type { CanonicalDishRepository } from "./canonical-dish.js";
 
@@ -27,4 +28,4 @@ export class PrismaCanonicalDishRepository implements CanonicalDishRepository {
     });
   }
 }
-export const prismaCanonicalDishRepository = new PrismaCanonicalDishRepository(new PrismaClient());
+export const prismaCanonicalDishRepository = new PrismaCanonicalDishRepository(apiPrisma);

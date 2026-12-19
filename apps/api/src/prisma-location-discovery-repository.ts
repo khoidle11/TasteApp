@@ -1,5 +1,5 @@
 import type { PrismaClient } from "@prisma/client";
-import { PrismaClient as PrismaClientConstructor } from "@prisma/client";
+import { apiPrisma } from "./prisma-client.js";
 
 import type { GeocodedPoint, GeocodingCacheRepository } from "./location-discovery.js";
 
@@ -58,6 +58,4 @@ export class PrismaGeocodingCacheRepository implements GeocodingCacheRepository 
   }
 }
 
-const prisma = new PrismaClientConstructor();
-
-export const prismaGeocodingCacheRepository = new PrismaGeocodingCacheRepository(prisma);
+export const prismaGeocodingCacheRepository = new PrismaGeocodingCacheRepository(apiPrisma);
