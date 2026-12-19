@@ -1,21 +1,21 @@
 # Mobile dish discovery handoff
 
-Launch [the local preview server](../../../apps/web/test/showcase.md). Open `/test/discovery.html?scene=search` and replace the scene value with any frame name below. These 390 CSS pixel wide Chrome exports can be placed in Figma as reference images. They are flat captures, with live interactions in the web prototype. The Starter MCP quota prevented writing native frames to the [design file](https://www.figma.com/design/J7SYvNXrXO1nUoWpg5W4E9).
+Launch [the local preview server](../../../apps/web/test/showcase.md). Open `/test/discovery.html?scene=search` and replace the scene value with any frame name below. The [Figma handoff page](https://www.figma.com/design/J7SYvNXrXO1nUoWpg5W4E9/TasteApp-MVP?node-id=14-2&p=f) contains twelve 390 × 844 design frames. Each PNG captures the matching interactive web state at full scroll height. Layouts and illustrative content may differ.
 
-| Frame                          | What to test                                                                              |
-| ------------------------------ | ----------------------------------------------------------------------------------------- |
-| [search](search.png)           | Choose a matching dish before setting an area.                                            |
-| [missing](missing.png)         | Preview a signed-out suggestion with a name and optional description.                     |
-| [area](area.png)               | Choose a ZIP, county or radius. Change area and return to ZIP to restore the last choice. |
-| [quality](quality.png)         | Compare Emerging, established and unreviewed items.                                       |
-| [origin](origin.png)           | Request Convenience without a distance origin.                                            |
-| [convenience](convenience.png) | Compare distance order with food ranks. Unavailable distances follow measured entries.    |
-| [map](map.png)                 | Pan horizontally or use the pan button.                                                   |
-| [changed](changed.png)         | Confirm old list results persist until Search this area.                                  |
-| [filters](filters.png)         | Inspect reranking after applying dietary and Open now filters.                            |
-| [filtered](filtered.png)       | Clear filters while retaining the area and mode.                                          |
-| [empty](empty.png)             | Change area or preview a missing place with location details.                             |
-| [signin](signin.png)           | Simulate sign-in, then explicitly choose Save or Review on the same item.                 |
+| Web scene                      | Figma                                                                                                 | What to test                                                                              |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| [search](search.png)           | [01 Search](https://www.figma.com/design/J7SYvNXrXO1nUoWpg5W4E9/TasteApp-MVP?node-id=14-3)            | Choose a matching dish before setting an area.                                            |
+| [missing](missing.png)         | [02 Missing dish](https://www.figma.com/design/J7SYvNXrXO1nUoWpg5W4E9/TasteApp-MVP?node-id=14-41)     | Preview a signed-out suggestion with a name and optional description.                     |
+| [area](area.png)               | [03 Area](https://www.figma.com/design/J7SYvNXrXO1nUoWpg5W4E9/TasteApp-MVP?node-id=14-59)             | Choose a ZIP, county or radius. Change area and return to ZIP to restore the last choice. |
+| [quality](quality.png)         | [04 Food Quality](https://www.figma.com/design/J7SYvNXrXO1nUoWpg5W4E9/TasteApp-MVP?node-id=14-78)     | Compare Emerging, established and unreviewed items.                                       |
+| [origin](origin.png)           | [05 Distance origin](https://www.figma.com/design/J7SYvNXrXO1nUoWpg5W4E9/TasteApp-MVP?node-id=14-107) | Request Convenience without a distance origin.                                            |
+| [convenience](convenience.png) | [06 Convenience](https://www.figma.com/design/J7SYvNXrXO1nUoWpg5W4E9/TasteApp-MVP?node-id=14-128)     | Compare distance order with food ranks. Unavailable distances follow measured entries.    |
+| [map](map.png)                 | [09 Map](https://www.figma.com/design/J7SYvNXrXO1nUoWpg5W4E9/TasteApp-MVP?node-id=14-210)             | Pan horizontally or use the pan button.                                                   |
+| [changed](changed.png)         | [10 Area changed](https://www.figma.com/design/J7SYvNXrXO1nUoWpg5W4E9/TasteApp-MVP?node-id=14-235)    | Confirm old list results persist until Search this area.                                  |
+| [filters](filters.png)         | [07 Filters](https://www.figma.com/design/J7SYvNXrXO1nUoWpg5W4E9/TasteApp-MVP?node-id=14-157)         | Inspect reranking after applying dietary and Open now filters.                            |
+| [filtered](filtered.png)       | [08 No matches](https://www.figma.com/design/J7SYvNXrXO1nUoWpg5W4E9/TasteApp-MVP?node-id=14-184)      | Clear filters while retaining the area and mode.                                          |
+| [empty](empty.png)             | [11 Empty area](https://www.figma.com/design/J7SYvNXrXO1nUoWpg5W4E9/TasteApp-MVP?node-id=14-260)      | Change area or preview a missing place with location details.                             |
+| [signin](signin.png)           | [12 Sign in](https://www.figma.com/design/J7SYvNXrXO1nUoWpg5W4E9/TasteApp-MVP?node-id=14-279)         | Simulate sign-in, then explicitly choose Save or Review on the same item.                 |
 
 All examples use local fixtures. Food Quality uses a supplied illustrative ordering, with no TST-96 scoring formula. ZIPs, distances, eligibility, availability, account and submission responses are examples. No geolocation, map provider, authentication, persistence or API requests are connected. State lasts until reload. The illustration shares the [TST-52 review asset](../../../apps/web/test/ramen.md).
 
