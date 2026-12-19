@@ -17,6 +17,8 @@ Status is an engineering inventory for counsel review. Retention periods and rig
 
 ## Location and abuse prevention
 
+TST-28 and TST-98 update the planned Dish Ranking UX to natural ZIP, city, county, or state input, with ZIP and city centers used for distance and precise selection through the map. The API details below describe existing behavior. Before connecting the ranking prototype to the backend, document actual collection, transmission, retention, and session behavior for area queries and chosen map points.
+
 - The public catalog API accepts typed `searchQuery` or device `searchLatitude` and `searchLongitude` in GET URLs. Check ingress, proxy and hosting logs for URL capture before rollout. The API event adapter omits the URL. Keep device coordinates session-only under [ADR 0022](../adr/0022-ask-for-device-location-with-typed-fallback.md). The current distance calculation uses them in memory and bypasses the geocoding cache.
 - On a typed cache miss, the API sends a normalized query to the configured provider and stores successful results. The cache has no TasteApp User key, so account deletion cannot automatically identify these rows. Decide how to handle retention and rights requests for them.
 - The catalog submission rate limiter holds Clerk provider subjects and request times in API process memory. The request window limits counts, but keys remain until the process exits. Include this store in retention review.

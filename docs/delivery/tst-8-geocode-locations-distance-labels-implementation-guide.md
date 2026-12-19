@@ -1,5 +1,7 @@
 # TST-8 Geocode Locations and Show List-First Distance Labels Implementation Guide
 
+**Scope update:** This guide records the original TST-8 implementation, including device coordinates and typed geocoding supported by the catalog API. For current Dish Ranking UX, see [the MVP brief](../product/mvp-ui-mockup-brief.md), [TST-28](https://linear.app/khoile11/issue/TST-28), and [TST-98](https://linear.app/khoile11/issue/TST-98). They supersede device-permission and street-address input for precise ranking location selection. A radius is a new active area, and changing area or filters recalculates Food Quality ranks among eligible entries. Convenience Mode is now an MVP ranking mode ordered by distance alone. The historical API behavior below remains documented.
+
 Linear issue: https://linear.app/khoile11/issue/TST-8/geocode-locations-and-show-list-first-distance-labels
 
 ## Goal

@@ -9,7 +9,7 @@ This branch establishes one shared visual language and one fixture-backed route 
 ## Decisions resolved during grilling
 
 - Use one dish-first visual system across web and mobile; do not introduce a separate restaurant-first hierarchy.
-- Keep food-quality rank visible when distance labels or radius filters are present. Distance narrows visibility; it does not silently reorder rank.
+- Keep Food Quality rank and numerical score visible in both ranking modes. The subsequent TST-28 decision recalculates Food Quality ranks among eligible entries when areas or filters change; Convenience Mode ranks by distance alone.
 - Treat `Emerging`, low-sample, partial-match, signed-out, loading, empty, and error states as first-class view-model states.
 - Use render-first food imagery. Spline remains exploration-only, and every image surface has a no-asset fallback.
 - Keep public Restaurant pages dish-first. They show known RestaurantDishes and locations, not an overall Restaurant rank.

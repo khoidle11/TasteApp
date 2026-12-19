@@ -49,13 +49,15 @@ The first usable MVP should include:
 - Canonical Dish search.
 - RestaurantDish ranking pages.
 - Group Dish Match for two or more selected Canonical Dishes, using explicit dish-quality rankings rather than open-ended AI recommendations.
-- Distance filters and list-first results with distance labels.
+- Compact paginated Dish Rankings, natural area input, numerical mileage options, and a distance-only Convenience Mode that retains Food Quality rank and numerical score.
 - Emerging labels for low-sample rankings.
 - Basic report and moderation flows.
 - Docker-based local development.
 - API integration tests against a real test database.
 
-Not in MVP: open-ended AI recommendations, profile badges, photo upload, premium subscriptions, claimed restaurant tools, Food Crawl planning, repeat-visit review layers, map-heavy UI, dedicated search infrastructure, Kubernetes, and analytics warehouse workflows.
+Not in MVP: open-ended AI recommendations, profile badges, photo upload, premium subscriptions, claimed restaurant tools, Food Crawl planning, repeat-visit review layers, advanced map-heavy browsing, dedicated search infrastructure, Kubernetes, and analytics warehouse workflows.
+
+The [MVP brief](docs/product/mvp-ui-mockup-brief.md) tracks map prototype testing and final inclusion (TST-28), geographic area resolution (TST-98), and Food Quality score design (TST-96).
 
 ## Tech Stack
 

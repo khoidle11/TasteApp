@@ -257,11 +257,15 @@ Strong success criteria let agents loop independently. Weak criteria such as "ma
 
 **Experience Factor**: An optional non-food signal such as service, ambiance, brand popularity, convenience, or general restaurant sentiment. Experience Factors can be turned on or off by users and should not dominate default dish rankings. Avoid: Bias, auxiliary feature, vibe
 
-**Dish Ranking**: An ordered comparison of RestaurantDishes for a Canonical Dish, based primarily on Food Quality Signals. Avoid: Restaurant ranking, overall ranking
+**Search Location**: The distance reference point. ZIP and city searches use their geographic centers; precise selection is available through map interaction. The Search Location can differ from the active area.
+
+**Dish Ranking**: An ordered comparison of eligible RestaurantDishes for a Canonical Dish within one active geographic boundary and current filters. Eligibility changes recalculate ranks. Avoid: Restaurant ranking, overall ranking
+
+**Food Quality Score**: A numerical measure of food-quality evidence, displayed in both ranking modes. TST-96 owns the formula and scale.
 
 **Emerging Ranking**: A Dish Ranking entry based on fewer than the current confidence threshold of Dish Reviews. The MVP threshold is five Dish Reviews, but the threshold should be treated as configurable as TasteApp grows. Avoid: Low-confidence ranking, new ranking
 
-**Convenience Mode**: An optional user-selected mode that prioritizes closer or easier-to-reach RestaurantDishes. Convenience Mode can change the browsing order, but the interface should still show each RestaurantDish's Food Quality rank. Avoid: Distance ranking, nearby mode
+**Convenience Mode**: An optional user-selected mode that orders eligible reviewed RestaurantDishes by distance alone, with Convenience rank, Food Quality rank and numeric Food Quality Score visible. Avoid: Distance ranking, nearby mode
 
 **User Submission**: A Restaurant, Location, Canonical Dish, Menu Item, RestaurantDish, or Dish Review created by a user. User Submissions are accepted quickly but should not be treated as verified product truth by default. Avoid: User data, crowd data
 
@@ -348,13 +352,13 @@ The first usable MVP should include:
 - Canonical Dish search.
 - RestaurantDish ranking pages.
 - Group Dish Match for two or more selected Canonical Dishes, using explicit dish-quality rankings rather than open-ended AI recommendations.
-- Distance filters and list-first results with distance labels.
+- Compact paginated Dish Rankings, natural area input, numerical miles and distance-only Convenience Mode.
 - Emerging labels for low-sample rankings.
 - Basic report and moderation flows.
 - Docker-based local development.
 - API integration tests against a real test database.
 
-**Not in MVP:** open-ended AI recommendations, profile badges, photo upload, premium subscriptions, claimed restaurant tools, Food Crawl planning, repeat-visit review layers, map-heavy UI, dedicated search infrastructure, Kubernetes, and analytics warehouse workflows.
+**Not in MVP:** open-ended AI recommendations, profile badges, photo upload, premium subscriptions, claimed restaurant tools, Food Crawl planning, repeat-visit review layers, advanced map-heavy browsing, dedicated search infrastructure, Kubernetes, and analytics warehouse workflows.
 
 ## Important Constraints
 
@@ -363,9 +367,9 @@ The first usable MVP should include:
 - **Review Integrity:** Require accounts for review creation; require taste, value, portion, temperature, and ingredient quality inputs; support dish-specific auxiliary qualities; and design abuse controls for Coordinated Review Attacks.
 - **Verification:** User submissions start unverified, with AI-assisted duplicate detection and verification workflows. AI suggestions do not automatically verify records.
 - **Chain Detection:** Flag a Restaurant as a chain candidate when it has multiple Locations within a 50-mile radius; use that flag to keep Menu Item quality location-aware.
-- **Distance Handling:** Distance can filter the listings shown, but default rankings remain food-quality-first. Convenience Mode can prioritize nearby options while still displaying each listing's original food-quality rank.
+- **Distance Handling:** Area and filter changes recalculate Food Quality rank among eligible results before pagination. Switch modes with a banner. Convenience Mode ranks by distance alone while retaining Food Quality rank and numerical score (formula and scale pending TST-96).
 - **Group Dish Match:** MVP includes a bounded deterministic match where users select two or more Canonical Dishes and see Restaurants or Locations where all selected dishes have strong dish-specific evidence. This should not become a black-box AI recommendation or a generic restaurant-wide score.
-- **Location UX:** MVP is list-first with distance labels, not map-first. Store latitude/longitude for Locations, cache geocoding results, and defer map-heavy UI to Phase 2.
+- **Location UX:** MVP uses compact paginated lists and natural ZIP/city/county/state area input, with numerical miles for radius selection. ZIP and city use their centers. Precise Search Location selection is via map interaction only. TST-98 owns backend area resolution and TST-28 owns the map inclusion decision.
 - **Ranking Confidence:** Show rankings immediately, but label RestaurantDishes with fewer than five Dish Reviews as Emerging in the MVP. Treat the threshold as configurable so it can scale with product growth.
 - **Review Trust:** Do not require proof-of-visit in the MVP. Treat photos, recent visit claims, review history, account age, location check-ins, community reports, and contributor badges as post-MVP trust/gamification signals.
 - **Monetization Boundary:** Keep core dish search, rankings, reviews, review creation, basic filters, and profile gamification free. Premium should improve discovery through AI/power features rather than hiding the basic ranking truth.
@@ -389,4 +393,4 @@ Good tests should verify external behavior and product outcomes rather than inte
 - Domain behavior tests should cover encapsulated business rules in TypeScript, not database stored procedure behavior.
 - API handler/procedure tests should verify transport wiring, authorization, validation, and handler-to-use-case mapping, while domain/application tests should cover business behavior without requiring the HTTP or API transport.
 - Ranking tests should verify that dish-specific review data drives dish rankings and that restaurant-level metadata does not override food-specific signals.
-- Distance tests should verify that distance filters narrow the result set without changing food-quality rank, and that Convenience Mode keeps food-quality rank visible when ordering by convenience.
+- Distance tests should verify reranking the eligible set before pagination and retaining Food Quality rank and numeric score when Convenience Mode orders reviewed results by distance alone.

@@ -99,7 +99,7 @@ Use clear everyday labels in the mockups. Avoid overly technical product languag
 - Floating bottom bars for the most important page action.
 - Coral/orange circular action buttons for primary actions.
 - Dark glossy hero panels for selected dish detail moments.
-- Pill filters for distance, price, diet, open now, and Convenience Mode.
+- Pill filters for price, diet, and open now, with numerical mileage options and a banner for Standard/Food Quality and Convenience Mode.
 - Ranking badges like `#1`, `Emerging`, `Nearby`, and `Best Value`.
 - Soft blush, cream, white, charcoal, tomato/coral, fresh green, and golden rating accents.
 - Food-pattern backgrounds used sparingly behind hero sections.
@@ -140,7 +140,7 @@ Consider adding a lightweight dish check-in feature. A check-in is not a full Di
 
 ### 2. Canonical Dish Search Results
 
-Purpose: show the ranked places for one dish after the user searches for a Canonical Dish.
+Purpose: show matching Canonical Dishes before the user chooses one to view its RestaurantDish rankings.
 
 Needed screens:
 
@@ -149,9 +149,26 @@ Needed screens:
 - Filtered result state with distance, price, and diet pills.
 - Explanation of food-quality rank versus convenience.
 
-Clarification for "food-quality rank visible above convenience/distance":
+#### MVP search and ranking decisions
 
-This means distance should not silently reorder the list in MVP. If the #1 ramen is 8 miles away and the nearest ramen is ranked #7, the UI should still make that clear. Distance can filter the list, and Convenience Mode can later reorder for ease, but the original food-quality rank should remain visible so users understand the tradeoff.
+- Use a banner to switch Standard/Food Quality and Convenience Mode. Give the active Convenience rank and distance prominence while retaining Food Quality rank and its numerical score. The Food Quality score scale and formula remain to be designed in TST-96; a separate numerical Convenience score is deferred.
+- Accept a natural area input without ZIP-specific hints; the backend resolves ZIP, city, county, or state. Explain allowed input only when invalid; use the agreed empty state for valid areas without results. Show numeric mileage options without exposing centroid mechanics. TST-98 tracks resolution and ambiguity.
+- Use a compact scrollable, paginated ranking list rather than bulky bubble cards. Preserve active area, filters, and rank context across pages.
+
+- Dish searches show matching Canonical Dishes; the user selects one before viewing its RestaurantDish rankings. Users can browse matching dishes without an area and choose an area when opening rankings. Reuse a previously selected area automatically for subsequent dishes, display it clearly, and make it easy to change. If no Canonical Dish matches, show “No dishes found” and offer a way to suggest the missing dish without signing in; send suggestions for review. Require only the dish name and make the description optional.
+
+- Show only eligible Locations in ranking results, with each Location’s own distance and availability. Review attribution across Locations is for TST-96 to resolve.
+- A Dish Ranking compares RestaurantDishes within one selected geographic boundary: a ZIP code, city, county, state, radius, or a map area when a map is available. Selecting a different boundary replaces the previous one. Returning to ZIP search restores the previous ZIP; always show the active boundary.
+- A radius is centered on the selected Search Location. ZIP and city searches use their geographic centers as the distance origin; precise location selection is available only through manipulating the map. For a county, state, or map-area search without a Search Location, allow Food Quality browsing and ask “Where should we measure distance from?” only when the user enables Convenience Mode. Remember their chosen Search Location for the session. The boundary determines eligibility; the Search Location determines distance.
+- Design and prototype a mobile map alongside the list; decide whether to include it in MVP after testing. After a map move, keep the previous results and show an “Area changed” cue until the user taps “Search this area.”
+- Calculate Food Quality ranks within the selected geographic area. Review volume contributes to the ranking, but an exceptional Emerging entry can outrank an established one. Show the review count and Emerging label. TST-28 specifies the interface; the precise ranking formula and review-volume weighting belong to a separate ranking-design task.
+- Default to Food Quality at the start of each fresh session. Carry the selected ranking mode over when selecting a new Canonical Dish during the session.
+- Convenience Mode orders ranked entries by distance alone and shows both their Convenience rank and Food Quality rank. Opening hours do not affect ranking. When distance is unavailable, show confirmed area matches after distance-ranked entries, labeled “Distance unavailable” and without a Convenience rank. Do not present an entry as a confirmed area match when its presence in the area cannot be established.
+- RestaurantDishes with zero reviews appear in a separate “Not yet ranked” section without either rank. In Convenience Mode, order this section by distance when available and keep it unnumbered.
+- When no RestaurantDishes exist in the selected area before filters, offer “Change area” and “Suggest a missing place.” Missing place suggestions are available without signing in and are submitted for review; require place name and location, with other details optional. A location description is acceptable for a Food Truck without a stable address.
+- When a signed-out user chooses Save or Review, ask them to sign in and return them to the same RestaurantDish to complete the action; do not submit it automatically.
+- When filters yield no results, show “No matching dishes,” a primary “Clear filters” action that clears price, dietary, and Open now filters while preserving the area and selected ranking mode, a secondary “Change area” action, and a playful bubble saying “Some places are still filling in the blanks 🍜”.
+- MVP includes price, dietary, and Open now filters. Reset these filters when the user selects a new Canonical Dish while retaining the selected area. Exclude results when the information needed to confirm a selected filter is unavailable, including unknown hours for Open now. Active filters narrow the eligible set and Food Quality ranks are recalculated among matching results. Filtering by price is distinct from ranking by price; price as a ranking mode is a later iteration, not an MVP ranking mode.
 
 ### 3. RestaurantDish Ranking Page
 
@@ -169,7 +186,7 @@ Needed screens:
 
 Visual guidance:
 
-Keep this page simple and premium. Draw from the food reference image: big dish imagery, confident spacing, glossy cards, and a floating bottom action when the user has made a meaningful selection. Do not make the ranking page feel like an analytics dashboard.
+Use compact, scrollable, paginated rows with the rank and numeric Food Quality score clearly visible. Reserve expressive dish imagery for a selected item or detail view. Keep the active area, mode, and filters clear.
 
 ### 4. RestaurantDish Detail
 
