@@ -84,7 +84,7 @@ Distance labels belong on discovery/list view models. They are not Core Ranking 
 
 TST-8 should add distance labels first. Add radius filtering only if it is cheap once distance labels exist. It should not reorder the default Dish Ranking by distance.
 
-If a radius filter is applied, preserve visible food-quality rank context so users can tell when the highest-ranked RestaurantDish is outside the chosen radius.
+If a radius filter is applied, recalculate Food Quality ranks among eligible RestaurantDishes within the radius. Distance determines area eligibility, not the Food Quality score.
 
 Convenience Mode reordering should remain future work unless a later issue explicitly scopes it.
 
@@ -159,7 +159,7 @@ Blocked by: slice 2.
 
 ### 5. Add radius filtering without distance reordering
 
-Add optional radius filtering only after labels exist, preserving visible food-quality rank context and keeping Convenience Mode reordering out of scope.
+Add optional radius filtering only after labels exist. Recalculate Food Quality ranks within the selected radius; Convenience Mode reordering is outside the original TST-8 scope.
 
 Blocked by: slices 2 and 3.
 
