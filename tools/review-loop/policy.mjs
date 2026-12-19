@@ -38,25 +38,27 @@ export function concerns(paths) {
 }
 
 const eligiblePath = /^apps\/api\/src\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\.ts$/;
-// Owner-authorized, narrow repairs for these review outcomes only.
-const scopedPaths = new Map([
-  [53, new Set(["apps/web/app/dishes/page.tsx", "apps/web/app/suggest-place/page.tsx"])],
-  [54, new Set(["apps/web/test/restaurant-presentation.test.ts", "apps/web/test/proxy-matcher.test.ts"])]
-]);
-const approvedHeads = new Map([
-  [53, "40625453ca6ec776041fa84eeaf5b0af3ff26aa9"],
-  [54, "5e4cd9a120b9757009b579e17d7275e6650c7535"]
-]);
-export function isScopedPath(number, path) {
-  return scopedPaths.get(number)?.has(path) ?? false;
+// Routine frontend behavior and regression coverage can be repaired after review.
+export function isScopedPath(_number, path) {
+  return /^(?:apps\/(?:web|mobile)\/(?:app|src)\/[a-zA-Z0-9_/-]+\.(?:ts|tsx)|apps\/(?:api|web|mobile)\/(?:test|tests)\/[a-zA-Z0-9_/. -]+\.test\.tsx?)$/.test(path) &&
+    !/auth|clerk|session|permission|identity|token|security|middleware|proxy|ranking|moderation|billing|\.\./i.test(path);
+}
+export function needsPreview(path) {
+  return /^(?:apps\/(?:web|mobile)\/(?:app|src|public|assets)\/|packages\/(?:ui|design|tokens)\/)/.test(path) &&
+    !/\.(?:test|spec)\.[cm]?[jt]sx?$/.test(path);
+}
+export function hasPreview(body = "") {
+  return /!\[[^\]]*\]\(https:\/\/[^\s)]+\)|\[(?:[^\]]*(?:preview|render|screenshot|demo)[^\]]*)\]\(https:\/\/[^\s)]+\)/i.test(body);
 }
 const sensitive =
   /prisma|database|cookie|password|process\s*\.|fetch\s*\(|child_process|https?:|permission|secret|bearer|authorization|eval\s*\(|new Function|import\s*\(|require\s*\(|dangerouslySetInnerHTML|eslint-disable|@ts-|innerHTML|document\.|localStorage|console\.|\bexec\b|\bwriteFile|\bheaders|\bredirect|\bimport\b/i;
 export function assess(pr) {
   const files = pr.files?.nodes ?? [],
     paths = files.map((f) => f.path);
-  const scoped = approvedHeads.get(pr.number) === pr.headRefOid;
-  const decisions = scoped ? [] : concerns([...paths, pr.title ?? "", pr.body ?? ""]);
+  const decisions = concerns([...paths, pr.title ?? "", pr.body ?? ""]);
+  // Visual paths alone do not require approval for a verified restoration.
+  // The reviewer must still stop for actual design or major journey changes.
+  const blockingDecisions = decisions.filter((d) => d !== "Visual and UX review for possible changes to appearance or interaction");
   const latest = pr.latest.nodes[0].commit;
   const contexts = latest.statusCheckRollup?.contexts;
   const checks = contexts?.nodes ?? [];
@@ -92,7 +94,7 @@ export function assess(pr) {
   )
     reasons.push("stale or incomplete evidence");
   if (
-    !scoped && (!files.length ||
+    !files.length ||
     files.length > 8 ||
     files.some(
       (f) =>
@@ -101,13 +103,13 @@ export function assess(pr) {
           : f.changeType === "MODIFIED" && eligiblePath.test(f.path)) ||
         /http|server|repository|middleware|client|api-key|security|catalog|admin/i.test(f.path)
     ) ||
-    files.reduce((n, f) => n + f.additions + f.deletions, 0) > 240)
+    files.reduce((n, f) => n + f.additions + f.deletions, 0) > 240
   )
     reasons.push("outside automatic edit scope");
-  if (decisions.length) reasons.push("check decision scope");
+  if (blockingDecisions.length) reasons.push("check decision scope");
   if (attempts >= 2) reasons.push("two repair commits reached");
   if (!/^TST-\d+\b/.test(pr.title ?? "")) reasons.push("missing primary Linear issue");
-  if (status !== "FAILURE" && !(status === "SUCCESS" && (unresolved || (scoped && scopedPaths.has(pr.number)))))
+  if (status !== "FAILURE" && !(status === "SUCCESS" && unresolved))
     reasons.push("no actionable CI or review failure");
   const key = hash([
     pr.title,
@@ -146,7 +148,6 @@ export function replacement(pr, plan, original) {
   const { path, before, after, failure } = plan;
   if (
     !pr.files.nodes.some((f) => f.path === path) ||
-    (scopedPaths.has(pr.number) && (approvedHeads.get(pr.number) !== pr.headRefOid || !isScopedPath(pr.number, path))) ||
     !/^[a-f0-9]{16}$/.test(failure) ||
     typeof failure !== "string"
   )

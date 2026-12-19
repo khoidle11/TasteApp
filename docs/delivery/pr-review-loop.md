@@ -26,3 +26,9 @@ Use one short decision brief per unresolved choice. State the intended outcome, 
 ## Visual approval
 
 The independent taste-ux agent uses `queue --ux` and `record --ux`. All client and visual source stays outside autonomous repair. Gather visible design changes and major experience changes into a single human decision per meaningful revision. Provide before and after evidence on mobile and web when applicable. Hold the decision when visual evidence is missing. A flicker fix or internal refactor that only restores the approved appearance and behavior goes into the receipt without an interruption. A new animation, visible redesign, changed consent flow or major navigation change needs human review. This is a review policy, not a GitHub branch protection rule.
+
+## Routine frontend and regression repairs
+
+Engineering may repair verified routine frontend behavior and associated regression tests through the same bounded repair mechanism. Keep the existing two-correction budget, exact-head checks, fresh CI and semantic review. Never weaken assertions or change test infrastructure. Intended visual designs, major journeys, identity, permissions and other protected decisions still require human review. Run trusted synthetic regression tests where feasible and rely on CI for PR code.
+
+Frontend PR descriptions must link an HTTPS preview, render or screenshot, or embed an HTTPS image. Include relevant desktop and mobile states where applicable. The PR review check verifies the presence of a link. Reviewers verify that it shows the current revision and is accessible to the intended reviewers. Avoid exposing private data.
