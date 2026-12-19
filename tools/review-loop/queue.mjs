@@ -1,6 +1,13 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
-import { assess, repository, replacement, matchesAddition, isScopedPath } from "./policy.mjs";
+import {
+  assess,
+  repository,
+  replacement,
+  matchesAddition,
+  isScopedPath,
+  assessMixedTarget
+} from "./policy.mjs";
 
 function api(args, input) {
   return JSON.parse(
@@ -25,7 +32,10 @@ const role = flags.includes("--cto") ? "cto" : flags.includes("--ux") ? "ux" : "
 const advisory = role !== "engineering";
 const dir = new URL("../../.review-state/" + role + "/", import.meta.url);
 const file = (key) => new URL(key + ".json", dir);
-const [command, arg] = flags.filter((flag) => flag !== "--cto" && flag !== "--ux");
+const mixedScope = flags.includes("--reviewed-mixed-scope");
+const [command, arg] = flags.filter(
+  (flag) => !["--cto", "--ux", "--reviewed-mixed-scope"].includes(flag)
+);
 if (["queue", "all"].includes(command)) {
   for (const result of open().map(assess)) {
     if (advisory) {
@@ -59,7 +69,7 @@ if (["queue", "all"].includes(command)) {
   const pr = open().find((p) => p.number === plan.number);
   if (
     !pr ||
-    !assess(pr).canRepair ||
+    (!assess(pr).canRepair && !(mixedScope && assessMixedTarget(pr, plan))) ||
     !pr.files.nodes.some((f) => f.path === plan.path) ||
     existsSync(
       file(advisory ? [pr.number, pr.baseRefOid, pr.headRefOid].join("-") : assess(pr).key)
@@ -84,7 +94,12 @@ if (["queue", "all"].includes(command)) {
     blob.size > 100000
   )
     throw Error("Unexpected file");
-  const input = replacement(pr, plan, Buffer.from(blob.content, "base64").toString("utf8"));
+  const input = replacement(
+    pr,
+    plan,
+    Buffer.from(blob.content, "base64").toString("utf8"),
+    mixedScope
+  );
   if (arg !== "--publish") console.log("Dry run accepted. No commit created.");
   else {
     const query =
