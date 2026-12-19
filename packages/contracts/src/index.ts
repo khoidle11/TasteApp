@@ -1,3 +1,4 @@
+export { MissingPlaceInputSchema, type MissingPlaceInput } from "./missing-place-suggestion.js";
 export {
   CurrentTasteAppUserResponseSchema,
   TasteAppUserDtoSchema,
