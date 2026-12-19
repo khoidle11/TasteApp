@@ -19,3 +19,13 @@ Review and pin versions before importing any third-party skill. Do not execute i
 - [Vercel web interface guidelines and React Native skills](https://github.com/vercel-labs/agent-skills) for semantics, responsive controls, focus, motion and native interaction. The TST-89 snapshot already contains both.
 - [Expo UI](https://github.com/expo/skills/tree/main/plugins/expo/skills/expo-ui) for native platform conventions. Check actual SDK support before suggesting an API.
 - [Microsoft Playwright CLI](https://github.com/microsoft/playwright-cli/tree/main/skills/playwright-cli) for screenshot and interaction evidence generated in an isolated test runner, never on the reviewer's trusted host.
+
+## Adapted interface review guidance
+
+Apply the imported web interface guidance to changed screens. Check semantic buttons and links, accessible names, visible keyboard focus, labeled inputs, inline errors and reduced motion. Follow the diner through loading, empty, error and return states. Verify a second result opens its own evidence.
+
+For native screens, check platform accessibility labels and roles, text scaling, touch targets, safe areas and back navigation on the supported Expo version. Inspect trusted mobile and web evidence where applicable. State when a behavior is inferred from source or remains untested.
+
+Use the imported design audit approach to identify redundant decoration, repeated cards or unclear hierarchy only when concrete evidence shows harm to the approved experience. Preserve approved visual direction. Route intentional visual changes through the existing human decision process.
+
+Include the reviewed SHA, evidence, checks and disposition in the authorized PR comment. Record applicable guidance without repeating unchanged findings.
