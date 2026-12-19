@@ -16,5 +16,5 @@ Start security and dependency scanning as low-noise advisory guardrails. Dependa
 
 - High and critical dependency vulnerabilities are the first must-fix signal.
 - Moderate and low findings remain review inputs until the repo has enough history to tune them confidently.
-- CodeQL is deferred until the backend/API surface is stable enough for useful findings.
+- CodeQL scans JavaScript and TypeScript as an advisory check now that the backend/API has production-oriented application services.
 - Required status checks stay limited to the main CI gate unless a later ADR or delivery update promotes a security check to blocking.

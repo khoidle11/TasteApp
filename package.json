@@ -11,8 +11,7 @@
   },
   "scripts": {
     "uat": "bash tools/uat/run.sh",
-    "build": "pnpm run build:root && turbo run build",
-    "build:root": "tsc -p tsconfig.build.json",
+    "build": "turbo run build",
     "check": "pnpm run check:client-secrets && pnpm run format:check && pnpm run lint && pnpm run typecheck && pnpm run test && pnpm run build",
     "db:generate": "prisma generate --schema prisma/schema.prisma",
     "db:migrate:deploy": "prisma migrate deploy --schema prisma/schema.prisma",
@@ -20,7 +19,7 @@
     "format": "prettier . --write",
     "format:check": "prettier . --check",
     "lint": "pnpm run lint:root && turbo run lint",
-    "lint:root": "eslint src test vitest.config.ts --max-warnings=0",
+    "lint:root": "eslint test vitest.config.ts --max-warnings=0",
     "test:standards": "node --test tools/standards/*.test.mjs && node --test tools/check-client-secrets.test.mjs",
     "test": "node --test tools/delivery/*.test.mjs && pnpm run test:standards && pnpm run test:root && turbo run test",
     "test:root": "vitest run",
@@ -31,6 +30,7 @@
   "devDependencies": {
     "@eslint/js": "^9.39.5",
     "@types/node": "^24.19.5",
+    "@vitest/coverage-v8": "5.1.2",
     "eslint": "^9.39.5",
     "globals": "^15.14.0",
     "prettier": "^3.10.3",

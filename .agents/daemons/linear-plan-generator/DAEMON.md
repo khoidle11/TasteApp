@@ -1,18 +1,18 @@
 ---
 id: linear-plan-generator
-purpose: Generate or update plan.md files based on Linear issues labeled with !plan, ensuring project planning documentation stays in sync with issue requirements.
+purpose: Generate or update docs/product/plan.md files based on Linear issues labeled with !plan, ensuring project planning documentation stays in sync with issue requirements.
 watch:
   - A Linear issue is labeled with !plan.
 routines:
   - Parse the Linear issue to understand planning requirements from title, description, and any linked resources.
-  - Read existing plan.md to understand current project structure and planning conventions.
-  - Generate or update plan.md sections based on the issue requirements.
-  - Maintain consistency with existing plan.md structure and formatting.
+  - Read existing docs/product/plan.md to understand current project structure and planning conventions.
+  - Generate or update docs/product/plan.md sections based on the issue requirements.
+  - Maintain consistency with existing docs/product/plan.md structure and formatting.
   - Commit the changes with a descriptive message referencing the Linear issue.
 deny:
   - Do not act on issues without the !plan label.
   - Do not modify Linear issue fields, labels, state, assignee, priority, project, cycle, estimate, or due date.
-  - Do not delete or remove existing plan.md sections unless explicitly required.
+  - Do not delete or remove existing docs/product/plan.md sections unless explicitly required.
   - Do not create conflicting or duplicate planning sections.
   - Do not modify implementation code or tests.
 schedule: '*/10 * * * *'
@@ -33,7 +33,7 @@ No-op silently when:
 - The issue lacks the `!plan` label
 - The issue is already completed or canceled
 - The issue description does not contain planning content
-- plan.md does not exist in the repository
+- docs/product/plan.md does not exist in the repository
 
 ## Planning workflow
 
@@ -48,7 +48,7 @@ Read the Linear issue to understand:
 ### 2. Context reading
 
 Read existing planning documentation:
-- `plan.md` - Current project plan
+- `docs/product/plan.md` - Current project plan
 - `CONTEXT.md` - Domain language and constraints
 - `README.md` - Project overview
 - Relevant ADRs for architectural context
@@ -56,7 +56,7 @@ Read existing planning documentation:
 ### 3. Plan generation or update
 
 Based on the issue requirements:
-- Add new sections to plan.md for new features or phases
+- Add new sections to docs/product/plan.md for new features or phases
 - Update existing sections with new requirements or constraints
 - Maintain the existing structure and formatting conventions
 - Ensure consistency with project philosophy and MVP boundaries
@@ -65,14 +65,14 @@ Based on the issue requirements:
 
 Commit changes with a message format:
 ```
-Update plan.md for <issue title or summary>
+Update docs/product/plan.md for <issue title or summary>
 
 Refs: XXXX
 ```
 
 ## Plan structure conventions
 
-Follow the existing plan.md structure:
+Follow the existing docs/product/plan.md structure:
 - Problem Statement
 - Solution
 - User Stories
@@ -87,8 +87,8 @@ Maintain consistent formatting, heading levels, and section ordering.
 
 ## Context awareness
 
-Before updating plan.md:
-- Read the full existing plan.md to understand structure
+Before updating docs/product/plan.md:
+- Read the full existing docs/product/plan.md to understand structure
 - Check for related sections that may need updates
 - Ensure new content aligns with project philosophy
 - Respect MVP boundaries and phase definitions
@@ -97,23 +97,23 @@ Before updating plan.md:
 
 Before making changes:
 - Verify the issue is genuinely a planning issue
-- Check that plan.md exists and is readable
+- Check that docs/product/plan.md exists and is readable
 - Ensure changes don't conflict with existing planning decisions
-- Confirm the update maintains plan.md consistency
+- Confirm the update maintains docs/product/plan.md consistency
 
 ## Error handling
 
 If plan generation fails:
 - Post a comment on the Linear issue explaining the blocker
-- Do not leave plan.md in a partially updated state
+- Do not leave docs/product/plan.md in a partially updated state
 - Revert changes if the update cannot be completed safely
 
 ## Idempotency
 
 Check for existing planning content:
-- Search plan.md for references to the issue ID
+- Search docs/product/plan.md for references to the issue ID
 - Check if the issue's requirements are already documented
-- Inspect recent plan.md commits for related updates
+- Inspect recent docs/product/plan.md commits for related updates
 
 No-op when equivalent planning content already exists.
 
@@ -121,7 +121,7 @@ No-op when equivalent planning content already exists.
 
 - The issue lacks the !plan label
 - The issue is completed or canceled
-- plan.md does not exist or is not readable
+- docs/product/plan.md does not exist or is not readable
 - The issue description does not contain planning requirements
-- The planning content is already documented in plan.md
+- The planning content is already documented in docs/product/plan.md
 - The update would conflict with existing plan structure
