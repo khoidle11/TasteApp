@@ -23,7 +23,7 @@ it("separates distance from area and labels the unranked and unknown distance ca
     "Emerging"
   ])
     expect(html).toContain(label);
-  expect(screen("origin")).toContain("Where should we measure distance from?");
+  expect(screen("origin")).not.toContain("Where should we measure distance from?");
   expect(screen("empty")).toContain("Suggest a missing place");
 });
 it("keeps prior results until map refresh and separates empty filters from empty areas", () => {
@@ -85,10 +85,39 @@ it("does not substitute Fremont distances for an unsupported radius origin", asy
   expect(entries("2 mi radius", "Tacoma", false)).toEqual([]);
   expect(entries("Seattle", "Seattle", true)[0]?.name).toBe("Juniper Noodles");
 });
-it("keeps ZIP and city distances fixed and reserves a precise location for map movement", async () => {
+it("defaults to the selected area and offers a map adjustment", async () => {
   const { implicitOrigin } = await import("./examples");
   expect(implicitOrigin("98103")).toBe("98103");
   expect(implicitOrigin("Seattle")).toBe("Seattle");
   expect(screen("origin")).not.toContain("Use Fremont");
   expect(screen("changed")).toContain("Measure from this point");
+});
+it("offers simulated location before typed entry without requesting device data", () => {
+  const location = screen("location");
+  expect(location).toContain("Use your location?");
+  expect(location).toContain("No location data is collected");
+  expect(location).not.toContain("Choose an area");
+  expect(screen("denied")).toContain("Choose an area");
+  expect(screen("unavailable")).toContain("Where are you looking?");
+  expect(screen("nearby")).toContain("Change area");
+});
+it("uses approximate distances without an extra question for every supported area type", async () => {
+  const { implicitOrigin, entries } = await import("./examples");
+  for (const area of ["98103", "Seattle", "King County", "Washington"]) {
+    expect(implicitOrigin(area)).toBe(area);
+    expect(entries(area, implicitOrigin(area), true)[0]?.miles).toBeDefined();
+  }
+  expect(screen("quality")).toContain("Approximate distances");
+  expect(screen("quality")).toContain("Adjust on map");
+  expect(screen("nearby")).toContain("Adjust on map");
+});
+it("preserves the eligible radius when changing only the measurement point", async () => {
+  const { entries } = await import("./examples");
+  expect(
+    entries("1 mi radius", "Ballard", true, [], "Tonkotsu ramen", "Fremont").map((row) => row.name)
+  ).toEqual(["Menya Musashi", "Noodle Bar"]);
+  expect(screen("changed")).toContain("Use area default");
+});
+it("offers map adjustment only from the list", () => {
+  expect(screen("map")).not.toContain("Adjust on map");
 });

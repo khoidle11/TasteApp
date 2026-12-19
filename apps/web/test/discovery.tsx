@@ -63,16 +63,26 @@ export function Discovery({ scene }: { scene: string }) {
   const [query, search] = useState(scene === "missing" ? "Laksa" : "ramen");
   const [dish, choose] = useState(["missing", "search"].includes(scene) ? "" : "Tonkotsu ramen");
   const [area, setArea] = useState(
-    ["area", "search", "missing"].includes(scene) ? "" : scene === "empty" ? "98199" : "King County"
+    ["area", "search", "missing", "location", "denied", "unavailable"].includes(scene)
+      ? ""
+      : scene === "empty"
+        ? "98199"
+        : scene === "nearby"
+          ? "Seattle"
+          : "King County"
   );
   const [areaText, typeArea] = useState("");
   const [invalid, showError] = useState(false);
   const [radius, setRadius] = useState(0);
   const [location, setLocation] = useState(scene.startsWith("convenience") ? "Fremont" : "");
   const [convenience, setMode] = useState(scene.startsWith("convenience"));
-  const [prompt, ask] = useState(scene === "origin");
-  const [editing, edit] = useState(!area);
-  const origin = implicitOrigin(area) || location;
+  const [radiusCenter, setRadiusCenter] = useState("");
+  const [permission, respond] = useState(
+    scene === "denied" ? "denied" : scene === "unavailable" ? "unavailable" : ""
+  );
+  const [editing, edit] = useState(scene === "area" || !!permission);
+  const defaultOrigin = radiusCenter || implicitOrigin(area);
+  const origin = location || defaultOrigin;
   const [filters, filter] = useState(
     scene === "filtered"
       ? ["$$", "Vegetarian", "Open now"]
@@ -80,7 +90,7 @@ export function Discovery({ scene }: { scene: string }) {
         ? ["Vegetarian", "Open now"]
         : []
   );
-  const [map, showMap] = useState(["map", "changed"].includes(scene));
+  const [map, showMap] = useState(["map", "origin", "changed"].includes(scene));
   const [view, pan] = useState(scene === "changed" ? "Ballard" : "Fremont");
   const [changed, move] = useState(scene === "changed");
   const [signedIn, login] = useState(false);
@@ -92,7 +102,7 @@ export function Discovery({ scene }: { scene: string }) {
     results.current?.scrollTo(0, 0);
   }
   const start = useRef(0);
-  const rows = entries(area, origin, convenience, filters, dish);
+  const rows = entries(area, origin, convenience, filters, dish, defaultOrigin);
   function shift() {
     pan(view === "Ballard" ? "Fremont" : "Ballard");
     move(true);
@@ -104,11 +114,8 @@ export function Discovery({ scene }: { scene: string }) {
     showMap(value.startsWith("Map"));
     setArea(value);
     edit(false);
-    ask(false);
-    if (convenience && !location && !implicitOrigin(value) && !value.endsWith(" mi radius")) {
-      ask(true);
-      setMode(false);
-    }
+    setLocation("");
+    if (!value.endsWith(" mi radius")) setRadiusCenter("");
   }
   const matches = dishes.filter((item) => item.toLowerCase().includes(query.trim().toLowerCase()));
   return (
@@ -131,7 +138,7 @@ export function Discovery({ scene }: { scene: string }) {
                   filter([]);
                   jump(0);
                   act("");
-                  edit(!area);
+                  edit(!area && !!permission);
                 }}
               >
                 {item}
@@ -161,20 +168,59 @@ export function Discovery({ scene }: { scene: string }) {
               <small>Dish illustration</small>
             </div>
           </header>
-          {editing ? (
+          {!area && !editing ? (
+            <>
+              <h2>Use your location?</h2>
+              <p>Find places nearby. You can change the area on the results page.</p>
+              <Button
+                primary
+                onClick={() => {
+                  respond("allowed");
+                  apply("Seattle");
+                }}
+              >
+                Use my location
+              </Button>
+              <Button
+                onClick={() => {
+                  respond("denied");
+                  edit(true);
+                }}
+              >
+                Enter an area instead
+              </Button>
+              <p className="measure">
+                Preview only · Simulates Seattle. No location data is collected.
+              </p>
+              <details>
+                <summary>Preview options</summary>
+                <Button
+                  onClick={() => {
+                    respond("unavailable");
+                    edit(true);
+                  }}
+                >
+                  Simulate unavailable location
+                </Button>
+              </details>
+            </>
+          ) : editing ? (
             <>
               <h2>Choose an area</h2>
+              {!area && permission === "unavailable" && (
+                <p role="status">Location unavailable. Enter an area to continue.</p>
+              )}
               <form
                 className="stack-list"
                 onSubmit={(event) => {
                   event.preventDefault();
                   const resolved = resolveArea(areaText);
-                  if (!resolved || (radius && !implicitOrigin(resolved) && !location)) {
+                  if (!resolved) {
                     showError(true);
                     return;
                   }
                   if (radius) {
-                    setLocation(implicitOrigin(resolved) || location);
+                    setRadiusCenter(resolved);
                     apply(String(radius) + " mi radius");
                   } else apply(resolved);
                 }}
@@ -193,11 +239,7 @@ export function Discovery({ scene }: { scene: string }) {
                   />
                 </label>
                 {invalid && (
-                  <p role="alert">
-                    {resolveArea(areaText) && radius
-                      ? "Please enter a city or ZIP code to measure distance."
-                      : "Sorry, please enter a valid ZIP code, city, county or state."}
-                  </p>
+                  <p role="alert">Sorry, please enter a valid ZIP code, city, county or state.</p>
                 )}
                 <label>
                   Distance
@@ -226,7 +268,11 @@ export function Discovery({ scene }: { scene: string }) {
                 <Button
                   onClick={() => {
                     typeArea(
-                      area.endsWith(" mi radius") ? origin : area.startsWith("Map") ? "" : area
+                      area.endsWith(" mi radius")
+                        ? radiusCenter
+                        : area.startsWith("Map")
+                          ? ""
+                          : area
                     );
                     setRadius(area.endsWith(" mi radius") ? Number.parseInt(area, 10) : 0);
                     showError(false);
@@ -236,45 +282,36 @@ export function Discovery({ scene }: { scene: string }) {
                   Change area
                 </Button>
               </div>
+              <p className="measure">
+                Approximate distances{location || radiusCenter ? " from " + origin : ""}
+              </p>
               <div className="distance-tools">
-                {origin && origin !== area && <p className="measure">Distance from {origin}</p>}
+                {!map && (
+                  <button
+                    type="button"
+                    className="map-adjust"
+                    onClick={() => {
+                      showMap(true);
+                    }}
+                  >
+                    Adjust on map
+                  </button>
+                )}
                 <button
                   className="convenience"
                   role="switch"
                   aria-label="Convenience"
                   aria-checked={convenience}
-                  aria-describedby={prompt ? "origin-prompt" : undefined}
                   type="button"
                   onClick={() => {
-                    if (convenience || origin) {
-                      jump(0);
-                      setMode(!convenience);
-                      ask(false);
-                    } else ask(!prompt);
+                    jump(0);
+                    setMode(!convenience);
                   }}
                 >
                   Convenience
                   <span aria-hidden="true" />
                 </button>
               </div>
-              {prompt && (
-                <>
-                  <h2 id="origin-prompt" role="status">
-                    Where should we measure distance from?
-                  </h2>
-                  {map ? (
-                    <p>Pan the map, then choose where to measure from.</p>
-                  ) : (
-                    <Button
-                      onClick={() => {
-                        showMap(true);
-                      }}
-                    >
-                      Choose on map
-                    </Button>
-                  )}
-                </>
-              )}
               <div className="result-tools">
                 {" "}
                 <div className="chip-row">
@@ -336,18 +373,29 @@ export function Discovery({ scene }: { scene: string }) {
                   <Button onClick={shift}>
                     Pan to {view === "Fremont" ? "Ballard" : "Fremont"}
                   </Button>
-                  {changed && !implicitOrigin(area) && !area.endsWith(" mi radius") && (
-                    <Button
-                      onClick={() => {
-                        setLocation(view);
-                        jump(0);
-                        if (prompt) setMode(true);
-                        ask(false);
-                      }}
-                    >
-                      Measure from this point
-                    </Button>
-                  )}
+                  <p className="measure">
+                    Measure from a point to update distances only. Search this area to replace the
+                    results.
+                  </p>
+                  <Button
+                    onClick={() => {
+                      setLocation(view);
+                      jump(0);
+                    }}
+                  >
+                    Measure from this point
+                  </Button>
+                  <button
+                    type="button"
+                    disabled={!location}
+                    className="map-adjust"
+                    onClick={() => {
+                      setLocation("");
+                      jump(0);
+                    }}
+                  >
+                    Use area default
+                  </button>
                   {changed && <p role="status">Area changed · Showing {area} results</p>}
                   <Button
                     primary
@@ -359,7 +407,8 @@ export function Discovery({ scene }: { scene: string }) {
                   </Button>
                 </>
               )}
-              {!rows.length && entries(area, origin, convenience, [], dish).length ? (
+              {!rows.length &&
+              entries(area, origin, convenience, [], dish, defaultOrigin).length ? (
                 <>
                   <h2>No matching dishes</h2>
                   <p className="state-note">Some places are still filling in the blanks 🍜</p>
@@ -398,7 +447,7 @@ export function Discovery({ scene }: { scene: string }) {
                             <div className="rank-summary">
                               {convenience && row.miles !== undefined && (
                                 <strong>
-                                  Convenience #{page * 4 + i + 1} · {row.miles} mi
+                                  Convenience #{page * 4 + i + 1} · ≈{row.miles} mi
                                 </strong>
                               )}
                               <strong
@@ -419,7 +468,7 @@ export function Discovery({ scene }: { scene: string }) {
                           <p>
                             {!convenience || !row.quality || row.miles === undefined
                               ? origin && row.miles !== undefined
-                                ? String(row.miles) + " mi · "
+                                ? "≈" + String(row.miles) + " mi · "
                                 : "Distance unavailable · "
                               : null}
                             {row.price} ·{" "}

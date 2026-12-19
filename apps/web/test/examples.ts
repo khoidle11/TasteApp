@@ -8,7 +8,7 @@ export const examples = [
     price: "$$",
     veg: false,
     open: true,
-    distances: [1.4, 0.3, 1.7, 3.1, 3.6, 2.4, 1.7, 1.3]
+    distances: [1.4, 0.3, 1.7, 3.1, 3.6, 2.4, 1.7, 1.3, 18.4, 94.2]
   },
   {
     name: "Menya Musashi",
@@ -19,7 +19,7 @@ export const examples = [
     price: "$",
     veg: true,
     open: true,
-    distances: [0.8, 2.3, 0.4, 4.2, 4.8, 3.9, 3.1, 2.1]
+    distances: [0.8, 2.3, 0.4, 4.2, 4.8, 3.9, 3.1, 2.1, 19.2, 96.5]
   },
   {
     name: "Bowl House",
@@ -41,7 +41,7 @@ export const examples = [
     price: "$",
     veg: false,
     open: true,
-    distances: [2.5, 3.4, 4.6, 1.1, 1.4, 0.4, 2.2, 2.5]
+    distances: [2.5, 3.4, 4.6, 1.1, 1.4, 0.4, 2.2, 2.5, 16.4, 91.8]
   },
   {
     name: "Umami House",
@@ -52,7 +52,7 @@ export const examples = [
     price: "$$",
     veg: false,
     open: false,
-    distances: [3.2, 2.7, 4.1, 3.8, 3.9, 2.6, 0.5, 3.3]
+    distances: [3.2, 2.7, 4.1, 3.8, 3.9, 2.6, 0.5, 3.3, 15.9, 90.6]
   },
   {
     name: "Juniper Noodles",
@@ -63,7 +63,7 @@ export const examples = [
     price: "$",
     veg: false,
     open: true,
-    distances: [4.2, 3.8, 5.1, 0.6, 0.2, 1.3, 3.5, 1.9]
+    distances: [4.2, 3.8, 5.1, 0.6, 0.2, 1.3, 3.5, 1.9, 17.2, 92.4]
   },
   {
     name: "Rain City Ramen",
@@ -74,7 +74,7 @@ export const examples = [
     price: "$$",
     veg: false,
     open: true,
-    distances: [1.9, 1.3, 2.6, 2.1, 2.3, 2.2, 2.9, 0.4]
+    distances: [1.9, 1.3, 2.6, 2.1, 2.3, 2.2, 2.9, 0.4, 18.1, 94.6]
   },
   {
     name: "Noodle Bar",
@@ -85,7 +85,7 @@ export const examples = [
     price: "$",
     veg: false,
     open: false,
-    distances: [1, 0.7, 2.2, 2.9, 3.4, 2.9, 2.2, 1.8]
+    distances: [1, 0.7, 2.2, 2.9, 3.4, 2.9, 2.2, 1.8, 18.3, 94.1]
   }
 ];
 export function entries(
@@ -93,19 +93,27 @@ export function entries(
   origin: string,
   convenience: boolean,
   filters: string[] = [],
-  dish = "Tonkotsu ramen"
+  dish = "Tonkotsu ramen",
+  radiusCenter = origin
 ) {
-  const column = [
-    "Fremont",
-    "98103",
-    "98107",
-    "Seattle",
-    "98101",
-    "98102",
-    "98105",
-    "98109"
-  ].indexOf(origin === "Ballard" ? "98107" : origin);
-  const measured = examples.map((item) => ({ ...item, miles: item.distances[column] }));
+  const column = (point: string) =>
+    [
+      "Fremont",
+      "98103",
+      "98107",
+      "Seattle",
+      "98101",
+      "98102",
+      "98105",
+      "98109",
+      "King County",
+      "Washington"
+    ].indexOf(point === "Ballard" ? "98107" : point);
+  const measured = examples.map((item) => ({
+    ...item,
+    miles: item.distances[column(origin)],
+    radiusMiles: item.distances[column(radiusCenter)]
+  }));
   const eligible = measured.filter(
     (row) =>
       ["King County", "Seattle", "Washington"].includes(area) ||
@@ -113,8 +121,8 @@ export function entries(
       (area === "Map · Ballard" && row.zip === "98107") ||
       (area === "Map · Fremont" && row.place === "Fremont") ||
       (area.endsWith(" mi radius") &&
-        row.miles !== undefined &&
-        row.miles <= Number.parseInt(area, 10))
+        row.radiusMiles !== undefined &&
+        row.radiusMiles <= Number.parseInt(area, 10))
   );
   const ranked = eligible
     .filter((row) => dish !== "Miso ramen" || row.name !== "Kizuki Ramen & Izakaya")
@@ -164,5 +172,5 @@ export function resolveArea(input: string) {
   return areas.find((area) => area.toLowerCase() === key);
 }
 export function implicitOrigin(area: string) {
-  return /^\d{5}$/.test(area) || ["Seattle", "Tacoma", "Portland"].includes(area) ? area : "";
+  return area.startsWith("Map · ") ? area.slice(6) : area;
 }
