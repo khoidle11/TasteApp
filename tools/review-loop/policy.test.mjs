@@ -210,6 +210,15 @@ if(args.includes("--input")){
       encoding: "utf8",
       env: { PATH: cwd + ":" + process.env.PATH }
     }).trim();
+  for (const role of ["--cto", "--ux"]) {
+    const review = JSON.parse(run(["queue", role]));
+    assert.equal(review.repairKey, plan(pr).key);
+    assert.match(run(["repair", role], plan(pr)), /Dry run/);
+    assert.equal(run(["repair", role, "--publish"], plan(pr)), "new-commit");
+    const payload = JSON.parse(readFileSync(join(cwd, "mutation.json"), "utf8"));
+    assert.equal(payload.variables.input.expectedHeadOid, pr.headRefOid);
+  }
+  rmSync(join(cwd, "mutation.json"));
   const result = JSON.parse(run(["queue"]));
   assert.equal(result.canRepair, true);
   assert.match(run(["repair"], plan(pr)), /Dry run/);

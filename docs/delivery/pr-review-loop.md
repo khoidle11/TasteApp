@@ -32,3 +32,9 @@ The independent taste-ux agent uses `queue --ux` and `record --ux`. All client a
 Engineering may repair verified routine frontend behavior and associated regression tests through the same bounded repair mechanism. Keep the existing two-correction budget, exact-head checks, fresh CI and semantic review. Never weaken assertions or change test infrastructure. Intended visual designs, major journeys, identity, permissions and other protected decisions still require human review. Run trusted synthetic regression tests where feasible and rely on CI for PR code.
 
 Frontend PR descriptions must link an HTTPS preview, render or screenshot, or embed an HTTPS image. Include relevant desktop and mobile states where applicable. The PR review check verifies the presence of a link. Reviewers verify that it shows the current revision and is accessible to the intended reviewers. Avoid exposing private data.
+
+## Reviewer repair roles
+
+Engineering, CTO and UX may each use the bounded repair mechanism for verified routine failures within their review responsibilities. Use `repair --cto` or `repair --ux` for the corresponding role, and append `--publish` only after a successful dry run with identical input. Advisory queue keys remain separate from the `repairKey` used in repair plans.
+
+Coordinate one writer per PR. All roles share the two-commit budget and repeated-symptom checks on the PR branch. Wait for fresh CI after each commit. Intended visual changes and major journeys still require human approval. Reviewers cannot modify policy, permissions, sensitive behavior or test rules.
