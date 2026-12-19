@@ -92,7 +92,7 @@ Create a pull request with:
 Before implementing, read the repository's context files:
 - `Claude.md` - Project context and conventions
 - `CONTEXT.md` - Domain language
-- `plan.md` - Product plan and scope
+- `docs/product/plan.md` - Product plan and scope
 - `README.md` - Setup and architecture
 - Relevant ADRs in `docs/adr/` for architectural decisions
 

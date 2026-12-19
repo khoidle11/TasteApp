@@ -372,7 +372,7 @@ The first usable MVP should include:
 
 ## Documentation Structure
 
-- `plan.md` - PRD and product plan
+- `docs/product/plan.md` - PRD and product plan
 - `CONTEXT.md` - Domain glossary and language
 - `docs/adr/` - Architecture Decision Records
 - `README.md` - Project overview and setup

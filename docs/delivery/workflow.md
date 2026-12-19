@@ -25,6 +25,15 @@ The required GitHub Actions check for `main` is:
 
 After a frozen install, CI runs `pnpm run uat`. Use the same gate locally with Bash, Node 24, pnpm 9.15.4 and Docker. Each run creates one disposable Postgres 16 container with a random loopback port, generated password and temporary data volume in memory. It overrides the database URLs, disables live Clerk and Google credentials for this run, generates Prisma Client and applies all migrations. It runs formatting, lint, type checks, tests including the project diagnostics, and builds. It then exercises the API integration tests and starts the built HTTP handler on a random loopback port with three synthetic Restaurant and Location pairs. The final assertions cover verified visibility, distance, invalid input and guest access. No real user account is needed.
 
+API and contracts tests include V8 coverage for all TypeScript files under their
+respective `src/` directories. Based on the initial unit-test baseline, the API
+requires 75% lines and statements, 60% branches, and 70% functions. Contracts
+require 95% lines, statements, and functions, and 90% branches. The normal
+workspace test command enforces these floors. Review coverage on new behavior
+and raise the floors as tests improve. Keep Vitest and its coverage provider
+on the same version. Web and mobile use their existing behavior tests while
+browser and native coverage mature.
+
 Each agent needs its own checkout for build output. Share the Docker engine. Do not start the persistent Compose services for UAT. Normal exit and handled failures remove the container. After a host crash, inspect `docker ps --filter label=tasteapp.uat=true` and confirm ownership before removing a stranded run. Use a trusted clean checkout without local environment files. The shell and application tasks run on the host. A temporary loopback frontend validates the built catalog contract and renders guest results and invalid input. A fake geocoder exercises the real Prisma cache. These checks do not cover browser interaction, native builds, hosted infrastructure or real provider login. See [agent review](agent-loop.md).
 
 ## Linear merge review
@@ -61,29 +70,26 @@ must not be committed to the repo, placed in client app environment files, or
 exposed through web/mobile bundles. Secret scanning alerts should be investigated
 as credential incidents even when the matching secret is later rotated.
 
-CodeQL is deferred until TasteApp has enough stable backend/API surface for the
-findings to be useful. Add it as a required or advisory workflow only after the
-team can tune false positives and document the expected response behavior.
+The advisory CodeQL workflow scans JavaScript and TypeScript on pull requests,
+main pushes, and weekly. Review findings for reproducible vulnerabilities and
+triage false positives before considering a required status check.
 
-The `Deploy` workflow is intentionally not a required status check. It is a
-visible manual placeholder until a real production rollout target exists, so it
-is allowed to fail with its placeholder message.
+Production deployment is deferred until a real rollout target and recovery plan
+exist. There is no manual deployment placeholder or production migration job.
 
 ## Deferred Workflows
 
 TasteApp should add deployment and release workflows only when the matching
 product or infrastructure surface exists:
 
-- Production deploys should replace the current placeholder after the first real
-  hosting target is chosen. While infrastructure is young, production promotion
+- Production deploys should be added after the first real hosting target is
+  chosen. While infrastructure is young, production promotion
   should stay manually triggered from `main` after CI has passed.
 - Web preview deploys should wait for real `apps/web` pages and a chosen hosting
   target. Preview deploys must not use production secrets or apply production
   database migrations.
 - Mobile EAS builds should wait until the Expo app has enough product surface to
   justify recurring iOS and Android build cost.
-- CodeQL should wait until the backend/API surface is stable enough to produce
-  useful findings without excessive false positives.
 - Optional Prisma drift checking belongs outside the baseline CI check unless
   schema and migration drift becomes a repeated risk.
 - Release tagging and changelog automation should wait until TasteApp has real
