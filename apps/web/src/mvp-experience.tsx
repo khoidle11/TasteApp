@@ -3,6 +3,8 @@ import type { ReactNode } from "react";
 
 import { DishExperienceCardSchema, type DishExperienceCard } from "@tasteapp/contracts";
 
+import { HeroImage } from "./hero-image";
+
 const demoCards: DishExperienceCard[] = [
   DishExperienceCardSchema.parse({
     assetAltText: "Spicy tonkotsu ramen in a glossy bowl",
@@ -83,26 +85,34 @@ export function findDemoCard(id: string): DishExperienceCard | undefined {
   return demoCards.find((card) => card.id === id);
 }
 
+type HeroAsset = { canonicalDishSlug: string; base: string; alt: string };
+
 type MvpExperiencePageProps = {
+  heroAsset?: HeroAsset;
   page: MvpPageKey;
   signedIn?: boolean;
   detailCard?: DishExperienceCard;
 };
 
-export function MvpExperiencePage({ page, signedIn = false, detailCard }: MvpExperiencePageProps) {
+export function MvpExperiencePage({
+  page,
+  signedIn = false,
+  detailCard,
+  heroAsset
+}: MvpExperiencePageProps) {
   return (
     <main className="mvp-shell">
       <SiteNav signedIn={signedIn} />
-      <p role="status" className="body-copy">
+      <p role="status" className="preview-notice">
         Design preview using sample data. Rankings, reviews and controls are illustrative.
       </p>
       <div className="mvp-container">
-        {page === "home" ? <HomePage signedIn={signedIn} /> : null}
+        {page === "home" ? <HomePage signedIn={signedIn} heroAsset={heroAsset} /> : null}
         {page === "search" ? <SearchPage signedIn={signedIn} /> : null}
         {page === "ranking" ? <RankingPage signedIn={signedIn} /> : null}
         {page === "detail" ? (
           detailCard ? (
-            <DetailPage signedIn={signedIn} card={detailCard} />
+            <DetailPage signedIn={signedIn} card={detailCard} heroAsset={heroAsset} />
           ) : null
         ) : null}
         {page === "restaurant" ? <RestaurantPage /> : null}
@@ -132,7 +142,7 @@ function SiteNav({ signedIn }: { signedIn: boolean }) {
   );
 }
 
-function HomePage({ signedIn }: { signedIn: boolean }) {
+function HomePage({ signedIn, heroAsset }: { signedIn: boolean; heroAsset?: HeroAsset }) {
   return (
     <>
       <section className="hero-grid">
@@ -145,7 +155,11 @@ function HomePage({ signedIn }: { signedIn: boolean }) {
           </p>
           <SearchField />
         </div>
-        <DishHero card={primaryCard} size="large" />
+        <DishHero
+          card={{ ...primaryCard, hasAsset: Boolean(heroAsset) }}
+          size="large"
+          asset={heroAsset}
+        />
       </section>
       <section className="section-block" aria-labelledby="nearby-heading">
         <SectionHeading id="nearby-heading" eyebrow="Near you" title="Top dishes in your orbit" />
@@ -215,26 +229,35 @@ function RankingPage({ signedIn }: { signedIn: boolean }) {
   );
 }
 
-function DetailPage({ signedIn, card }: { signedIn: boolean; card: DishExperienceCard }) {
+function DetailPage({
+  signedIn,
+  card,
+  heroAsset
+}: {
+  signedIn: boolean;
+  card: DishExperienceCard;
+  heroAsset?: HeroAsset;
+}) {
   return (
     <section className="detail-layout">
-      <DishHero card={card} size="large" />
+      <DishHero card={card} size="large" asset={heroAsset} />
       <div>
-        <p className="eyebrow">RestaurantDish detail</p>
+        <p className="eyebrow">Dish detail</p>
         <h1>{card.name}</h1>
         <p className="subhead">
           {card.restaurantName} · {card.locationLabel}
         </p>
         <div className="score-line">
-          <strong>#{card.rank}</strong>
-          <span>{card.scoreLabel}</span>
-          <span>{card.distanceLabel}</span>
-          <span>{card.priceBand}</span>
+          {card.rank !== null ? <strong>#{card.rank}</strong> : null}
+          <span>{card.scoreLabel ?? "Score unavailable"}</span>
+          <span>{card.distanceLabel ?? "Distance unavailable"}</span>
+          <span>{card.priceBand ?? "Price unavailable"}</span>
         </div>
-        <p className="body-copy">Sample highlights: {card.highlights.join(", ")}.</p>
+        {card.highlights.length ? <p className="body-copy">{card.highlights.join(" · ")}</p> : null}
         <div className="chip-row">
           {card.state === "emerging" ? <Badge label="Emerging" tone="positive" /> : null}
-          <Badge label="Sample evidence" tone="info" />
+          {card.state === "thin-data" ? <Badge label="Thin data" tone="info" /> : null}
+          {card.highlights.length ? <Badge label="Sample evidence" tone="info" /> : null}
         </div>
         <div className="action-bar">
           <Link className="button button-primary" href={signedIn ? "/saved" : "/sign-in"}>
@@ -502,7 +525,11 @@ function SearchField({ value = "" }: { value?: string }) {
 
 function FilterChip({ label, selected = false }: { label: string; selected?: boolean }) {
   return (
-    <button className={`filter-chip${selected ? " filter-chip-selected" : ""}`} type="button">
+    <button
+      aria-pressed={selected}
+      className={`filter-chip${selected ? " filter-chip-selected" : ""}`}
+      type="button"
+    >
       {label}
     </button>
   );
@@ -523,16 +550,21 @@ function RankCard({ card }: { card: DishExperienceCard }) {
           {card.rank ? <strong className="rank-number">#{card.rank}</strong> : null}
         </div>
         <div className="meta-line">
-          <span>{card.scoreLabel}</span>
+          <span>{card.scoreLabel ?? "Score unavailable"}</span>
           <span>{card.distanceLabel ?? "Distance unavailable"}</span>
-          <span>{card.priceBand}</span>
+          <span>{card.priceBand ?? "Price unavailable"}</span>
         </div>
         <div className="chip-row">
           {card.state === "emerging" ? <Badge label="Emerging" tone="positive" /> : null}
+          {card.state === "thin-data" ? <Badge label="Thin data" tone="info" /> : null}
           {card.isSaved ? <Badge label="Saved" tone="info" /> : null}
         </div>
         <p className="highlights">{card.highlights.join(" · ")}</p>
-        <Link className="text-link" href={`/restaurant-dishes/${card.id}`}>
+        <Link
+          className="text-link"
+          aria-label={`View dish detail for ${card.name} at ${card.restaurantName}`}
+          href={`/restaurant-dishes/${card.id}`}
+        >
           View dish detail
         </Link>
       </div>
@@ -540,22 +572,25 @@ function RankCard({ card }: { card: DishExperienceCard }) {
   );
 }
 
-function DishHero({ card, size }: { card: DishExperienceCard; size: "small" | "large" }) {
+function DishHero({
+  card,
+  size,
+  asset
+}: {
+  card: DishExperienceCard;
+  size: "small" | "large";
+  asset?: HeroAsset;
+}) {
   return (
-    <div
-      aria-hidden={!card.hasAsset ? true : undefined}
-      aria-label={card.hasAsset ? card.assetAltText : undefined}
-      className={`dish-hero dish-hero-${size}${card.hasAsset ? " dish-hero-image" : ""}`}
-      role={card.hasAsset ? "img" : undefined}
-    >
-      {!card.hasAsset ? (
-        <>
-          <span className="fallback-plate" />
-          <span className="fallback-dish" />
-          <span className="fallback-highlight" />
-        </>
+    <div className={`dish-hero dish-hero-${size}`}>
+      <div className="fallback-art" aria-hidden="true">
+        <span className="fallback-plate" />
+        <span className="fallback-dish" />
+        <span className="fallback-highlight" />
+      </div>
+      {card.hasAsset && asset?.canonicalDishSlug === card.canonicalDishSlug ? (
+        <HeroImage key={asset.base} base={asset.base} alt={asset.alt} />
       ) : null}
-      {!card.hasAsset ? <span className="fallback-label">No asset yet</span> : null}
     </div>
   );
 }

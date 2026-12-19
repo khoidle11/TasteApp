@@ -38,7 +38,7 @@ Use 4 px base spacing, 12 px control radius, 18 px card radius, 28 px hero radiu
 
 ## TST-52 asset manifest
 
-The first render set is `ramen-tonkotsu`, `dumplings`, `pizza`, `fried-chicken`, and `burger`. Each dish supports `hero`, `card`, and `thumb` roles with transparent PNG/WebP exports and the stable name `dish-<canonical-slug>-<role>-v<major>.<ext>`. The manifest must record ownership, source, license, review date, version, alt text, and the no-asset fallback. Hero and card images are lazy-loaded where they are not the first scan.
+The [review manifest and browser proof](tst-52-dish-assets.md) track the five planned Canonical Dishes, source and rights checks, export sizes, responsive loading and fallback rules. The two generated samples remain outside production.
 
 ## Acceptance mapping
 
