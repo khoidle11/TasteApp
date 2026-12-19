@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
-import { assess, repository, replacement, matchesAddition } from "./policy.mjs";
+import { assess, repository, replacement, matchesAddition, isScopedPath } from "./policy.mjs";
 
 function api(args, input) {
   return JSON.parse(
@@ -62,7 +62,7 @@ if (["queue", "all"].includes(command)) {
   const changed = api(["repos/" + repository + "/pulls/" + pr.number + "/files?per_page=100"]).find(
     (f) => f.filename === plan.path
   );
-  if (changed?.status !== "modified" || !matchesAddition(changed.patch, plan.before))
+  if ((changed?.status !== "modified" && !(changed?.status === "added" && isScopedPath(pr.number, plan.path))) || !matchesAddition(changed.patch, plan.before))
     throw Error("Outside added lines");
   const blob = api(["repos/" + repository + "/contents/" + plan.path + "?ref=" + pr.headRefOid]);
   if (

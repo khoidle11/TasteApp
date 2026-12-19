@@ -269,3 +269,19 @@ test("client presentation and assets are outside autonomous edits", () => {
     );
   }
 });
+
+test("owner-scoped exceptions require the approved revision and target path", () => {
+  const pr = issue();
+  pr.number = 53;
+  pr.headRefOid = "40625453ca6ec776041fa84eeaf5b0af3ff26aa9";
+  pr.latest.nodes[0].commit.oid = pr.headRefOid;
+  ci(pr).conclusion = "SUCCESS";
+  pr.files.nodes[0].path = "apps/web/app/dishes/page.tsx";
+  assert.equal(assess(pr).canRepair, true);
+  const scopedPlan = { ...plan(pr), number: pr.number, path: pr.files.nodes[0].path };
+  assert.doesNotThrow(() => replacement(pr, scopedPlan, code));
+  pr.headRefOid = "3".repeat(40);
+  pr.latest.nodes[0].commit.oid = pr.headRefOid;
+  assert.equal(assess(pr).canRepair, false);
+  assert.throws(() => replacement(pr, scopedPlan, code));
+});
