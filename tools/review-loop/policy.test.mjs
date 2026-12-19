@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   assess,
+  assessMixedTarget,
   ciName,
   replacement,
   repository,
@@ -304,4 +305,43 @@ test("frontend previews require actual HTTPS image or labeled preview links", ()
   assert.equal(hasPreview("[Mobile preview](https://example.com/demo)"), true);
   assert.equal(hasPreview("[Preview](http://example.com/demo)"), false);
   assert.equal(hasPreview("Preview pending"), false);
+});
+
+test("reviewed mixed PRs allow only a routine frontend or test target", () => {
+  const pr = issue();
+  pr.files.nodes[0].path = "apps/web/app/dishes/page.tsx";
+  pr.files.nodes.push({
+    path: "prisma/schema.prisma",
+    changeType: "MODIFIED",
+    additions: 1,
+    deletions: 0
+  });
+  pr.changedFiles = 2;
+  ci(pr).conclusion = "SUCCESS";
+  const scoped = {
+    ...plan(pr),
+    path: pr.files.nodes[0].path,
+    scopeReview: { head: pr.headRefOid, unrelatedDecisionsReviewed: true, routineRestoration: true }
+  };
+  assert.equal(assess(pr).canRepair, false);
+  assert.equal(assessMixedTarget(pr, scoped), true);
+  assert.throws(() => replacement(pr, scoped, code));
+  assert.doesNotThrow(() => replacement(pr, scoped, code, true));
+  assert.equal(assessMixedTarget(pr, { ...scoped, path: "prisma/schema.prisma" }), false);
+  assert.equal(
+    assessMixedTarget(pr, {
+      ...scoped,
+      scopeReview: { ...scoped.scopeReview, head: "3".repeat(40) }
+    }),
+    false
+  );
+  assert.equal(
+    assessMixedTarget(pr, {
+      ...scoped,
+      scopeReview: { ...scoped.scopeReview, routineRestoration: false }
+    }),
+    false
+  );
+  pr.headRepository = null;
+  assert.equal(assessMixedTarget(pr, scoped), false);
 });
