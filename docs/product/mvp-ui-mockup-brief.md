@@ -99,7 +99,7 @@ Use clear everyday labels in the mockups. Avoid overly technical product languag
 - Floating bottom bars for the most important page action.
 - Coral/orange circular action buttons for primary actions.
 - Dark glossy hero panels for selected dish detail moments.
-- Pill filters for price, diet, and open now, with numerical mileage options and a banner for Standard/Food Quality and Convenience Mode.
+- Pill filters for price, diet, and open now, with numerical mileage options and one subtle Convenience switch.
 - Ranking badges like `#1`, `Emerging`, `Nearby`, and `Best Value`.
 - Soft blush, cream, white, charcoal, tomato/coral, fresh green, and golden rating accents.
 - Food-pattern backgrounds used sparingly behind hero sections.
@@ -151,7 +151,7 @@ Needed screens:
 
 #### MVP search and ranking decisions
 
-- Use a banner to switch Standard/Food Quality and Convenience Mode. Give the active Convenience rank and distance prominence while retaining Food Quality rank and its numerical score. The Food Quality score scale and formula remain to be designed in TST-96; a separate numerical Convenience score is deferred.
+- Use a single accessible switch labeled “Convenience” with a visible on/off position. Leave it off by default without labeling the default mode. Keep Food Quality evidence visible in both states. Give the active Convenience rank and distance prominence while retaining Food Quality rank and its numerical score. The Food Quality score scale and formula remain to be designed in TST-96; a separate numerical Convenience score is deferred.
 - Accept a natural area input without ZIP-specific hints; the backend resolves ZIP, city, county, or state. Explain allowed input only when invalid; use the agreed empty state for valid areas without results. Show numeric mileage options without exposing centroid mechanics. TST-98 tracks resolution and ambiguity.
 - Use a compact scrollable, paginated ranking list rather than bulky bubble cards. Preserve active area, filters, and rank context across pages.
 

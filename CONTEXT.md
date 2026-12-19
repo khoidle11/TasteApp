@@ -141,7 +141,7 @@ A Dish Ranking entry based on fewer than the current confidence threshold of Dis
 _Avoid_: Low-confidence ranking, new ranking
 
 **Convenience Mode**:
-An optional user-selected mode that ranks eligible reviewed RestaurantDishes by distance alone. The banner switches modes, and Convenience Mode displays the Convenience rank with distance while retaining the Food Quality rank and numerical Food Quality Score. Opening hours affect eligibility when filtered and do not determine the Convenience rank. A separate numerical Convenience score is deferred.
+An optional user-selected mode that ranks eligible reviewed RestaurantDishes by distance alone. A single Convenience switch is off by default. When enabled, it displays the Convenience rank with distance while retaining the Food Quality rank and numerical Food Quality Score. Opening hours affect eligibility when filtered and do not determine the Convenience rank. A separate numerical Convenience score is deferred.
 _Avoid_: Distance ranking, nearby mode
 
 **User Submission**:

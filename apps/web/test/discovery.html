@@ -120,21 +120,6 @@
       .discovery .dish-title small {
         font-size: 10px;
       }
-      .mode-banner {
-        padding: 13px 14px;
-        border-radius: 14px;
-        background: #34241e;
-        color: white;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        flex-wrap: wrap;
-        gap: 6px;
-      }
-      .mode-banner strong {
-        font-size: 19px;
-      }
-      .mode-banner button,
       .pages button,
       .result-line button.button-secondary {
         background: transparent;
@@ -144,11 +129,6 @@
         font-size: 14px;
         font-weight: 700;
         min-height: 44px;
-      }
-      .mode-banner button {
-        color: #ffb7a7;
-        text-align: left;
-        padding-inline: 0;
       }
       .pages,
       .rank-summary {
@@ -228,19 +208,6 @@
         background: none;
         min-height: 36px;
       }
-      .browsing .mode-banner {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 4px;
-        padding: 6px 10px;
-      }
-      .mode-banner strong {
-        font-size: 16px;
-      }
-      .mode-banner button {
-        font-size: 13px;
-        text-align: right;
-      }
       .browsing .result-tools summary {
         font-size: 14px;
         padding-inline: 2px;
@@ -260,6 +227,66 @@
         }
         .results {
           max-height: clamp(205px, calc(100dvh - 385px), 520px);
+        }
+      }
+      .distance-tools {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        column-gap: 8px;
+      }
+      .distance-tools .measure {
+        font-size: 12px;
+      }
+      .convenience {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-left: auto;
+        min-height: 44px;
+        border: 0;
+        border-radius: 10px;
+        background: transparent;
+        color: #4b3830;
+        font-size: 14px;
+        font-weight: 600;
+        padding: 0 2px;
+      }
+      .convenience span {
+        display: block;
+        width: 44px;
+        height: 24px;
+        padding: 3px;
+        border-radius: 20px;
+        background: #82746e;
+      }
+      .convenience span::after {
+        content: "";
+        display: block;
+        border-radius: 50%;
+        width: 18px;
+        height: 18px;
+        background: white;
+        box-shadow: 0 1px 3px #3620124d;
+      }
+      .convenience[aria-checked="true"] span {
+        background: var(--ta-action);
+      }
+      .convenience[aria-checked="true"] span::after {
+        transform: translateX(20px);
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .convenience span::after {
+          transition: transform 150ms ease;
+        }
+      }
+      @media (forced-colors: active) {
+        .convenience span {
+          forced-color-adjust: none;
+          background: CanvasText;
+        }
+        .convenience span::after {
+          background: Canvas;
         }
       }
     </style>

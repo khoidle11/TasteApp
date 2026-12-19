@@ -46,10 +46,16 @@ it("keeps pins tied to current results until map refresh", () => {
   expect(html).toContain("<span>Noodle Bar</span>");
 });
 
-it("puts the active ranking first and offers a switch banner with sample scores", () => {
+it("offers one Convenience switch while keeping Food Quality evidence in both states", () => {
   const html = screen("convenience");
-  expect(html).toContain("Switch to Food Quality");
-  expect(screen("quality")).toContain("Switch to Convenience");
+  for (const scene of ["quality", "convenience"]) {
+    const markup = screen(scene);
+    expect(markup.match(/role="switch"/g)).toHaveLength(1);
+    expect(markup).toContain(scene === "quality" ? 'aria-checked="false"' : 'aria-checked="true"');
+    expect(markup).toContain('aria-label="Convenience"');
+    expect(markup).not.toMatch(/Switch to|Standard/);
+    expect(markup).toContain("Food Quality #2 · 4.6 / 5");
+  }
   expect(html).toMatch(/Menya Musashi.*Convenience #1.*Food Quality #2/);
   expect(html).toContain("4.6 / 5");
 });

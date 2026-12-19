@@ -76,7 +76,7 @@ Dish search to ranking:
 1. User searches for a Canonical Dish.
 2. The user selects a matching Canonical Dish and then selects an area if needed.
 3. The compact, paginated ranking compares eligible RestaurantDishes and displays Food Quality rank, numerical score, review count, Emerging labels, and distance where available. Area and filter changes recalculate ranks among eligible results.
-4. The user switches to distance-only Convenience Mode using the banner, adjusts the area or filters, or opens a RestaurantDish detail page. Convenience Mode retains the Food Quality rank and score.
+4. The user switches to distance-only Convenience Mode with a single Convenience switch, adjusts the area or filters, or opens a RestaurantDish detail page. Convenience Mode retains the Food Quality rank and score.
 
 Group Dish Match:
 

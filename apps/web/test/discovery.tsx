@@ -236,25 +236,32 @@ export function Discovery({ scene }: { scene: string }) {
                   Change area
                 </Button>
               </div>
-              {origin && origin !== area && <p className="measure">Distance from {origin}</p>}
-              <aside className="mode-banner">
-                <strong>{convenience ? "Convenience" : "Food Quality"}</strong>
+              <div className="distance-tools">
+                {origin && origin !== area && <p className="measure">Distance from {origin}</p>}
                 <button
+                  className="convenience"
+                  role="switch"
+                  aria-label="Convenience"
+                  aria-checked={convenience}
+                  aria-describedby={prompt ? "origin-prompt" : undefined}
                   type="button"
                   onClick={() => {
                     if (convenience || origin) {
                       jump(0);
                       setMode(!convenience);
                       ask(false);
-                    } else ask(true);
+                    } else ask(!prompt);
                   }}
                 >
-                  Switch to {convenience ? "Food Quality" : "Convenience"} →
+                  Convenience
+                  <span aria-hidden="true" />
                 </button>
-              </aside>
+              </div>
               {prompt && (
                 <>
-                  <h2>Where should we measure distance from?</h2>
+                  <h2 id="origin-prompt" role="status">
+                    Where should we measure distance from?
+                  </h2>
                   {map ? (
                     <p>Pan the map, then choose where to measure from.</p>
                   ) : (
