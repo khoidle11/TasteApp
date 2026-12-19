@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from "react";
 export const modes = ["Still", "Drag", "Scroll", "Combined"] as const;
 type Mode = (typeof modes)[number];
 
-function Bowl({ angle }: { angle: number }) {
+export function Bowl({ angle }: { angle: number }) {
   const radians = (angle * Math.PI) / 180;
   return (
     <svg
