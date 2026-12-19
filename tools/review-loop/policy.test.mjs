@@ -1,6 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { assess, ciName, replacement, repository, concerns, isScopedPath, needsPreview, hasPreview } from "./policy.mjs";
+import {
+  assess,
+  ciName,
+  replacement,
+  repository,
+  concerns,
+  isScopedPath,
+  needsPreview,
+  hasPreview
+} from "./policy.mjs";
 const path = "apps/api/src/distance.ts";
 function issue() {
   return {

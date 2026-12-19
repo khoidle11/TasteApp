@@ -23,5 +23,7 @@ const lines = [
 appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join("\n") + "\n");
 
 if (files.some((file) => needsPreview(file.filename)) && !hasPreview(event.body ?? "")) {
-  throw Error("Frontend PRs must include an HTTPS preview, render or screenshot link in the description.");
+  throw Error(
+    "Frontend PRs must include an HTTPS preview, render or screenshot link in the description."
+  );
 }

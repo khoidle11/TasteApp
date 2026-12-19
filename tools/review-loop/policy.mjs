@@ -40,15 +40,26 @@ export function concerns(paths) {
 const eligiblePath = /^apps\/api\/src\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\.ts$/;
 // Routine frontend behavior and regression coverage can be repaired after review.
 export function isScopedPath(_number, path) {
-  return /^(?:apps\/(?:web|mobile)\/(?:app|src)\/[a-zA-Z0-9_/-]+\.(?:ts|tsx)|apps\/(?:api|web|mobile)\/(?:test|tests)\/[a-zA-Z0-9_/. -]+\.test\.tsx?)$/.test(path) &&
-    !/auth|clerk|session|permission|identity|token|security|middleware|proxy|ranking|moderation|billing|\.\./i.test(path);
+  return (
+    /^(?:apps\/(?:web|mobile)\/(?:app|src)\/[a-zA-Z0-9_/-]+\.(?:ts|tsx)|apps\/(?:api|web|mobile)\/(?:test|tests)\/[a-zA-Z0-9_/. -]+\.test\.tsx?)$/.test(
+      path
+    ) &&
+    !/auth|clerk|session|permission|identity|token|security|middleware|proxy|ranking|moderation|billing|\.\./i.test(
+      path
+    )
+  );
 }
 export function needsPreview(path) {
-  return /^(?:apps\/(?:web|mobile)\/(?:app|src|public|assets)\/|packages\/(?:ui|design|tokens)\/)/.test(path) &&
-    !/\.(?:test|spec)\.[cm]?[jt]sx?$/.test(path);
+  return (
+    /^(?:apps\/(?:web|mobile)\/(?:app|src|public|assets)\/|packages\/(?:ui|design|tokens)\/)/.test(
+      path
+    ) && !/\.(?:test|spec)\.[cm]?[jt]sx?$/.test(path)
+  );
 }
 export function hasPreview(body = "") {
-  return /!\[[^\]]*\]\(https:\/\/[^\s)]+\)|\[(?:[^\]]*(?:preview|render|screenshot|demo)[^\]]*)\]\(https:\/\/[^\s)]+\)/i.test(body);
+  return /!\[[^\]]*\]\(https:\/\/[^\s)]+\)|\[(?:[^\]]*(?:preview|render|screenshot|demo)[^\]]*)\]\(https:\/\/[^\s)]+\)/i.test(
+    body
+  );
 }
 const sensitive =
   /prisma|database|cookie|password|process\s*\.|fetch\s*\(|child_process|https?:|permission|secret|bearer|authorization|eval\s*\(|new Function|import\s*\(|require\s*\(|dangerouslySetInnerHTML|eslint-disable|@ts-|innerHTML|document\.|localStorage|console\.|\bexec\b|\bwriteFile|\bheaders|\bredirect|\bimport\b/i;
@@ -58,7 +69,9 @@ export function assess(pr) {
   const decisions = concerns([...paths, pr.title ?? "", pr.body ?? ""]);
   // Visual paths alone do not require approval for a verified restoration.
   // The reviewer must still stop for actual design or major journey changes.
-  const blockingDecisions = decisions.filter((d) => d !== "Visual and UX review for possible changes to appearance or interaction");
+  const blockingDecisions = decisions.filter(
+    (d) => d !== "Visual and UX review for possible changes to appearance or interaction"
+  );
   const latest = pr.latest.nodes[0].commit;
   const contexts = latest.statusCheckRollup?.contexts;
   const checks = contexts?.nodes ?? [];
