@@ -38,3 +38,9 @@ Frontend PR descriptions must link an HTTPS preview, render or screenshot, or em
 Engineering, CTO and UX may each use the bounded repair mechanism for verified routine failures within their review responsibilities. Use `repair --cto` or `repair --ux` for the corresponding role, and append `--publish` only after a successful dry run with identical input. Advisory queue keys remain separate from the `repairKey` used in repair plans.
 
 Coordinate one writer per PR. All roles share the two-commit budget and repeated-symptom checks on the PR branch. Wait for fresh CI after each commit. Intended visual changes and major journeys still require human approval. Reviewers cannot modify policy, permissions, sensitive behavior or test rules.
+
+## Mixed-scope repairs
+
+A PR may contain both protected changes and routine frontend or regression-test fixes. Review the entire diff and identify a single eligible target. Protected files remain read-only. Human decisions about schema, design, identity and other protected behavior still gate merging.
+
+For a verified routine restoration, include `scopeReview` in the repair plan with the exact `head`, `unrelatedDecisionsReviewed: true` and `routineRestoration: true`. Use `repair --reviewed-mixed-scope` for the dry run and the identical input with `--publish` only after checking the proposed replacement. These attestations require actual review. They never authorize a protected edit or a major visual decision. The existing branch, head, size, added-line, sensitive-content, repeated-symptom and shared two-commit gates still apply.

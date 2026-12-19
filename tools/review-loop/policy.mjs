@@ -153,10 +153,39 @@ export function assess(pr) {
   };
 }
 
-// Only one exact, small replacement in an already modified source file. Never execute PR code.
-export function replacement(pr, plan, original) {
+// Explicitly reviewed mixed PRs may repair one routine frontend or test target.
+export function assessMixedTarget(pr, plan) {
   const review = assess(pr);
-  if (!review.canRepair || review.key !== plan.key || plan.number !== pr.number)
+  const target = pr.files.nodes.find((file) => file.path === plan.path);
+  const proof = plan.scopeReview;
+  if (
+    !target ||
+    !isScopedPath(pr.number, target.path) ||
+    !["MODIFIED", "ADDED"].includes(target.changeType) ||
+    /http|server|repository|middleware|client|api-key|security|catalog|admin/i.test(target.path) ||
+    !proof ||
+    proof.head !== review.head ||
+    proof.unrelatedDecisionsReviewed !== true ||
+    proof.routineRestoration !== true ||
+    !["SUCCESS", "FAILURE"].includes(review.ci)
+  )
+    return false;
+  const permittedReasons = new Set([
+    "outside automatic edit scope",
+    "check decision scope",
+    "no actionable CI or review failure"
+  ]);
+  return review.reasons.every((reason) => permittedReasons.has(reason));
+}
+
+// Only one exact, small replacement in an already modified source file. Never execute PR code.
+export function replacement(pr, plan, original, mixedScope = false) {
+  const review = assess(pr);
+  if (
+    (!review.canRepair && !(mixedScope && assessMixedTarget(pr, plan))) ||
+    review.key !== plan.key ||
+    plan.number !== pr.number
+  )
     throw Error("Not eligible or review is stale");
   const { path, before, after, failure } = plan;
   if (
