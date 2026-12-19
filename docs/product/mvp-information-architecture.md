@@ -3,7 +3,7 @@
 Linear issue: [TST-26](https://linear.app/khoile11/issue/TST-26/define-tasteapp-mvp-information-architecture)
 FigJam artifact: [TasteApp MVP Information Architecture](https://www.figma.com/board/da3SzJ39QTKTLdKYDgDlQi?utm_source=codex&utm_content=edit_in_figjam&oai_id=&request_id=7f2ff7ba-521c-4b49-b2d1-19abc84b54df)
 
-This route map keeps TasteApp dish-first: users enter through Canonical Dish search, Group Dish Match, or public SEO pages, compare RestaurantDishes on Dish Ranking pages, inspect RestaurantDish evidence through Dish Reviews, and contribute missing catalog data without making user submissions verified by default.
+The [frontend route map](frontend-route-map.md) assigns page ownership and data requirements. This route map keeps TasteApp dish-first: users enter through Canonical Dish search, Group Dish Match, or public SEO pages, compare RestaurantDishes on Dish Ranking pages, inspect RestaurantDish evidence through Dish Reviews, and contribute missing catalog data without making user submissions verified by default.
 
 ## Navigation Model
 
