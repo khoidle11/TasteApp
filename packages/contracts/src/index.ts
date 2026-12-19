@@ -54,3 +54,8 @@ export {
   type RestaurantDishRankingViewModel,
   type RestaurantPageViewModel
 } from "./mvp-experience.js";
+export {
+  CanonicalDishInputSchema,
+  CanonicalDishSchema,
+  type CanonicalDish
+} from "./canonical-dish.js";

@@ -1,4 +1,5 @@
-import { PrismaClient } from "@prisma/client";
+import type { PrismaClient } from "@prisma/client";
+import { apiPrisma } from "./prisma-client.js";
 
 import type { TasteAppUserDto } from "@tasteapp/contracts";
 
@@ -52,9 +53,7 @@ export class PrismaTasteAppUserRepository implements TasteAppUserRepository {
   }
 }
 
-const prisma = new PrismaClient();
-
-export const prismaTasteAppUserRepository = new PrismaTasteAppUserRepository(prisma);
+export const prismaTasteAppUserRepository = new PrismaTasteAppUserRepository(apiPrisma);
 
 function toDto(user: {
   displayName: string | null;
