@@ -20,3 +20,13 @@ For a diner opening the second RestaurantDish, start with two distinct fixtures.
 ## Human decisions
 
 Always stop for any proposed new Bounded Context, ownership split or possible shared library, even a helper used by two clients. Describe both consumers, which rule must change together, the cost of waiting, and how to undo the split. Preserve local code until the decision is made. Also stop for changes to ranking, verification, pricing, privacy, permissions, irreversible data, releases or external commitments. Use the decision format in docs/delivery/pr-review-loop.md.
+
+## Adapted engineering review guidance
+
+For each PR, use taste-review alongside this skill. Compare the exact base/head against both the Linear acceptance criteria and repository standards. Treat code smells as hypotheses and report only demonstrated effects.
+
+For behavior fixes, follow the imported TDD approach. Exercise the public application or HTTP interface with an independently specified expected result. Show the failing case before the smallest fix and the passing case afterward. Avoid assertions on private methods or mocks that do not match real adapters.
+
+For React and Next.js changes, check independent requests for avoidable waterfalls, server/client data exposure, authentication at mutation entry points and unnecessary client bundles. Check the installed framework version before recommending an API. For native changes, inspect list rendering, text nesting, navigation and startup costs on the supported Expo SDK. Recommend measurement before performance changes.
+
+Report reviewed SHA, checks actually performed, findings and disposition in the authorized PR comment. Record which guidance applied. Existing role permissions and repair gates remain in force.
