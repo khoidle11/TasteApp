@@ -1,6 +1,6 @@
 # Mobile dish discovery handoff
 
-Launch [the local preview server](../../../apps/web/test/showcase.md). Open `/test/discovery.html?scene=search` and replace the scene value with any frame name below. The [Figma handoff page](https://www.figma.com/design/J7SYvNXrXO1nUoWpg5W4E9/TasteApp-MVP?node-id=14-2&p=f) contains twelve 390 × 844 design frames. Each PNG captures the matching interactive web state at full scroll height. Layouts and illustrative content may differ.
+Launch [the local preview server](../../../apps/web/test/showcase.md). Open `/test/discovery.html?scene=search` and replace the scene value with any frame name below. The [Figma handoff page](https://www.figma.com/design/J7SYvNXrXO1nUoWpg5W4E9/TasteApp-MVP?node-id=14-2&p=f) contains twelve 390 × 844 design frames. The PNGs show the web prototype. Scroll inside the compact results list, then use the page controls for later ranks. [Page two](convenience2.png) shows unavailable distances and unranked entries.
 
 | Web scene                      | Figma                                                                                                 | What to test                                                                              |
 | ------------------------------ | ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
@@ -16,6 +16,12 @@ Launch [the local preview server](../../../apps/web/test/showcase.md). Open `/te
 | [filtered](filtered.png)       | [08 No matches](https://www.figma.com/design/J7SYvNXrXO1nUoWpg5W4E9/TasteApp-MVP?node-id=14-184)      | Clear filters while retaining the area and mode.                                          |
 | [empty](empty.png)             | [11 Empty area](https://www.figma.com/design/J7SYvNXrXO1nUoWpg5W4E9/TasteApp-MVP?node-id=14-260)      | Change area or preview a missing place with location details.                             |
 | [signin](signin.png)           | [12 Sign in](https://www.figma.com/design/J7SYvNXrXO1nUoWpg5W4E9/TasteApp-MVP?node-id=14-279)         | Simulate sign-in, then explicitly choose Save or Review on the same item.                 |
+
+## Fixture behavior
+
+Enter a sample area such as Seattle, 98103, King County or Washington. Tacoma and 98199 are recognized empty examples. Input recognition uses a small local catalog. Unsupported inputs show guidance only after submission. The prototype cannot validate arbitrary real places. ZIP and city labels select fixed distances representing their centers. To choose a point for other areas, move the sample map and choose Measure from this point. The two map positions stand in for interactive coordinates. Search this area separately changes the boundary.
+
+The switch banner changes the primary rank. Convenience displays distance and retains the Food Quality rank and sample score out of five. A separate Convenience score is deferred.
 
 All examples use local fixtures. Food Quality uses a supplied illustrative ordering, with no TST-96 scoring formula. ZIPs, distances, eligibility, availability, account and submission responses are examples. No geolocation, map provider, authentication, persistence or API requests are connected. State lasts until reload. The illustration shares the [TST-52 review asset](../../../apps/web/test/ramen.md).
 

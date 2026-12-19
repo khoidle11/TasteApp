@@ -12,7 +12,7 @@ it("lets signed-out visitors find dishes before choosing an area or suggest a mi
 });
 
 it("separates distance from area and labels the unranked and unknown distance cases", () => {
-  const html = screen("convenience");
+  const html = screen("convenience") + screen("convenience2");
   for (const label of [
     "King County",
     "Fremont",
@@ -44,4 +44,45 @@ it("keeps pins tied to current results until map refresh", () => {
   const html = screen("map");
   expect(html).toContain("<span>Kizuki Ramen &amp; Izakaya</span>");
   expect(html).toContain("<span>Noodle Bar</span>");
+});
+
+it("puts the active ranking first and offers a switch banner with sample scores", () => {
+  const html = screen("convenience");
+  expect(html).toContain("Switch to Food Quality");
+  expect(screen("quality")).toContain("Switch to Convenience");
+  expect(html).toMatch(/Menya Musashi.*Convenience #1.*Food Quality #2/);
+  expect(html).toContain("4.6 / 5");
+});
+
+it("recognizes typed ZIPs, cities, counties and states with optional mileage", async () => {
+  const { resolveArea, entries } = await import("./examples");
+  for (const label of ["98103", "Seattle", "King County", "Washington"])
+    expect(resolveArea(label.toLowerCase())).toBe(label);
+  expect(resolveArea("Seattle, WA")).toBe("Seattle");
+  expect(resolveArea("???")).toBeUndefined();
+  expect(entries("1 mi radius", "Fremont", true).map((row) => row.name)).toEqual([
+    "Menya Musashi",
+    "Noodle Bar"
+  ]);
+  expect(screen("area")).not.toContain("98103 center");
+  expect(screen("area")).toContain('type="text"');
+});
+
+it("pages a compact list without resetting ranks", () => {
+  const html = screen("quality");
+  expect(html).toContain('aria-label="Ranked places"');
+  expect(html).toContain("Next page");
+  expect(screen("page2")).toContain("Food Quality #5");
+});
+it("does not substitute Fremont distances for an unsupported radius origin", async () => {
+  const { entries } = await import("./examples");
+  expect(entries("2 mi radius", "Tacoma", false)).toEqual([]);
+  expect(entries("Seattle", "Seattle", true)[0]?.name).toBe("Juniper Noodles");
+});
+it("keeps ZIP and city distances fixed and reserves a precise location for map movement", async () => {
+  const { implicitOrigin } = await import("./examples");
+  expect(implicitOrigin("98103")).toBe("98103");
+  expect(implicitOrigin("Seattle")).toBe("Seattle");
+  expect(screen("origin")).not.toContain("Use Fremont");
+  expect(screen("changed")).toContain("Measure from this point");
 });

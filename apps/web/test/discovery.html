@@ -107,6 +107,161 @@
         background: var(--ta-action);
         margin: 20px auto;
       }
+      .discovery {
+        gap: 10px;
+        padding-block: 16px;
+      }
+      .discovery .dish-title {
+        grid-template-columns: 1fr 27%;
+      }
+      .discovery .dish-title h1 {
+        font-size: clamp(25px, 7.8vw, 32px);
+      }
+      .discovery .dish-title small {
+        font-size: 10px;
+      }
+      .mode-banner {
+        padding: 13px 14px;
+        border-radius: 14px;
+        background: #34241e;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .mode-banner strong {
+        font-size: 19px;
+      }
+      .mode-banner button,
+      .pages button,
+      .result-line button.button-secondary {
+        background: transparent;
+        border: none;
+        padding: 4px 6px;
+        color: #9d312b;
+        font-size: 14px;
+        font-weight: 700;
+        min-height: 44px;
+      }
+      .mode-banner button {
+        color: #ffb7a7;
+        text-align: left;
+        padding-inline: 0;
+      }
+      .pages,
+      .rank-summary {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .pages button:disabled {
+        color: #796660;
+      }
+      .pages {
+        font-size: 14px;
+      }
+      .results {
+        max-height: clamp(265px, 44dvh, 440px);
+        overflow-y: auto;
+        scrollbar-gutter: stable;
+        border-block: 1px solid #dec9bc;
+      }
+      .discovery .result-line {
+        display: grid;
+        gap: 6px;
+        background: none;
+        box-shadow: none;
+        border-radius: 0;
+        padding: 13px 0 4px;
+        font-size: 14px;
+      }
+      .results > div + div {
+        border-top: 1px solid #dec9bc;
+      }
+      .result-line > strong {
+        font-size: 16px;
+      }
+      .rank-summary {
+        justify-content: flex-start;
+        gap: 6px 14px;
+        color: #a7342c;
+        font-size: 16px;
+      }
+      .rank-summary .secondary-rank {
+        font-size: 13px;
+        color: #644734;
+        order: 3;
+      }
+      .rank-summary span {
+        font-weight: 750;
+      }
+      .results h2 {
+        padding-top: 14px;
+      }
+      .result-tools {
+        display: flex;
+        gap: 6px;
+        align-items: start;
+        justify-content: space-between;
+        flex-wrap: wrap;
+      }
+      .result-tools details[open] {
+        width: 100%;
+      }
+      .measure {
+        font-size: 13px;
+      }
+      .discovery.browsing {
+        gap: 7px;
+        padding-top: 8px;
+      }
+      .browsing > .eyebrow {
+        font-size: 10px;
+      }
+      .browsing > .button.button-secondary {
+        padding: 0;
+        justify-content: flex-start;
+        background: none;
+        min-height: 36px;
+      }
+      .browsing .mode-banner {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4px;
+        padding: 6px 10px;
+      }
+      .mode-banner strong {
+        font-size: 16px;
+      }
+      .mode-banner button {
+        font-size: 13px;
+        text-align: right;
+      }
+      .browsing .result-tools summary {
+        font-size: 14px;
+        padding-inline: 2px;
+      }
+      .results {
+        max-height: clamp(200px, calc(100dvh - 440px), 540px);
+      }
+      @media (max-width: 360px) {
+        .browsing .dish-title {
+          grid-template-columns: 1fr;
+        }
+        .browsing .dish-title div {
+          display: none;
+        }
+        .browsing .dish-title h1 {
+          font-size: 26px;
+        }
+        .results {
+          max-height: clamp(205px, calc(100dvh - 385px), 520px);
+        }
+      }
     </style>
   </head>
   <body>
