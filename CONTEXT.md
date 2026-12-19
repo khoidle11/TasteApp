@@ -41,7 +41,7 @@ A Location with latitude and longitude coordinates resolved from its address or 
 _Avoid_: Map pin, coordinates
 
 **Search Location**:
-The reference point for discovery distances. ZIP and city searches use their geographic centers. Precise selection is available through map interaction only. The Search Location can differ from the active geographic boundary and is not a stored Restaurant Location.
+The reference point for discovery distances. The center of the selected ZIP, city, county, state, or map area provides the default approximate distance origin. The user may adjust the point on a map. A device-location request is offered after choosing a Canonical Dish when no area is established; TST-98 owns how that point resolves to an eligible area and distance origin. The Search Location can differ from the active geographic boundary and is not a stored Restaurant Location.
 _Avoid_: User location, current location, address
 
 **Chain Candidate**:

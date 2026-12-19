@@ -37,7 +37,7 @@ TasteApp may use data to:
 
 ## Location Notes
 
-MVP location UX is list-first. The planned Dish Ranking flow accepts a geographic area and allows precise Search Location selection through a map. The final policy should distinguish these inputs from stored Restaurant Locations and any device location features, and reflect the actual collection and retention behavior before launch.
+MVP location UX is list-first. The planned Dish Ranking flow offers device location after dish selection when an area is needed, falls back to typed geographic areas if permission is denied or unavailable, and offers approximate distance labels with optional map adjustment. The final policy should distinguish these inputs from stored Restaurant Locations and any device location features, and reflect the actual collection and retention behavior before launch.
 
 ## Review Photos
 

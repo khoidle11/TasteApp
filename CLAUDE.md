@@ -257,7 +257,7 @@ Strong success criteria let agents loop independently. Weak criteria such as "ma
 
 **Experience Factor**: An optional non-food signal such as service, ambiance, brand popularity, convenience, or general restaurant sentiment. Experience Factors can be turned on or off by users and should not dominate default dish rankings. Avoid: Bias, auxiliary feature, vibe
 
-**Search Location**: The distance reference point. ZIP and city searches use their geographic centers; precise selection is available through map interaction. The Search Location can differ from the active area.
+**Search Location**: The distance reference point. The default is the center of the selected ZIP, city, county, state, or map area, yielding approximate distances. The user can optionally adjust it on the map. The Search Location can differ from the active area.
 
 **Dish Ranking**: An ordered comparison of eligible RestaurantDishes for a Canonical Dish within one active geographic boundary and current filters. Eligibility changes recalculate ranks. Avoid: Restaurant ranking, overall ranking
 
@@ -369,7 +369,7 @@ The first usable MVP should include:
 - **Chain Detection:** Flag a Restaurant as a chain candidate when it has multiple Locations within a 50-mile radius; use that flag to keep Menu Item quality location-aware.
 - **Distance Handling:** Area and filter changes recalculate Food Quality rank among eligible results before pagination. Use one subtle Convenience switch, off by default. Convenience Mode ranks by distance alone while retaining Food Quality rank and numerical score (formula and scale pending TST-96).
 - **Group Dish Match:** MVP includes a bounded deterministic match where users select two or more Canonical Dishes and see Restaurants or Locations where all selected dishes have strong dish-specific evidence. This should not become a black-box AI recommendation or a generic restaurant-wide score.
-- **Location UX:** MVP uses compact paginated lists and natural ZIP/city/county/state area input, with numerical miles for radius selection. ZIP and city use their centers. Precise Search Location selection is via map interaction only. TST-98 owns backend area resolution and TST-28 owns the map inclusion decision.
+- **Location UX:** MVP uses compact paginated lists and natural ZIP/city/county/state area input, with numerical miles for radius selection. Offer use of device location when the user chooses a Canonical Dish and no area is established; if denied or unavailable, fall back to typed area. All selected areas use their centers by default, with approximate distance labels and optional map adjustment. Results offer Change area. Convenience needs no separate map or distance-origin prompt. TST-98 owns backend area resolution and the device-point-to-area behavior; TST-28 owns the map inclusion decision.
 - **Ranking Confidence:** Show rankings immediately, but label RestaurantDishes with fewer than five Dish Reviews as Emerging in the MVP. Treat the threshold as configurable so it can scale with product growth.
 - **Review Trust:** Do not require proof-of-visit in the MVP. Treat photos, recent visit claims, review history, account age, location check-ins, community reports, and contributor badges as post-MVP trust/gamification signals.
 - **Monetization Boundary:** Keep core dish search, rankings, reviews, review creation, basic filters, and profile gamification free. Premium should improve discovery through AI/power features rather than hiding the basic ranking truth.

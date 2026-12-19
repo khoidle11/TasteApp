@@ -49,7 +49,7 @@ The first usable MVP should include:
 - Canonical Dish search.
 - RestaurantDish ranking pages.
 - Group Dish Match for two or more selected Canonical Dishes, using explicit dish-quality rankings rather than open-ended AI recommendations.
-- Compact paginated Dish Rankings, natural area input, numerical mileage options, and a distance-only Convenience Mode that retains Food Quality rank and numerical score.
+- Compact paginated Dish Rankings with device location offered after dish selection, typed area fallback, approximate distances, Change area, numerical mileage options, and distance-only Convenience Mode that retains Food Quality rank and numerical score.
 - Emerging labels for low-sample rankings.
 - Basic report and moderation flows.
 - Docker-based local development.
