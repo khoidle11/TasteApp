@@ -24,7 +24,7 @@ export default tseslint.config(
   },
   {
     files: ["apps/api/src/**/*.ts"],
-    ignores: ["apps/api/src/prisma-*-repository.ts"],
+    ignores: ["apps/api/src/prisma-*-repository.ts", "apps/api/src/prisma-client.ts"],
     rules: { "taste/prisma-adapter": "error" }
   },
   js.configs.recommended,

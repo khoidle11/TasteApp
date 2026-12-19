@@ -1,6 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { assess, ciName, replacement, repository, concerns } from "./policy.mjs";
+import {
+  assess,
+  ciName,
+  replacement,
+  repository,
+  concerns,
+  isScopedPath,
+  needsPreview,
+  hasPreview
+} from "./policy.mjs";
 const path = "apps/api/src/distance.ts";
 function issue() {
   return {
@@ -109,7 +118,6 @@ test("branches with incomplete, conflicting, external or sensitive evidence stay
       "apps/api/src/clerk-auth.ts",
       "apps/api/src/ranking.ts",
       "apps/mobile/src/payment.ts",
-      "apps/api/test/health.test.ts",
       "apps/api/src/../server.ts",
       "apps/web/src/privacy.ts"
     ].map((name) => (p) => (p.files.nodes[0].path = name))
@@ -202,6 +210,15 @@ if(args.includes("--input")){
       encoding: "utf8",
       env: { PATH: cwd + ":" + process.env.PATH }
     }).trim();
+  for (const role of ["--cto", "--ux"]) {
+    const review = JSON.parse(run(["queue", role]));
+    assert.equal(review.repairKey, plan(pr).key);
+    assert.match(run(["repair", role], plan(pr)), /Dry run/);
+    assert.equal(run(["repair", role, "--publish"], plan(pr)), "new-commit");
+    const payload = JSON.parse(readFileSync(join(cwd, "mutation.json"), "utf8"));
+    assert.equal(payload.variables.input.expectedHeadOid, pr.headRefOid);
+  }
+  rmSync(join(cwd, "mutation.json"));
   const result = JSON.parse(run(["queue"]));
   assert.equal(result.canRepair, true);
   assert.match(run(["repair"], plan(pr)), /Dry run/);
@@ -252,7 +269,7 @@ test("ordinary PR template language cannot disable repairs", () => {
   assert.equal(assess(pr).canRepair, true);
 });
 
-test("client presentation and assets are outside autonomous edits", () => {
+test("presentation requires review while binary assets remain outside autonomous edits", () => {
   for (const source of [
     "apps/web/src/Card.tsx",
     "apps/mobile/src/badge.ts",
@@ -262,10 +279,29 @@ test("client presentation and assets are outside autonomous edits", () => {
   ]) {
     const pr = issue();
     pr.files.nodes[0].path = source;
-    assert.equal(assess(pr).canRepair, false, source);
+    assert.equal(assess(pr).canRepair, isScopedPath(pr.number, source), source);
     assert.ok(
       assess(pr).decisions.some((t) => t.includes("Visual")),
       source
     );
   }
+});
+
+test("routine frontend and test paths are eligible while protected paths stay read-only", () => {
+  for (const p of ["apps/web/app/dishes/page.tsx", "apps/web/test/restaurant-presentation.test.ts"])
+    assert.equal(isScopedPath(1, p), true);
+  for (const p of ["apps/web/src/auth.tsx", "tools/review-loop/policy.mjs", "apps/web/proxy.ts"])
+    assert.equal(isScopedPath(1, p), false);
+  const pr = issue();
+  pr.files.nodes[0].path = "apps/web/app/dishes/page.tsx";
+  assert.equal(assess(pr).canRepair, true);
+});
+
+test("frontend previews require actual HTTPS image or labeled preview links", () => {
+  assert.equal(needsPreview("apps/web/app/dishes/page.tsx"), true);
+  assert.equal(needsPreview("apps/web/test/page.test.ts"), false);
+  assert.equal(hasPreview("![Desktop](https://example.com/render.png)"), true);
+  assert.equal(hasPreview("[Mobile preview](https://example.com/demo)"), true);
+  assert.equal(hasPreview("[Preview](http://example.com/demo)"), false);
+  assert.equal(hasPreview("Preview pending"), false);
 });
