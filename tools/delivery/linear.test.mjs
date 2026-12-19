@@ -29,7 +29,7 @@ test("reject missing, stale, partial, malformed or failed proof", () => {
   assert.ok(assess(description, false, true, evidence).length);
   assert.ok(assess(description, true, false, evidence).length);
 });
-function fixture() {
+function fixture(afterRead = () => {}) {
   const issue = {
     id: "uuid",
     identifier: "TST-8",
@@ -48,32 +48,51 @@ function fixture() {
   };
   const writes = [];
   async function linear(query, variables) {
-    if (query.startsWith("query")) return { issue };
+    if (query.startsWith("query")) {
+      const snapshot = structuredClone(issue);
+      afterRead(issue);
+      return { issue: snapshot };
+    }
+    assert.match(query, /write:comment(Create|Update)\(/);
     writes.push(variables);
     if (variables.body) issue.comments.nodes = [{ id: "comment", body: variables.body }];
-    return { write: { success: true }, issueUpdate: { success: true } };
+    return { write: { success: true } };
   }
   const run = { sha: "abc", url: "url", pr: "pr", passed: true, evidence: { "TST-8": evidence } };
   return { issue, writes, run, review: () => reconcile("TST-8", true, run, linear) };
 }
-test("close only proven issues and preserve terminal states", async () => {
+test("recommend Done for proven issues and preserve terminal states", async () => {
   const { issue, writes, review } = fixture();
   await review();
   issue.state.type = "completed";
   await review();
-  assert.deepEqual(writes, [{ id: "uuid", state: "done" }]);
+  assert.equal(writes.length, 1);
+  assert.match(writes[0].body, /Recommended status: Done/);
 });
 test("explain QA gaps once per merge, update on retry", async () => {
   const { issue, writes, review, run } = fixture();
   run.passed = false;
   await review();
   assert.match(writes[0].body, /Show distance/);
-  assert.equal(writes[1].state, "qa");
+  assert.match(writes[0].body, /Recommended status: QA Testing/);
   issue.state.name = "QA Testing";
   await review();
-  assert.equal(writes.length, 2);
+  assert.equal(writes.length, 1);
   run.passed = true;
   run.evidence = {};
   await review();
-  assert.equal(writes[2].id, "comment");
+  assert.equal(writes[1].id, "comment");
 });
+
+for (const type of ["completed", "canceled"]) {
+  test("preserve concurrent human decision: " + type, async () => {
+    const { issue, review, run, writes } = fixture((current) => {
+      current.state = { type, name: type === "completed" ? "Done" : "Canceled" };
+    });
+    run.passed = type === "canceled";
+    await review();
+    assert.equal(issue.state.type, type);
+    assert.equal(writes.length, 1);
+    assert.ok(writes[0].body);
+  });
+}

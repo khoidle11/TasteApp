@@ -83,38 +83,33 @@ export async function reconcile(id, complete, run, linear) {
   const target = gaps.length ? "QA Testing" : "Done";
   const state = issue.team.states.nodes.find((s) => s.name === target);
   if (!state) throw Error("Missing Linear state " + target);
-  if (gaps.length) {
-    const marker = "TasteApp merge review " + run.sha;
-    const body = [
-      marker,
-      "",
-      run.pr + " · [CI run](" + run.url + ")",
-      "",
-      "Before closing " + id + ":",
-      ...gaps.map((g) => "- " + g)
-    ].join("\n");
-    const previous = issue.comments.nodes.find((c) => c.body.startsWith(marker));
-    if (previous?.body !== body) {
-      const result = previous
-        ? await linear(
-            "mutation($id:String!,$body:String!){write:commentUpdate(id:$id,input:{body:$body}){success}}",
-            { id: previous.id, body }
-          )
-        : await linear(
-            "mutation($id:String!,$body:String!){write:commentCreate(input:{issueId:$id,body:$body}){success}}",
-            { id: issue.id, body }
-          );
-      if (!result.write.success) throw Error("Comment failed");
-    }
+  // The issue can change after our read. Never overwrite a reviewer’s decision.
+  const marker = "TasteApp merge review " + run.sha;
+  const body = [
+    marker,
+    "",
+    run.pr + " · [CI run](" + run.url + ")",
+    "",
+    "Recommended status: " + target,
+    gaps.length
+      ? "Before closing " + id + ":"
+      : "All listed criteria have passing evidence. Review the current issue before closing.",
+    ...gaps.map((g) => "- " + g)
+  ].join("\n");
+  const previous = issue.comments.nodes.find((c) => c.body.startsWith(marker));
+  if (previous?.body !== body) {
+    const result = previous
+      ? await linear(
+          "mutation($id:String!,$body:String!){write:commentUpdate(id:$id,input:{body:$body}){success}}",
+          { id: previous.id, body }
+        )
+      : await linear(
+          "mutation($id:String!,$body:String!){write:commentCreate(input:{issueId:$id,body:$body}){success}}",
+          { id: issue.id, body }
+        );
+    if (!result.write.success) throw Error("Comment failed");
   }
-  if (issue.state.name !== target) {
-    const result = await linear(
-      "mutation($id:String!,$state:String!){issueUpdate(id:$id,input:{stateId:$state}){success}}",
-      { id: issue.id, state: state.id }
-    );
-    if (!result.issueUpdate.success) throw Error("Transition failed");
-  }
-  console.log(id, target);
+  console.log(id, "recommended", target);
 }
 
 async function main(env) {
