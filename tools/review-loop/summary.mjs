@@ -1,6 +1,6 @@
 import { appendFileSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { concerns } from "./policy.mjs";
+import { concerns, needsPreview, hasPreview } from "./policy.mjs";
 const event = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, "utf8")).pull_request;
 const files = JSON.parse(readFileSync(join(process.env.RUNNER_TEMP, "files.json"), "utf8")).flat();
 if (files.length !== event.changed_files) throw Error("File coverage incomplete. Review manually.");
@@ -21,3 +21,9 @@ const lines = [
   "If there is a new decision, explain the normal outcome, an exception, a worst case, growth costs, affected groups and a reversible recommendation."
 ];
 appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join("\n") + "\n");
+
+if (files.some((file) => needsPreview(file.filename)) && !hasPreview(event.body ?? "")) {
+  throw Error(
+    "Frontend PRs must include an HTTPS preview, render or screenshot link in the description."
+  );
+}
