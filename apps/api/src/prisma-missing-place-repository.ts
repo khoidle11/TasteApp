@@ -1,9 +1,8 @@
-import { PrismaClient } from "@prisma/client";
+import { apiPrisma } from "./prisma-client.js";
 import type { MissingPlaceInput, MissingPlaceRepository } from "./missing-place-suggestion.js";
 
-const prisma = new PrismaClient();
 export const prismaMissingPlaceRepository: MissingPlaceRepository = {
   async create(input: MissingPlaceInput) {
-    await prisma.missingPlaceSuggestion.create({ data: input });
+    await apiPrisma.missingPlaceSuggestion.create({ data: input });
   }
 };
