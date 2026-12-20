@@ -147,6 +147,9 @@
       .results {
         max-height: clamp(265px, 44dvh, 440px);
         overflow-y: auto;
+        /* Keep the 3px focus outline and its offset inside the scrollport. */
+        margin-inline: -6px;
+        padding-inline: 6px;
         scrollbar-gutter: stable;
         border-block: 1px solid #dec9bc;
       }
