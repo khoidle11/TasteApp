@@ -1,7 +1,9 @@
 export function SearchField({
+  name,
   value = "",
   onChange
 }: {
+  name?: string;
   value?: string;
   onChange?: (value: string) => void;
 }) {
@@ -9,6 +11,7 @@ export function SearchField({
     <label className="search-field">
       <span className="sr-only">Search for a dish</span>
       <input
+        name={name}
         type="search"
         {...(onChange
           ? {

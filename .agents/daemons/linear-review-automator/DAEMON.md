@@ -49,7 +49,7 @@ Find the relevant pull request:
 Read repository context for review standards:
 - `Claude.md` - Project context and conventions
 - `CONTEXT.md` - Domain language
-- `plan.md` - MVP boundaries and scope
+- `docs/product/plan.md` - MVP boundaries and scope
 - Relevant ADRs for architectural decisions
 - Existing code patterns in the repository
 
@@ -97,7 +97,7 @@ Avoid nitpicking on:
 
 Before reviewing:
 - Read the full Linear issue to understand requirements
-- Review relevant context files (Claude.md, CONTEXT.md, plan.md)
+- Review relevant context files (Claude.md, CONTEXT.md, docs/product/plan.md)
 - Check related ADRs for architectural constraints
 - Examine existing code patterns in the affected area
 

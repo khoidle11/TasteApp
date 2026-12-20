@@ -38,12 +38,40 @@ export function concerns(paths) {
 }
 
 const eligiblePath = /^apps\/api\/src\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\.ts$/;
+// Routine frontend behavior and regression coverage can be repaired after review.
+export function isScopedPath(_number, path) {
+  return (
+    /^(?:apps\/(?:web|mobile)\/(?:app|src)\/[a-zA-Z0-9_/-]+\.(?:ts|tsx)|apps\/(?:api|web|mobile)\/(?:test|tests)\/[a-zA-Z0-9_/. -]+\.test\.tsx?)$/.test(
+      path
+    ) &&
+    !/auth|clerk|session|permission|identity|token|security|middleware|proxy|ranking|moderation|billing|\.\./i.test(
+      path
+    )
+  );
+}
+export function needsPreview(path) {
+  return (
+    /^(?:apps\/(?:web|mobile)\/(?:app|src|public|assets)\/|packages\/(?:ui|design|tokens)\/)/.test(
+      path
+    ) && !/\.(?:test|spec)\.[cm]?[jt]sx?$/.test(path)
+  );
+}
+export function hasPreview(body = "") {
+  return /!\[[^\]]*\]\(https:\/\/[^\s)]+\)|\[(?:[^\]]*(?:preview|render|screenshot|demo)[^\]]*)\]\(https:\/\/[^\s)]+\)/i.test(
+    body
+  );
+}
 const sensitive =
   /prisma|database|cookie|password|process\s*\.|fetch\s*\(|child_process|https?:|permission|secret|bearer|authorization|eval\s*\(|new Function|import\s*\(|require\s*\(|dangerouslySetInnerHTML|eslint-disable|@ts-|innerHTML|document\.|localStorage|console\.|\bexec\b|\bwriteFile|\bheaders|\bredirect|\bimport\b/i;
 export function assess(pr) {
   const files = pr.files?.nodes ?? [],
     paths = files.map((f) => f.path);
   const decisions = concerns([...paths, pr.title ?? "", pr.body ?? ""]);
+  // Visual paths alone do not require approval for a verified restoration.
+  // The reviewer must still stop for actual design or major journey changes.
+  const blockingDecisions = decisions.filter(
+    (d) => d !== "Visual and UX review for possible changes to appearance or interaction"
+  );
   const latest = pr.latest.nodes[0].commit;
   const contexts = latest.statusCheckRollup?.contexts;
   const checks = contexts?.nodes ?? [];
@@ -83,14 +111,15 @@ export function assess(pr) {
     files.length > 8 ||
     files.some(
       (f) =>
-        f.changeType !== "MODIFIED" ||
-        !eligiblePath.test(f.path) ||
+        !(isScopedPath(pr.number, f.path)
+          ? ["MODIFIED", "ADDED"].includes(f.changeType)
+          : f.changeType === "MODIFIED" && eligiblePath.test(f.path)) ||
         /http|server|repository|middleware|client|api-key|security|catalog|admin/i.test(f.path)
     ) ||
     files.reduce((n, f) => n + f.additions + f.deletions, 0) > 240
   )
     reasons.push("outside automatic edit scope");
-  if (decisions.length) reasons.push("check decision scope");
+  if (blockingDecisions.length) reasons.push("check decision scope");
   if (attempts >= 2) reasons.push("two repair commits reached");
   if (!/^TST-\d+\b/.test(pr.title ?? "")) reasons.push("missing primary Linear issue");
   if (status !== "FAILURE" && !(status === "SUCCESS" && unresolved))
@@ -106,7 +135,7 @@ export function assess(pr) {
     pr.reviews,
     threads,
     checks.map((c) => [c.databaseId, c.status, c.conclusion]),
-    "v1"
+    "v2"
   ]);
   return {
     number: pr.number,
@@ -124,10 +153,39 @@ export function assess(pr) {
   };
 }
 
-// Only one exact, small replacement in an already modified source file. Never execute PR code.
-export function replacement(pr, plan, original) {
+// Explicitly reviewed mixed PRs may repair one routine frontend or test target.
+export function assessMixedTarget(pr, plan) {
   const review = assess(pr);
-  if (!review.canRepair || review.key !== plan.key || plan.number !== pr.number)
+  const target = pr.files.nodes.find((file) => file.path === plan.path);
+  const proof = plan.scopeReview;
+  if (
+    !target ||
+    !isScopedPath(pr.number, target.path) ||
+    !["MODIFIED", "ADDED"].includes(target.changeType) ||
+    /http|server|repository|middleware|client|api-key|security|catalog|admin/i.test(target.path) ||
+    !proof ||
+    proof.head !== review.head ||
+    proof.unrelatedDecisionsReviewed !== true ||
+    proof.routineRestoration !== true ||
+    !["SUCCESS", "FAILURE"].includes(review.ci)
+  )
+    return false;
+  const permittedReasons = new Set([
+    "outside automatic edit scope",
+    "check decision scope",
+    "no actionable CI or review failure"
+  ]);
+  return review.reasons.every((reason) => permittedReasons.has(reason));
+}
+
+// Only one exact, small replacement in an already modified source file. Never execute PR code.
+export function replacement(pr, plan, original, mixedScope = false) {
+  const review = assess(pr);
+  if (
+    (!review.canRepair && !(mixedScope && assessMixedTarget(pr, plan))) ||
+    review.key !== plan.key ||
+    plan.number !== pr.number
+  )
     throw Error("Not eligible or review is stale");
   const { path, before, after, failure } = plan;
   if (

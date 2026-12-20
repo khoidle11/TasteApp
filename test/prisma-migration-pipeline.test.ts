@@ -11,12 +11,11 @@ function readRepositoryFile(path: string): string {
 }
 
 describe("Prisma migration pipeline", () => {
-  it("defines scripts and CI/CD steps for committed migrations without destructive pipeline commands", () => {
+  it("defines scripts and CI steps for committed migrations without destructive pipeline commands", () => {
     const packageJson = JSON.parse(readRepositoryFile("package.json")) as {
       scripts: Record<string, string>;
     };
     const ciWorkflow = readRepositoryFile(".github/workflows/ci.yml");
-    const deployWorkflow = readRepositoryFile(".github/workflows/deploy.yml");
     const deliveryWorkflow = readRepositoryFile("docs/delivery/workflow.md");
 
     expect(packageJson.scripts).toMatchObject({
@@ -43,11 +42,9 @@ describe("Prisma migration pipeline", () => {
       previous = current;
     }
 
-    expect(deployWorkflow).toContain("pnpm run db:migrate:deploy");
-    expect(deployWorkflow).toContain("test -f prisma/schema.prisma");
-    expect(deployWorkflow).toContain("github.ref != 'refs/heads/main'");
-    expect(deployWorkflow).toContain("Deployment workflows may only run from refs/heads/main.");
-    expect(deployWorkflow).toContain("github.ref == 'refs/heads/main'");
+    // Deployment is deferred until there is an application rollout and recovery plan.
+    // A manual placeholder must never mutate production data.
+    expect(existsSync(join(repositoryRoot, ".github/workflows/deploy.yml"))).toBe(false);
 
     expect(deliveryWorkflow).toContain("prisma migrate dev --name <name>");
     expect(deliveryWorkflow).toContain("committed for review");
@@ -55,7 +52,7 @@ describe("Prisma migration pipeline", () => {
     expect(deliveryWorkflow).toContain("runs the narrow API database integration tests");
     expect(deliveryWorkflow).toContain("CD applies committed migrations");
 
-    const pipelineCommands = [ciWorkflow, uat, deployWorkflow].join("\n");
+    const pipelineCommands = [ciWorkflow, uat].join("\n");
 
     expect(pipelineCommands).not.toMatch(/\bprisma migrate dev\b/);
     expect(pipelineCommands).not.toMatch(/\bprisma migrate reset\b/);

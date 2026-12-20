@@ -25,7 +25,26 @@ The required GitHub Actions check for `main` is:
 
 After a frozen install, CI runs `pnpm run uat`. Use the same gate locally with Bash, Node 24, pnpm 9.15.4 and Docker. Each run creates one disposable Postgres 16 container with a random loopback port, generated password and temporary data volume in memory. It overrides the database URLs, disables live Clerk and Google credentials for this run, generates Prisma Client and applies all migrations. It runs formatting, lint, type checks, tests including the project diagnostics, and builds. It then exercises the API integration tests and starts the built HTTP handler on a random loopback port with three synthetic Restaurant and Location pairs. The final assertions cover verified visibility, distance, invalid input and guest access. No real user account is needed.
 
-Each agent needs its own checkout for build output. Share the Docker engine. Do not start the persistent Compose services for UAT. Normal exit and handled failures remove the container. After a host crash, inspect `docker ps --filter label=tasteapp.uat=true` and confirm ownership before removing a stranded run. Use a trusted clean checkout without local environment files. The shell and application tasks run on the host. This is API acceptance coverage, with no hosted preview, native build or real provider login. See [agent review](agent-loop.md).
+API and contracts tests include V8 coverage for all TypeScript files under their
+respective `src/` directories. Based on the initial unit-test baseline, the API
+requires 75% lines and statements, 60% branches, and 70% functions. Contracts
+require 95% lines, statements, and functions, and 90% branches. The normal
+workspace test command enforces these floors. Review coverage on new behavior
+and raise the floors as tests improve. Keep Vitest and its coverage provider
+on the same version. Web and mobile use their existing behavior tests while
+browser and native coverage mature.
+
+Each agent needs its own checkout for build output. Share the Docker engine. Do not start the persistent Compose services for UAT. Normal exit and handled failures remove the container. After a host crash, inspect `docker ps --filter label=tasteapp.uat=true` and confirm ownership before removing a stranded run. Use a trusted clean checkout without local environment files. The shell and application tasks run on the host. A temporary loopback frontend validates the built catalog contract and renders guest results and invalid input. A fake geocoder exercises the real Prisma cache. These checks do not cover browser interaction, native builds, hosted infrastructure or real provider login. See [agent review](agent-loop.md).
+
+## Linear merge review
+
+Configure the GitHub Actions repository secret `LINEAR_API_KEY` with a dedicated Linear personal API key limited to TST reads and comments. Disable automatic completion on merge in the Linear GitHub integration before enabling this flow. Already completed, canceled, duplicate and archived issues are left alone. Protect main and review workflow and test changes as trusted code.
+
+For a complete change, put the full issue URL and a separate standalone `Verify TST-123` line in the PR body. Use a separate line per ticket. The existing Fixes, Closes and Resolves forms also request verification but can trigger native completion. Use `Refs TST-123` or `Related to TST-123` alone for partial work. Partial links take precedence and a lone title ID is treated as partial when no body directive matches.
+
+In Linear, use one `## Acceptance criteria` heading with one bullet per observable outcome. In [catalog UAT](../../tools/uat/catalog.mjs), wrap the corresponding assertions in `await prove("TST-123", ["Exact bullet text."], async () => { ... })`. Copy the text without bullet or checkbox. Review that the test actually demonstrates the outcome. A checkbox or a passing unrelated test cannot prove it.
+
+On a main push the separate review job looks up the unique PR merged at that SHA. Without a ticket it verifies read access to the TST workflow states and makes no changes. A passing run with explicit completion scope and exact evidence for every bullet produces a Done recommendation. Partial scope, failed checks, changed criteria or missing evidence produce a QA Testing recommendation with the outstanding outcomes. CI only comments. Reviewers apply status changes manually because an unconditional update could overwrite a concurrent completion or cancellation. QA should record the observed outcome and close manually or add the missing test in a follow-up PR. Rerun the workflow after a transient failure. The job looks for an existing comment for the same SHA among 50 comments. Missing credentials or rejected API calls fail the review job independently of the build.
 
 ## Security And Dependency Guardrails
 
@@ -51,29 +70,26 @@ must not be committed to the repo, placed in client app environment files, or
 exposed through web/mobile bundles. Secret scanning alerts should be investigated
 as credential incidents even when the matching secret is later rotated.
 
-CodeQL is deferred until TasteApp has enough stable backend/API surface for the
-findings to be useful. Add it as a required or advisory workflow only after the
-team can tune false positives and document the expected response behavior.
+The advisory CodeQL workflow scans JavaScript and TypeScript on pull requests,
+main pushes, and weekly. Review findings for reproducible vulnerabilities and
+triage false positives before considering a required status check.
 
-The `Deploy` workflow is intentionally not a required status check. It is a
-visible manual placeholder until a real production rollout target exists, so it
-is allowed to fail with its placeholder message.
+Production deployment is deferred until a real rollout target and recovery plan
+exist. There is no manual deployment placeholder or production migration job.
 
 ## Deferred Workflows
 
 TasteApp should add deployment and release workflows only when the matching
 product or infrastructure surface exists:
 
-- Production deploys should replace the current placeholder after the first real
-  hosting target is chosen. While infrastructure is young, production promotion
+- Production deploys should be added after the first real hosting target is
+  chosen. While infrastructure is young, production promotion
   should stay manually triggered from `main` after CI has passed.
 - Web preview deploys should wait for real `apps/web` pages and a chosen hosting
   target. Preview deploys must not use production secrets or apply production
   database migrations.
 - Mobile EAS builds should wait until the Expo app has enough product surface to
   justify recurring iOS and Android build cost.
-- CodeQL should wait until the backend/API surface is stable enough to produce
-  useful findings without excessive false positives.
 - Optional Prisma drift checking belongs outside the baseline CI check unless
   schema and migration drift becomes a repeated risk.
 - Release tagging and changelog automation should wait until TasteApp has real

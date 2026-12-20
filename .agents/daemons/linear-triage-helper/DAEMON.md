@@ -96,7 +96,7 @@ Additional context: <any other relevant findings>
 ## Context awareness
 
 Before triaging:
-- Read repository context files (Claude.md, CONTEXT.md, plan.md)
+- Read repository context files (Claude.md, CONTEXT.md, docs/product/plan.md)
 - Search for similar issues in Linear history
 - Check recent PRs for related changes
 - Review code in affected areas

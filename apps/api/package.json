@@ -8,7 +8,7 @@
     "dev": "pnpm --filter @tasteapp/contracts build && pnpm run build && node dist/server.js",
     "lint": "eslint . --max-warnings=0",
     "start": "node dist/server.js",
-    "test": "pnpm --filter @tasteapp/contracts build && vitest run",
+    "test": "pnpm --filter @tasteapp/contracts build && vitest run --coverage --coverage.include=\"src/**/*.ts\" --coverage.reporter=text --coverage.thresholds.statements=75 --coverage.thresholds.branches=60 --coverage.thresholds.functions=70 --coverage.thresholds.lines=75",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

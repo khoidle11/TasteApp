@@ -96,6 +96,11 @@ TasteApp is a TypeScript-first monorepo with the current workspace split across:
 - `packages/contracts`: shared response schemas, DTOs, and other cross-app contracts.
 - `packages/tsconfig`: shared TypeScript base configs for workspace apps and packages.
 - `prisma`: Prisma schema and committed migrations for the shared application database.
+- `tools`: repository-wide verification, acceptance testing, and delivery tooling.
+- `test`: repository-level checks for the migration pipeline. Application and contract tests live in their own workspaces.
+- `docs`: product plans, architecture decisions, and delivery guidance.
+
+The root package orchestrates workspace commands and supports Prisma-based UAT. Product backend code lives in `apps/api`.
 
 When the first AWS deployment surface exists, add an `infra` workspace for CDK rather than treating it as present today.
 
@@ -125,7 +130,8 @@ Key decisions:
 
 ## Documentation
 
-- [PRD and product plan](./plan.md)
+- [PRD and product plan](./docs/product/plan.md)
+- [Business strategy notes](./docs/product/business-expert.md)
 - [Domain glossary](./CONTEXT.md)
 - [Architecture Decision Records](./docs/adr)
 - [Legal policy scaffolds](./docs/legal)
@@ -139,11 +145,12 @@ Prerequisites:
 - Node.js 24 LTS or newer
 - Corepack enabled. If `corepack enable` cannot write to `/usr/local/bin`, use `corepack enable --install-directory ~/.local/bin`.
 - pnpm 9. This repo pins pnpm through `packageManager` in `package.json`.
+- Docker running for disposable database acceptance tests.
 
 Before running Prisma-backed commands or authenticated account flows, load the values from [.env.example](./.env.example) into your local environment. The current repo expects:
 
 - `DATABASE_URL` for the Docker-backed development database.
-- `TEST_DATABASE_URL` is documented for local configuration. Integration tests read `DATABASE_URL`; `pnpm run uat` sets both to its disposable database.
+- `TEST_DATABASE_URL` is documented for local configuration. Integration tests read `DATABASE_URL`, refuse non-local or non-`tasteapp_test` databases, and run only when explicitly enabled. `pnpm run uat` sets both URLs to its disposable database.
 - `CLERK_SECRET_KEY`, `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, and `EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY` when exercising Clerk-backed account flows in the API, web shell, or mobile shell.
 - `EXPO_PUBLIC_TASTEAPP_API_URL` when pointing the Expo mobile shell at the local API started by `pnpm --filter @tasteapp/api dev`.
 - `GOOGLE_MAPS_GEOCODING_API_KEY` when exercising typed `Search Location` fallback for list-first distance labels; device-coordinate searches can run without it.
@@ -151,9 +158,10 @@ Before running Prisma-backed commands or authenticated account flows, load the v
 Setup:
 
 ```bash
-cd /Users/Khoi/Documents/TasteApp2
-pnpm install
-pnpm run check
+git clone https://github.com/khoidle11/TasteApp.git
+cd TasteApp
+pnpm install --frozen-lockfile
+pnpm run uat
 ```
 
 Useful commands:
@@ -162,7 +170,7 @@ Useful commands:
 - `pnpm run typecheck`: run TypeScript without emitting files.
 - `pnpm run format`: format the repo with Prettier.
 - `pnpm run format:check`: verify formatting.
-- `pnpm run test`: run Vitest.
+- `pnpm run test`: run workspace tests, including API and contracts coverage thresholds.
 - `pnpm run build`: compile TypeScript.
 - `pnpm run check`: run the full local quality gate.
 
@@ -176,21 +184,15 @@ App commands:
 ## Environments and Deployment
 
 TasteApp is still in repository and MVP foundation setup. The repo already has
-baseline CI, Prisma migration verification, Docker Compose local databases, and
-a visible manual deploy placeholder. Production, preview, mobile build,
-security scanning, and release workflows should be added through separate
-delivery roadmap issues when their matching product or infrastructure surface
-exists.
+baseline CI, Prisma migration verification, Docker Compose local databases,
+Dependabot, dependency review, client-secret checks, and advisory CodeQL scanning.
+Production, preview, mobile build, and release workflows should be added through
+separate delivery roadmap issues when their matching infrastructure exists.
 
 ### Local
 
-Use local development for day-to-day coding and pre-PR checks.
-
-```bash
-cd /Users/Khoi/Documents/TasteApp2
-pnpm install
-pnpm run check
-```
+Use the setup commands above from your checkout for pre-PR acceptance checks.
+Run `pnpm run check` when you only need the workspace quality gate after setup.
 
 Run app shells:
 
@@ -252,9 +254,9 @@ Production deployment is not implemented yet. The planned production direction i
 - Deployment from reviewed changes merged through `main`.
 - Manual production promotion from `main` while infrastructure is young.
 
-The `Deploy` GitHub Actions workflow is currently a visible manual placeholder
-that is restricted to `main` and allowed to fail until real rollout steps exist.
-It should not be configured as a required merge check.
+There is no production deployment workflow yet. Add one when the application
+rollout target and rollback procedure are ready. Until then, CI applies
+migrations only to its disposable test database.
 
 When production deployment exists, the pipeline should:
 
