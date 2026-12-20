@@ -1,5 +1,7 @@
 # TST-8 Geocode Locations and Show List-First Distance Labels Implementation Guide
 
+**Scope update:** This guide records the original TST-8 implementation, including device coordinates and typed geocoding supported by the catalog API. For current Dish Ranking UX, see [the MVP brief](../product/mvp-ui-mockup-brief.md), [TST-28](https://linear.app/khoile11/issue/TST-28), and [TST-98](https://linear.app/khoile11/issue/TST-98). The current ranking flow offers device location after dish selection when no area is established, then typed geographic area if unavailable or denied. Selected ZIP, city, county, state, and map areas use their centers for approximate distances with optional map adjustment. TST-98 owns the unresolved device-point-to-selected-area and distance-origin behavior. A radius is a new active area, and changing area or filters recalculates Food Quality ranks among eligible entries. Convenience Mode is now an MVP ranking mode ordered by distance alone. The historical API behavior below remains documented.
+
 Linear issue: https://linear.app/khoile11/issue/TST-8/geocode-locations-and-show-list-first-distance-labels
 
 ## Goal
@@ -82,7 +84,7 @@ Distance labels belong on discovery/list view models. They are not Core Ranking 
 
 TST-8 should add distance labels first. Add radius filtering only if it is cheap once distance labels exist. It should not reorder the default Dish Ranking by distance.
 
-If a radius filter is applied, preserve visible food-quality rank context so users can tell when the highest-ranked RestaurantDish is outside the chosen radius.
+If a radius filter is applied, recalculate Food Quality ranks among eligible RestaurantDishes within the radius. Distance determines area eligibility, not the Food Quality score.
 
 Convenience Mode reordering should remain future work unless a later issue explicitly scopes it.
 
@@ -157,7 +159,7 @@ Blocked by: slice 2.
 
 ### 5. Add radius filtering without distance reordering
 
-Add optional radius filtering only after labels exist, preserving visible food-quality rank context and keeping Convenience Mode reordering out of scope.
+Add optional radius filtering only after labels exist. Recalculate Food Quality ranks within the selected radius; Convenience Mode reordering is outside the original TST-8 scope.
 
 Blocked by: slices 2 and 3.
 

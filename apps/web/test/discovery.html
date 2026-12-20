@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TasteApp · Discovery</title>
+    <link rel="stylesheet" href="../app/styles.css" />
+    <style>
+      .discovery h1,
+      .discovery h2,
+      .discovery p {
+        margin: 0;
+      }
+      .dish-title {
+        display: grid;
+        grid-template-columns: 1fr 38%;
+        align-items: center;
+      }
+      .dish-title div {
+        text-align: center;
+      }
+      .dish-title small,
+      figcaption {
+        font-size: 12px;
+        color: #765143;
+      }
+      .discovery h1 {
+        overflow-wrap: anywhere;
+      }
+      .discovery .state-note {
+        background: #ffe4df;
+        border-radius: 18px;
+      }
+      .discovery {
+        max-width: 460px;
+        margin: auto;
+        padding: 24px 18px 80px;
+      }
+      .discovery h1 {
+        font-size: clamp(2rem, 10vw, 3rem);
+        line-height: 1.04;
+        letter-spacing: -0.04em;
+      }
+      .discovery h2 {
+        font-size: 1.4rem;
+      }
+      .discovery summary,
+      .discovery select {
+        min-height: 44px;
+        padding: 10px;
+        cursor: pointer;
+      }
+      .discovery select,
+      .discovery textarea,
+      .discovery input:not(.search-field input) {
+        padding: 12px;
+        border-radius: 14px;
+        border: 1px solid #dab8ac;
+        background: white;
+        max-width: 100%;
+        font: inherit;
+      }
+      .discovery article.state-note {
+        background: white;
+        border-radius: 24px;
+        padding: 18px;
+        box-shadow: 0 10px 22px #6a3b2210;
+      }
+      .discovery article p {
+        margin: 0;
+      }
+      .discovery label:not(.search-field) {
+        display: grid;
+        gap: 6px;
+      }
+      .discovery .map {
+        background:
+          repeating-linear-gradient(23deg, transparent 0 30px, #fff 31px 36px),
+          repeating-linear-gradient(115deg, #f4ead9 0 52px, #fff 53px 57px);
+        padding: 18px;
+        border-radius: 22px;
+        min-height: 174px;
+        position: relative;
+        overflow: hidden;
+        touch-action: pan-y;
+        cursor: grab;
+      }
+      .map:before {
+        content: "";
+        position: absolute;
+        background: #b8deea;
+        inset: 60% -25% -10%;
+        transform: rotate(-14deg);
+      }
+      .map strong,
+      .map span {
+        position: relative;
+        display: block;
+        width: max-content;
+        max-width: 100%;
+        background: white;
+        border-radius: 14px;
+        padding: 7px;
+      }
+      .map span {
+        color: white;
+        background: var(--ta-action);
+        margin: 20px auto;
+      }
+      .discovery {
+        gap: 10px;
+        padding-block: 16px;
+      }
+      .discovery .dish-title {
+        grid-template-columns: 1fr 27%;
+      }
+      .discovery .dish-title h1 {
+        font-size: clamp(25px, 7.8vw, 32px);
+      }
+      .discovery .dish-title small {
+        font-size: 10px;
+      }
+      .pages button,
+      .result-line button.button-secondary {
+        background: transparent;
+        border: none;
+        padding: 4px 6px;
+        color: #9d312b;
+        font-size: 14px;
+        font-weight: 700;
+        min-height: 44px;
+      }
+      .pages,
+      .rank-summary {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .pages button:disabled {
+        color: #796660;
+      }
+      .pages {
+        font-size: 14px;
+      }
+      .results {
+        max-height: clamp(265px, 44dvh, 440px);
+        overflow-y: auto;
+        /* Keep the 3px focus outline and its offset inside the scrollport. */
+        margin-inline: -6px;
+        padding-inline: 6px;
+        scrollbar-gutter: stable;
+        border-block: 1px solid #dec9bc;
+      }
+      .discovery .result-line {
+        display: grid;
+        gap: 6px;
+        background: none;
+        box-shadow: none;
+        border-radius: 0;
+        padding: 13px 0 4px;
+        font-size: 14px;
+      }
+      .results > div + div {
+        border-top: 1px solid #dec9bc;
+      }
+      .result-line > strong {
+        font-size: 16px;
+      }
+      .rank-summary {
+        justify-content: flex-start;
+        gap: 6px 14px;
+        color: #a7342c;
+        font-size: 16px;
+      }
+      .rank-summary .secondary-rank {
+        font-size: 13px;
+        color: #644734;
+        order: 3;
+      }
+      .rank-summary span {
+        font-weight: 750;
+      }
+      .results h2 {
+        padding-top: 14px;
+      }
+      .result-tools {
+        display: flex;
+        gap: 6px;
+        align-items: start;
+        justify-content: space-between;
+        flex-wrap: wrap;
+      }
+      .result-tools details[open] {
+        width: 100%;
+      }
+      .measure {
+        font-size: 13px;
+      }
+      .discovery.browsing {
+        gap: 7px;
+        padding-top: 8px;
+      }
+      .browsing > .eyebrow {
+        font-size: 10px;
+      }
+      .browsing > .button.button-secondary {
+        padding: 0;
+        justify-content: flex-start;
+        background: none;
+        min-height: 36px;
+      }
+      .browsing .result-tools summary {
+        font-size: 14px;
+        padding-inline: 2px;
+      }
+      .results {
+        max-height: clamp(200px, calc(100dvh - 440px), 540px);
+      }
+      @media (max-width: 360px) {
+        .browsing .dish-title {
+          grid-template-columns: 1fr;
+        }
+        .browsing .dish-title div {
+          display: none;
+        }
+        .browsing .dish-title h1 {
+          font-size: 26px;
+        }
+        .results {
+          max-height: clamp(205px, calc(100dvh - 385px), 520px);
+        }
+      }
+      .distance-tools {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        column-gap: 8px;
+      }
+      .distance-tools .measure {
+        font-size: 12px;
+      }
+      .convenience {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-left: auto;
+        min-height: 44px;
+        border: 0;
+        border-radius: 10px;
+        background: transparent;
+        color: #4b3830;
+        font-size: 14px;
+        font-weight: 600;
+        padding: 0 2px;
+      }
+      .convenience span {
+        display: block;
+        width: 44px;
+        height: 24px;
+        padding: 3px;
+        border-radius: 20px;
+        background: #82746e;
+      }
+      .convenience span::after {
+        content: "";
+        display: block;
+        border-radius: 50%;
+        width: 18px;
+        height: 18px;
+        background: white;
+        box-shadow: 0 1px 3px #3620124d;
+      }
+      .convenience[aria-checked="true"] span {
+        background: var(--ta-action);
+      }
+      .convenience[aria-checked="true"] span::after {
+        transform: translateX(20px);
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .convenience span::after {
+          transition: transform 150ms ease;
+        }
+      }
+      @media (forced-colors: active) {
+        .convenience span {
+          forced-color-adjust: none;
+          background: CanvasText;
+        }
+        .convenience span::after {
+          background: Canvas;
+        }
+      }
+      .map-adjust {
+        background: transparent;
+        color: #9d312b;
+        border: none;
+        font-size: 14px;
+        font-weight: 650;
+        padding: 0;
+        min-height: 44px;
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+      .map-adjust:disabled {
+        color: #755d54;
+        text-decoration: none;
+      }
+      .discovery.browsing .measure {
+        font-size: 13px;
+        color: #665146;
+      }
+      .location-popup {
+        width: min(350px, calc(100vw - 32px));
+        max-height: calc(100dvh - 40px);
+        margin: auto;
+        padding: 24px 20px 12px;
+        border: 0;
+        border-radius: 24px;
+        background: var(--ta-surface);
+        color: var(--ta-ink);
+        box-shadow: 0 20px 60px #21130e42;
+      }
+      .location-popup[open] {
+        display: grid;
+        gap: 14px;
+      }
+      .location-popup::backdrop {
+        background: #271c166b;
+      }
+      .location-popup .measure,
+      .location-popup summary {
+        font-size: 13px;
+        color: #654f42;
+      }
+      .location-popup summary {
+        text-align: center;
+      }
+      .loading-results > div {
+        display: grid;
+        gap: 12px;
+        padding: 24px 0;
+        border-bottom: 1px solid #e5d8d1;
+      }
+      .loading-results span {
+        display: block;
+        height: 14px;
+        background: #eaddd6;
+        border-radius: 6px;
+        width: 80%;
+      }
+      .loading-results span:nth-child(2) {
+        width: 56%;
+      }
+      .loading-results span:nth-child(3) {
+        width: 34%;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./discovery-entry.ts"></script>
+  </body>
+</html>

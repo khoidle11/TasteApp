@@ -1,3 +1,4 @@
+import { SearchField, FilterChip } from "./search-controls";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -554,29 +555,19 @@ function SectionHeading({ eyebrow, id, title }: { eyebrow?: string; id?: string;
   );
 }
 
-function SearchField({ value = "", name }: { value?: string; name?: string }) {
-  return (
-    <label className="search-field">
-      <span className="sr-only">Search for a dish</span>
-      <input name={name} defaultValue={value} placeholder="What are you craving?" />
-      <span aria-hidden="true">⌕</span>
-    </label>
-  );
-}
-
-function FilterChip({ label, selected = false }: { label: string; selected?: boolean }) {
-  return (
-    <button
-      aria-pressed={selected}
-      className={`filter-chip${selected ? " filter-chip-selected" : ""}`}
-      type="button"
-    >
-      {label}
-    </button>
-  );
-}
-
-function RankCard({ card }: { card: DishExperienceCard }) {
+export function RankCard({
+  card,
+  reviewCount,
+  convenienceRank,
+  selected,
+  onSelect
+}: {
+  card: DishExperienceCard;
+  reviewCount?: number;
+  convenienceRank?: number;
+  selected?: boolean;
+  onSelect?: () => void;
+}) {
   return (
     <article className="rank-card">
       <DishHero card={card} size="small" />
@@ -588,10 +579,23 @@ function RankCard({ card }: { card: DishExperienceCard }) {
               {card.restaurantName} · {card.locationLabel}
             </p>
           </div>
-          {card.rank ? <strong className="rank-number">#{card.rank}</strong> : null}
+          {reviewCount !== undefined ? null : card.rank ? (
+            <strong className="rank-number">#{card.rank}</strong>
+          ) : null}
         </div>
         <div className="meta-line">
-          <span>{card.scoreLabel ?? "Score unavailable"}</span>
+          {reviewCount !== undefined && (
+            <>
+              {reviewCount > 0 && card.rank && <strong>Food Quality #{card.rank}</strong>}
+              {reviewCount > 0 && card.distanceLabel && convenienceRank && (
+                <strong>Convenience #{convenienceRank}</strong>
+              )}
+              <span>
+                {reviewCount} {reviewCount === 1 ? "review" : "reviews"}
+              </span>
+            </>
+          )}
+          {reviewCount !== 0 && <span>{card.scoreLabel ?? "Score unavailable"}</span>}
           <span>{card.distanceLabel ?? "Distance unavailable"}</span>
           <span>{card.priceBand ?? "Price unavailable"}</span>
         </div>
@@ -601,13 +605,25 @@ function RankCard({ card }: { card: DishExperienceCard }) {
           {card.isSaved ? <Badge label="Saved" tone="info" /> : null}
         </div>
         <p className="highlights">{card.highlights.join(" · ")}</p>
-        <Link
-          className="text-link"
-          aria-label={`View dish detail for ${card.name} at ${card.restaurantName}`}
-          href={`/restaurant-dishes/${card.id}`}
-        >
-          View dish detail
-        </Link>
+        {onSelect ? (
+          <button
+            type="button"
+            className="button button-secondary"
+            aria-pressed={selected}
+            onClick={onSelect}
+            aria-label={`${selected ? "Selected" : "Select dish"} ${card.name} at ${card.restaurantName}`}
+          >
+            {selected ? "Selected" : "Select dish"}
+          </button>
+        ) : (
+          <Link
+            className="text-link"
+            aria-label={`View dish detail for ${card.name} at ${card.restaurantName}`}
+            href={`/restaurant-dishes/${card.id}`}
+          >
+            View dish detail
+          </Link>
+        )}
       </div>
     </article>
   );

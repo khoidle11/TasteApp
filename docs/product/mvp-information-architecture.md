@@ -22,30 +22,30 @@ Web primary areas:
 
 ## Route Scope
 
-| Route                                  | Surface     | Scope     | Purpose                                                                                      |
-| -------------------------------------- | ----------- | --------- | -------------------------------------------------------------------------------------------- |
-| `/`                                    | Web         | MVP       | Public landing and search entry.                                                             |
-| `/dishes`                              | Web, mobile | MVP       | Canonical Dish search and discovery entry.                                                   |
-| `/dishes/:canonicalDishSlug`           | Web, mobile | MVP       | Public Canonical Dish page with RestaurantDish rankings.                                     |
-| `/dishes/:canonicalDishSlug/rankings`  | Web, mobile | MVP       | List-first Dish Ranking with distance filters and Emerging labels.                           |
-| `/dish-match`                          | Web, mobile | MVP       | Select two or more Canonical Dishes and find Restaurants or Locations where all are strong.  |
-| `/restaurant-dishes/:restaurantDishId` | Web, mobile | MVP       | RestaurantDish detail, food-quality summary, Dish Reviews, save, review, and report actions. |
-| `/restaurants/:restaurantSlug`         | Web, mobile | MVP       | Restaurant profile with Locations and known RestaurantDishes.                                |
-| `/reviews/new?restaurantDishId=`       | Web, mobile | MVP       | Dish Review creation with required Food Quality Signals.                                     |
-| `/saved`                               | Web, mobile | MVP       | Signed-in Saved Items.                                                                       |
-| `/contribute`                          | Web, mobile | MVP       | Catalog Contribution hub.                                                                    |
-| `/contribute/restaurants/new`          | Web, mobile | MVP       | Add Restaurant and first Location.                                                           |
-| `/contribute/locations/new`            | Web, mobile | MVP       | Add Location to an existing Restaurant.                                                      |
-| `/contribute/canonical-dishes/new`     | Web, mobile | MVP       | Add Canonical Dish.                                                                          |
-| `/contribute/menu-items/new`           | Web, mobile | MVP       | Add Menu Item for a Restaurant.                                                              |
-| `/contribute/restaurant-dishes/new`    | Web, mobile | MVP       | Link Restaurant, Menu Item, Location, and Canonical Dish into a RestaurantDish.              |
-| `/reports/new`                         | Web, mobile | MVP       | Report incorrect, harmful, duplicate, or low-quality content.                                |
-| `/account`                             | Web, mobile | MVP       | TasteApp User profile and settings.                                                          |
-| `/moderation/reports`                  | Web         | Phase 1.5 | Internal queue for Reports and basic moderation states.                                      |
-| `/moderation/submissions`              | Web         | Phase 1.5 | Internal queue for User Submission verification states and merge candidates.                 |
-| `/map`                                 | Web, mobile | Phase 2   | Map-heavy browsing deferred beyond list-first MVP.                                           |
-| `/food-crawls`                         | Web, mobile | Phase 2   | Premium Food Crawl planning.                                                                 |
-| `/claimed-restaurants`                 | Web         | Phase 2   | Claimed Restaurant factual profile tools.                                                    |
+| Route                                  | Surface     | Scope     | Purpose                                                                                                  |
+| -------------------------------------- | ----------- | --------- | -------------------------------------------------------------------------------------------------------- |
+| `/`                                    | Web         | MVP       | Public landing and search entry.                                                                         |
+| `/dishes`                              | Web, mobile | MVP       | Canonical Dish search and discovery entry.                                                               |
+| `/dishes/:canonicalDishSlug`           | Web, mobile | MVP       | Public Canonical Dish page with RestaurantDish rankings.                                                 |
+| `/dishes/:canonicalDishSlug/rankings`  | Web, mobile | MVP       | Paginated Dish Ranking with area and filters, Food Quality score, Convenience Mode, and Emerging labels. |
+| `/dish-match`                          | Web, mobile | MVP       | Select two or more Canonical Dishes and find Restaurants or Locations where all are strong.              |
+| `/restaurant-dishes/:restaurantDishId` | Web, mobile | MVP       | RestaurantDish detail, food-quality summary, Dish Reviews, save, review, and report actions.             |
+| `/restaurants/:restaurantSlug`         | Web, mobile | MVP       | Restaurant profile with Locations and known RestaurantDishes.                                            |
+| `/reviews/new?restaurantDishId=`       | Web, mobile | MVP       | Dish Review creation with required Food Quality Signals.                                                 |
+| `/saved`                               | Web, mobile | MVP       | Signed-in Saved Items.                                                                                   |
+| `/contribute`                          | Web, mobile | MVP       | Catalog Contribution hub.                                                                                |
+| `/contribute/restaurants/new`          | Web, mobile | MVP       | Add Restaurant and first Location.                                                                       |
+| `/contribute/locations/new`            | Web, mobile | MVP       | Add Location to an existing Restaurant.                                                                  |
+| `/contribute/canonical-dishes/new`     | Web, mobile | MVP       | Add Canonical Dish.                                                                                      |
+| `/contribute/menu-items/new`           | Web, mobile | MVP       | Add Menu Item for a Restaurant.                                                                          |
+| `/contribute/restaurant-dishes/new`    | Web, mobile | MVP       | Link Restaurant, Menu Item, Location, and Canonical Dish into a RestaurantDish.                          |
+| `/reports/new`                         | Web, mobile | MVP       | Report incorrect, harmful, duplicate, or low-quality content.                                            |
+| `/account`                             | Web, mobile | MVP       | TasteApp User profile and settings.                                                                      |
+| `/moderation/reports`                  | Web         | Phase 1.5 | Internal queue for Reports and basic moderation states.                                                  |
+| `/moderation/submissions`              | Web         | Phase 1.5 | Internal queue for User Submission verification states and merge candidates.                             |
+| `/map`                                 | Web, mobile | Phase 2   | Advanced map browsing is deferred; the TST-28 ranking map prototype is under evaluation for MVP.         |
+| `/food-crawls`                         | Web, mobile | Phase 2   | Premium Food Crawl planning.                                                                             |
+| `/claimed-restaurants`                 | Web         | Phase 2   | Claimed Restaurant factual profile tools.                                                                |
 
 ## Entry Paths
 
@@ -74,9 +74,9 @@ Public SEO:
 Dish search to ranking:
 
 1. User searches for a Canonical Dish.
-2. The app resolves the best matching Canonical Dish and shows a Dish Ranking.
-3. Ranking results compare RestaurantDishes, show distance labels, and mark low-sample entries as Emerging.
-4. User opens a RestaurantDish detail page or adjusts distance filters.
+2. The user selects a matching Canonical Dish. If no area is established, offer to use device location first, then fall back to natural typed area when declined or unavailable.
+3. The compact, paginated ranking compares eligible RestaurantDishes and displays Food Quality rank, numerical score, review count, Emerging labels, and approximate distance where available. The first results screen offers Change area. Area and filter changes recalculate ranks among eligible results.
+4. The user switches to distance-only Convenience Mode with a single Convenience switch, adjusts the area or filters, or opens a RestaurantDish detail page. Convenience Mode retains the Food Quality rank and score. Every selected ZIP, city, county, state, or map area defaults to its center for distance; optional map adjustments remain available without an additional prompt. TST-98 owns the device-location-to-area and distance-origin backend behavior.
 
 Group Dish Match:
 

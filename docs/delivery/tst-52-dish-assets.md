@@ -1,6 +1,6 @@
 # Dish imagery handoff
 
-[ADR 0023](../adr/0023-render-first-food-assets.md) sets the offline rendering decision for the [MVP brief](../product/mvp-ui-mockup-brief.md). [TST-52](https://linear.app/khoile11/issue/TST-52/define-glossy-3d-food-asset-pipeline-for-figma-and-frontend) supplies images to the [TST-27 visual system](https://linear.app/khoile11/issue/TST-27/create-figma-visual-direction-and-design-system-starter).
+[ADR 0023](../adr/0023-render-first-food-assets.md) records the existing offline-rendering baseline for the [MVP brief](../product/mvp-ui-mockup-brief.md). [TST-52](https://linear.app/khoile11/issue/TST-52/define-glossy-3d-food-asset-pipeline-for-figma-and-frontend) supplies images to the [TST-27 visual system](https://linear.app/khoile11/issue/TST-27/create-figma-visual-direction-and-design-system-starter). The MVP pipeline decision is reopened while TST-52 compares static, drag-rotation, scroll-motion, and combined treatments. The manifest, specifications, and web proofs below describe the existing rendered-asset candidate. Final selection requires real-user and device evaluation, including native feasibility.
 
 ## Review manifest
 

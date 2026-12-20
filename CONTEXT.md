@@ -41,7 +41,7 @@ A Location with latitude and longitude coordinates resolved from its address or 
 _Avoid_: Map pin, coordinates
 
 **Search Location**:
-A user-provided location used to calculate distance labels and filters for discovery. MVP Search Locations may come from device location permission or typed search input, but they are not stored Restaurant Locations.
+The reference point for discovery distances. The center of the selected ZIP, city, county, state, or map area provides the default approximate distance origin. The user may adjust the point on a map. A device-location request is offered after choosing a Canonical Dish when no area is established; TST-98 owns how that point resolves to an eligible area and distance origin. The Search Location can differ from the active geographic boundary and is not a stored Restaurant Location.
 _Avoid_: User location, current location, address
 
 **Chain Candidate**:
@@ -117,8 +117,12 @@ An optional non-food signal such as service, ambiance, brand popularity, conveni
 _Avoid_: Bias, auxiliary feature, vibe
 
 **Dish Ranking**:
-An ordered comparison of RestaurantDishes for a Canonical Dish, based primarily on Food Quality Signals.
+An ordered comparison of RestaurantDishes for a Canonical Dish among eligible entries in one active geographic boundary and matching current filters. Changing eligibility recalculates ranks. Natural area input resolves ZIP, city, county, or state. A radius is centered on the Search Location and replaces the previous area.
 _Avoid_: Restaurant ranking, overall ranking
+
+**Food Quality Score**:
+A numerical measure of food-quality evidence for a RestaurantDish. The formula, scale, and review-count weighting are open in TST-96. The score and Food Quality rank are visible in both ranking modes.
+_Avoid_: Restaurant score, convenience score
 
 **Group Dish Match**:
 A discovery flow where a TasteApp User selects two or more Canonical Dishes and TasteApp ranks Restaurants or Locations by how well they can satisfy all selected dishes. The MVP version is deterministic and algorithmic: it should favor balanced evidence across the selected dishes while exposing cases where one dish is much stronger or weaker than the others.
@@ -137,7 +141,7 @@ A Dish Ranking entry based on fewer than the current confidence threshold of Dis
 _Avoid_: Low-confidence ranking, new ranking
 
 **Convenience Mode**:
-An optional user-selected mode that prioritizes closer or easier-to-reach RestaurantDishes. Convenience Mode can change the browsing order, but the interface should still show each RestaurantDish's Food Quality rank.
+An optional user-selected mode that ranks eligible reviewed RestaurantDishes by distance alone. A single Convenience switch is off by default. When enabled, it displays the Convenience rank with distance while retaining the Food Quality rank and numerical Food Quality Score. Opening hours affect eligibility when filtered and do not determine the Convenience rank. A separate numerical Convenience score is deferred.
 _Avoid_: Distance ranking, nearby mode
 
 **User Submission**:

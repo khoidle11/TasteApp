@@ -28,10 +28,10 @@ Core stack decisions:
 - Data quality: user-submitted restaurants, locations, canonical dishes, menu items, restaurant-dish links, and reviews should start unverified, with AI-assisted duplicate detection and verification workflows.
 - AI verification visibility: internal confidence scores, duplicate queues, and merge decisions are moderator-facing; normal users only see lightweight submission nudges such as "Did you mean...?".
 - Chain detection: flag a Restaurant as a chain candidate when it has multiple Locations within a 50-mile radius; use that flag to keep Menu Item quality location-aware.
-- Distance handling: distance can filter the listings shown, but default rankings remain food-quality-first. Convenience Mode can prioritize nearby options while still displaying each listing's original food-quality rank.
+- Distance handling: Changing the geographic area or filters recalculates Food Quality ranks among eligible RestaurantDishes. A single Convenience switch enables distance ordering. Leave it off by default. Convenience ranks reviewed results by distance alone and retains Food Quality rank and numerical score. TST-96 owns the score formula and scale.
 - Group Dish Match: MVP should let users select two or more Canonical Dishes, such as pizza plus fried chicken, and find Restaurants or Locations where every selected dish has strong dish-specific evidence. This is a bounded algorithmic match, not broad open-ended AI recommendations.
 - Group Dish Match algorithm exploration: before implementation, create a short product/spec decision that tests simple scoring scenarios. The MVP should start with full matches first, prefer the result whose weakest selected dish is strongest, and use average rank and confidence as tie-breakers while labeling Partial Matches clearly.
-- Location UX: MVP is list-first with distance labels, not map-first. Store latitude/longitude for Locations, cache geocoding results, and defer map-heavy UI to Phase 2.
+- Location UX: MVP is list-first with compact, paginated results, natural ZIP/city/county/state area input and numerical mileage options. Offer device location after a Canonical Dish is chosen when no area is established, and fall back to typed area if declined or unavailable. The selected ZIP, city, county, state, or map area uses its center for approximate distances, with optional map adjustment. Results offer Change area; Convenience requires no additional origin prompt. TST-98 owns backend resolution, including how the device point determines the area and distance origin; TST-28 owns the map inclusion decision. Store Location coordinates and cache geocoding results.
 - Ranking confidence: show rankings immediately, but label RestaurantDishes with fewer than five Dish Reviews as Emerging in the MVP. Treat the threshold as configurable so it can scale with product growth.
 - Review trust: do not require proof-of-visit in the MVP. Treat photos, recent visit claims, review history, account age, location check-ins, community reports, and contributor badges as post-MVP trust/gamification signals.
 - Monetization boundary: keep core dish search, rankings, reviews, review creation, basic filters, and profile gamification free. Premium should improve discovery through AI/power features rather than hiding the basic ranking truth.
@@ -62,9 +62,9 @@ Core stack decisions:
 11. As a food seeker, I want AI dish recommendations, so that I can ask natural questions like "best spicy ramen near me".
 12. As a food seeker, I want to turn service, ambiance, popularity, and convenience factors on or off, so that I can decide when non-food experience matters.
 13. As a food seeker, I want default rankings to prioritize food quality signals, so that the app does not silently recreate restaurant-first ranking bias.
-14. As a food seeker, I want distance filters to narrow listings without changing their food-quality rank, so that I can see the best food inside my acceptable travel range.
-15. As a food seeker, I want Convenience Mode, so that I can prioritize closer options when ease matters more than absolute food quality.
-16. As a food seeker, I want Convenience Mode results to still show each listing's food-quality rank, so that I understand the tradeoff I am making.
+14. As a food seeker, I want distance filters to narrow listings and recalculate food-quality ranks among eligible results, so that I can see the best food inside my acceptable travel range.
+15. As a food seeker, I want Convenience Mode, so that I can order reviewed results by distance alone when proximity matters.
+16. As a food seeker, I want Convenience Mode results to still show each listing's food-quality rank and numerical score, so that I understand the tradeoff I am making.
 17. As a food seeker, I want list-first search results with clear distance labels, so that I can compare food quality before needing a map.
 18. As a product owner, I want geocoding results cached, so that location features do not create unnecessary API cost.
 19. As a food seeker, I want low-sample rankings labeled as Emerging, so that I do not over-trust a dish with only a few reviews.
@@ -173,9 +173,9 @@ Core stack decisions:
 - Start search with PostgreSQL indexes/full-text search so the MVP ships quickly.
 - Put search behind a SearchService boundary so Lucene/Nrtsearch-inspired search can be introduced later.
 - Keep service, ambiance, popularity, convenience, and general restaurant sentiment as optional experience factors that users can include or exclude from ranking/filtering.
-- Treat distance as a filter by default rather than a food-quality ranking input. Convenience Mode may reorder listings by closeness, but should preserve visible food-quality rank in the interface.
+- Treat distance as an eligibility input. Convenience Mode orders reviewed results by distance alone, with Food Quality rank and numeric score visible. Recalculate ranks for the eligible set before pagination.
 - Implement Group Dish Match as a Discovery application service that accepts explicit Canonical Dish selections and returns Restaurants or Locations with per-dish RestaurantDish evidence, confidence labels, and a deterministic Match Score. Do not use broad AI ranking for this MVP slice. Do not implement the production behavior until the simple MVP scoring scenarios are specified.
-- Keep MVP location UX list-first. Store latitude/longitude on Locations, cache geocoding results, and defer map-heavy UI until Phase 2.
+- Keep MVP location UX list-first, offering device location after dish selection, natural area input as fallback, and numerical mileage options. Label distances approximate and offer optional adjustment through the map. Store latitude/longitude on Locations and cache geocoding results. Prototype map interaction and determine MVP inclusion through TST-28 testing.
 - Show Dish Rankings immediately, but label RestaurantDishes with fewer than five Dish Reviews as Emerging in the MVP. Store the confidence threshold as configuration rather than hard-coding it into the ranking model.
 - Evaluate Nrtsearch later because Yelp's open-source Nrtsearch is a high-performance gRPC server on Apache Lucene with S3-backed/stateless container deployment patterns.
 - Keep open-ended AI out of the MVP implementation but reserve a recommendation/query-understanding service boundary. Group Dish Match is the exception only because it is a bounded deterministic matching algorithm over selected Canonical Dishes.
@@ -208,7 +208,7 @@ The first usable MVP should include:
 - Canonical Dish search.
 - RestaurantDish ranking pages.
 - Group Dish Match for two or more selected Canonical Dishes, with visible per-dish tradeoffs.
-- Distance filters that narrow listings without changing food-quality rank.
+- Distance filters that recalculate Food Quality ranks among eligible results.
 - List-first results with distance labels.
 - Emerging labels for RestaurantDishes below the configured review threshold.
 - Basic report flow for incorrect, harmful, duplicate, or low-quality content.
@@ -217,7 +217,7 @@ The first usable MVP should include:
 - GitHub Actions CI with the `Install, lint, typecheck, test, and build` job required before merging to `main`.
 - API integration tests against a real test database.
 
-The MVP should not include open-ended AI recommendations, profile badges, photo upload, premium subscriptions, Claimed Restaurants, Food Crawl planning, repeat-visit review layers, map-heavy UI, Nrtsearch, Kubernetes, or AWS analytics warehouse workflows.
+The MVP should not include open-ended AI recommendations, profile badges, photo upload, premium subscriptions, Claimed Restaurants, Food Crawl planning, repeat-visit review layers, advanced map-heavy browsing, Nrtsearch, Kubernetes, or AWS analytics warehouse workflows.
 
 ## Phase 2 Implementation
 
@@ -260,7 +260,7 @@ Testing decisions:
 - Web smoke tests should cover public landing pages, dish pages, restaurant pages, and SEO metadata.
 - Ranking tests should verify that dish-specific review data drives dish rankings and that restaurant-level metadata does not override food-specific signals.
 - Ranking tests should verify that optional experience factors can be toggled into ranking/filtering without changing the default food-first ranking behavior.
-- Distance tests should verify that distance filters narrow the result set without changing food-quality rank, and that Convenience Mode keeps food-quality rank visible when ordering by convenience.
+- Distance tests should verify reranking the eligible set before pagination, numerical Food Quality score visibility, distance-only Convenience ordering, and retained Food Quality ranks.
 - Group Dish Match tests should verify that multiple selected Canonical Dishes produce deterministic Restaurant or Location matches, preserve per-dish ranks/confidence labels, handle missing or Emerging dishes clearly, and do not collapse into a generic restaurant-wide score.
 - Geocoding tests should verify that Location coordinates are stored and cached so repeated location lookups do not require repeated external geocoding calls.
 - Ranking confidence tests should verify that RestaurantDishes with fewer than the configured review threshold are labeled Emerging and that changing the threshold does not require schema changes.
