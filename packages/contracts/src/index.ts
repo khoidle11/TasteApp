@@ -71,3 +71,14 @@ export {
   type CreateMenuItemInput,
   type MenuItemDto
 } from "./menu-item.js";
+export {
+  MenuItemTargetQuerySchema,
+  MenuItemTargetSchema,
+  type MenuItemTarget
+} from "./menu-item.js";
+export {
+  menuItemContributionClient,
+  buildMenuItemLocationFacts,
+  type MenuItemContributionTransport,
+  type MenuItemContributionFacts
+} from "./menu-item-contribution.js";

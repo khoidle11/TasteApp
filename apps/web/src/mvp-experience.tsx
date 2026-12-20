@@ -91,6 +91,7 @@ type HeroAsset = { canonicalDishSlug: string; base: string; alt: string };
 
 type MvpExperiencePageProps = {
   heroAsset?: HeroAsset;
+  contributionForm?: ReactNode;
   page: MvpPageKey;
   signedIn?: boolean;
   detailCard?: DishExperienceCard;
@@ -103,15 +104,18 @@ export function MvpExperiencePage({
   signedIn = false,
   detailCard,
   heroAsset,
+  contributionForm,
   searchQuery,
   missingPlaceEnabled = false
 }: MvpExperiencePageProps) {
   return (
     <main className="mvp-shell">
       <SiteNav signedIn={signedIn} />
-      <p role="status" className="preview-notice">
-        Design preview using sample data. Rankings, reviews and controls are illustrative.
-      </p>
+      {page !== "contribute" || !contributionForm ? (
+        <p role="status" className="preview-notice">
+          Design preview using sample data. Rankings, reviews and controls are illustrative.
+        </p>
+      ) : null}
       <div className="mvp-container">
         {page === "home" ? <HomePage signedIn={signedIn} heroAsset={heroAsset} /> : null}
         {page === "search" ? (
@@ -129,7 +133,9 @@ export function MvpExperiencePage({
         ) : null}
         {page === "restaurant" ? <RestaurantPage /> : null}
         {page === "review" ? <ReviewPage signedIn={signedIn} /> : null}
-        {page === "contribute" ? <ContributionPage signedIn={signedIn} /> : null}
+        {page === "contribute" ? (
+          <ContributionPage signedIn={signedIn} contributionForm={contributionForm} />
+        ) : null}
         {page === "report" ? <ReportPage signedIn={signedIn} /> : null}
         {page === "match" ? <MatchPage /> : null}
         {page === "saved" ? <SavedPage signedIn={signedIn} /> : null}
@@ -420,39 +426,53 @@ function ReviewPage({ signedIn }: { signedIn: boolean }) {
   );
 }
 
-function ContributionPage({ signedIn }: { signedIn: boolean }) {
+function ContributionPage({
+  signedIn,
+  contributionForm
+}: {
+  signedIn: boolean;
+  contributionForm?: ReactNode;
+}) {
   return (
     <FormPage eyebrow="Contribute" title="Help complete the food graph">
       {!signedIn ? (
         <SignedOutNote action="Sign in before a contribution is submitted. New catalog facts begin unverified." />
       ) : null}
-      <div className="form-grid">
-        <label>
-          Contribution type
-          <select defaultValue="Restaurant">
-            <option>Restaurant</option>
-            <option>Location</option>
-            <option>Canonical Dish</option>
-            <option>Menu Item</option>
-            <option>RestaurantDish</option>
-          </select>
-        </label>
-        <label>
-          Name
-          <input placeholder="What is missing?" />
-        </label>
-        <label className="full-field">
-          Evidence or source
-          <input placeholder="A menu, map link, or first-hand context" />
-        </label>
-      </div>
-      <p className="form-help">
-        Submission nudges are contextual. Duplicate candidates and unverified facts are surfaced
-        before success.
-      </p>
-      <button className="button button-primary" disabled={!signedIn} type="button">
-        Submit contribution
-      </button>
+      {contributionForm ? (
+        signedIn ? (
+          contributionForm
+        ) : null
+      ) : (
+        <>
+          <div className="form-grid">
+            <label>
+              Contribution type
+              <select defaultValue="Restaurant">
+                <option>Restaurant</option>
+                <option>Location</option>
+                <option>Canonical Dish</option>
+                <option>Menu Item</option>
+                <option>RestaurantDish</option>
+              </select>
+            </label>
+            <label>
+              Name
+              <input placeholder="What is missing?" />
+            </label>
+            <label className="full-field">
+              Evidence or source
+              <input placeholder="A menu, map link, or first-hand context" />
+            </label>
+          </div>
+          <p className="form-help">
+            Submission nudges are contextual. Duplicate candidates and unverified facts are surfaced
+            before success.
+          </p>
+          <button className="button button-primary" disabled={!signedIn} type="button">
+            Submit contribution
+          </button>
+        </>
+      )}
     </FormPage>
   );
 }

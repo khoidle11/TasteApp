@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { PrismaClient } from "@prisma/client";
-import { MenuItemSchema } from "@tasteapp/contracts";
+import { MenuItemSchema, menuItemContributionClient } from "@tasteapp/contracts";
 import { afterAll, describe, expect, it } from "vitest";
 import { routeRequest } from "../src/http.js";
 import { PrismaTasteAppUserRepository } from "../src/prisma-tasteapp-user-repository.js";
@@ -218,7 +218,7 @@ describe.skipIf(!enabled)("Menu Item catalog", () => {
     ).toEqual([verified, own].sort());
   });
 
-  it("rejects cross-Restaurant Locations, inaccessible parents, invalid prices and changes to verified facts", async () => {
+  it("rejects cross-Restaurant Locations, inaccessible parents, invalid prices and preserves verified facts", async () => {
     if (!prisma) throw new Error("Missing test database");
     const { authContext, accountRepository, restaurant, canonicalDish } = await fixtures();
     const otherRestaurant = await prisma.restaurant.create({
@@ -299,7 +299,7 @@ describe.skipIf(!enabled)("Menu Item catalog", () => {
           locationId: ownLocation.id
         }
       },
-      data: { verificationState: "verified" }
+      data: { verificationState: "verified", active: true, priceMinMinor: 1500, currency: "USD" }
     });
     expect(
       (
@@ -309,7 +309,7 @@ describe.skipIf(!enabled)("Menu Item catalog", () => {
           body: { locationId: ownLocation.id, active: false }
         })
       ).statusCode
-    ).toBe(404);
+    ).toBe(200);
     const result = await routeRequest(
       "GET",
       `${path}/suggestions?restaurantId=${restaurant.id}&q=classic`,
@@ -323,6 +323,146 @@ describe.skipIf(!enabled)("Menu Item catalog", () => {
         }
       ]
     });
+  });
+  it("accepts independent concurrent proposals for the same verified Menu Item and protects published facts", async () => {
+    if (!prisma) throw new Error("Missing test database");
+    const { authContext, accountRepository, restaurant, canonicalDish } = await fixtures();
+    const otherAuth = { ...authContext, providerSubject: randomUUID() };
+    users.push((await accountRepository.findOrCreateByExternalIdentity(otherAuth)).id);
+    const location = await prisma.location.create({
+      data: {
+        restaurantId: restaurant.id,
+        displayName: "Downtown",
+        kind: "STANDALONE",
+        verificationState: "verified"
+      }
+    });
+    const created = await routeRequest("POST", path, {
+      authContext,
+      accountRepository,
+      body: {
+        restaurantId: restaurant.id,
+        canonicalDishId: canonicalDish.id,
+        name: "Spicy Tonkotsu"
+      }
+    });
+    const item = MenuItemSchema.parse((created.body as { menuItem: unknown }).menuItem);
+    await prisma.menuItem.update({
+      where: { id: item.id },
+      data: { verificationState: "verified" }
+    });
+    const submit = (context: typeof authContext, active: boolean, priceMinMinor: number) =>
+      routeRequest("POST", `${path}/${item.id}/locations`, {
+        authContext: context,
+        accountRepository,
+        body: { locationId: location.id, active, priceMinMinor, currency: "USD" }
+      });
+    const [first, second] = await Promise.all([
+      submit(authContext, false, 1500),
+      submit(otherAuth, true, 1900)
+    ]);
+    expect([first.statusCode, second.statusCode]).toEqual([200, 200]);
+    expect(first.body).toMatchObject({
+      menuItem: {
+        locations: [{ active: false, priceMinMinor: 1500, verificationState: "unverified" }]
+      }
+    });
+    expect(second.body).toMatchObject({
+      menuItem: {
+        locations: [{ active: true, priceMinMinor: 1900, verificationState: "unverified" }]
+      }
+    });
+    await prisma.restaurantDishLocation.update({
+      where: {
+        restaurantDishId_locationId: {
+          restaurantDishId: item.restaurantDishId,
+          locationId: location.id
+        }
+      },
+      data: { verificationState: "verified", active: true, priceMinMinor: 1700, currency: "USD" }
+    });
+    const correction = await submit(authContext, false, 1400);
+    expect(correction.statusCode).toBe(200);
+    expect(correction.body).toMatchObject({
+      menuItem: {
+        locations: [
+          {
+            active: true,
+            priceMinMinor: 1700,
+            verificationState: "verified",
+            pendingProposal: { active: false, priceMinMinor: 1400 }
+          }
+        ]
+      }
+    });
+  });
+
+  it("provides real Restaurant and Location choices without exposing other contributors' pending Locations", async () => {
+    if (!prisma) throw new Error("Missing test database");
+    const { authContext, accountRepository, restaurant } = await fixtures();
+    const other = await accountRepository.findOrCreateByExternalIdentity({
+      ...authContext,
+      providerSubject: randomUUID()
+    });
+    users.push(other.id);
+    const visible = await prisma.location.create({
+      data: {
+        restaurantId: restaurant.id,
+        displayName: "Downtown",
+        kind: "STANDALONE",
+        verificationState: "verified"
+      }
+    });
+    await prisma.location.create({
+      data: {
+        restaurantId: restaurant.id,
+        displayName: "Hidden",
+        kind: "STANDALONE",
+        submittedByTasteAppUserId: other.id
+      }
+    });
+    const result = await routeRequest("GET", `${path}/targets?q=Noodle`, {
+      authContext,
+      accountRepository
+    });
+    expect(result.statusCode).toBe(200);
+    const targets = (result.body as { restaurants: { id: string; locations: { id: string }[] }[] })
+      .restaurants;
+    expect(
+      targets
+        .find((target) => target.id === restaurant.id)
+        ?.locations.map((location) => location.id)
+    ).toEqual([visible.id]);
+  });
+
+  it("connects shared web and mobile contribution requests through the real catalog API", async () => {
+    const { authContext, accountRepository, restaurant, canonicalDish } = await fixtures();
+    const client = menuItemContributionClient(async (url, body) => {
+      const response = await routeRequest(body === undefined ? "GET" : "POST", url, {
+        authContext,
+        accountRepository,
+        body
+      });
+      expect(response.statusCode).toBe(body === undefined ? 200 : 201);
+      return response.body;
+    });
+    const matchingRestaurant = (await client.restaurants("Noodle")).find(
+      (item) => item.id === restaurant.id
+    );
+    const matchingDish = (await client.canonicalDishes("Tonkotsu")).find(
+      (item) => item.id === canonicalDish.id
+    );
+    expect(matchingRestaurant?.id).toBe(restaurant.id);
+    expect(matchingDish?.id).toBe(canonicalDish.id);
+    expect(await client.suggestions(restaurant.id, "Distinct Bowl")).toEqual([]);
+    const created = await client.create({
+      restaurantId: restaurant.id,
+      canonicalDishId: canonicalDish.id,
+      name: "Distinct Bowl"
+    });
+    expect(
+      (await client.suggestions(restaurant.id, "Distinct Bowl")).map((item) => item.id)
+    ).toEqual([created.id]);
   });
 });
 

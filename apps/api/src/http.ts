@@ -5,6 +5,7 @@ import { createHash } from "node:crypto";
 import {
   CatalogSubmissionConfirmationSchema,
   MenuItemSchema,
+  MenuItemTargetSchema,
   CurrentTasteAppUserResponseSchema,
   PublicCatalogRestaurantListResponseSchema,
   SearchLocationInputSchema,
@@ -26,6 +27,7 @@ import {
   createMenuItem,
   submitMenuItemLocation,
   suggestMenuItems,
+  findMenuItemTargets,
   MenuItemValidationError,
   MenuItemNotFoundError,
   type MenuItemRepository
@@ -121,9 +123,12 @@ export async function routeRequest(
   const menuItemLocationMatch = /^\/v1\/catalog\/menu-items\/([^/]+)\/locations$/.exec(
     parsedUrl.pathname
   );
+  const menuItemTargets =
+    method === "GET" && parsedUrl.pathname === "/v1/catalog/menu-items/targets";
   const menuItemSuggestions =
     method === "GET" && parsedUrl.pathname === "/v1/catalog/menu-items/suggestions";
   if (
+    menuItemTargets ||
     menuItemSuggestions ||
     (method === "POST" &&
       (parsedUrl.pathname === "/v1/catalog/menu-items" || menuItemLocationMatch))
@@ -144,6 +149,17 @@ export async function routeRequest(
         options.accountRepository ?? prismaTasteAppUserRepository
       );
       const repository = options.menuItemRepository ?? prismaMenuItemRepository;
+      if (menuItemTargets) {
+        const targets = await findMenuItemTargets(
+          parsedUrl.searchParams.get("q"),
+          user.id,
+          repository
+        );
+        return {
+          body: { restaurants: targets.map((target) => MenuItemTargetSchema.parse(target)) },
+          statusCode: 200
+        };
+      }
       if (menuItemSuggestions) {
         const suggestions = await suggestMenuItems(
           {
@@ -489,7 +505,9 @@ function requiresAuthContext(method: string | undefined, url: string | undefined
   const parsedUrl = parseRequestUrl(url);
 
   return (
-    (method === "GET" && parsedUrl.pathname === "/v1/catalog/menu-items/suggestions") ||
+    (method === "GET" &&
+      (parsedUrl.pathname === "/v1/catalog/menu-items/suggestions" ||
+        parsedUrl.pathname === "/v1/catalog/menu-items/targets")) ||
     (method === "POST" &&
       (parsedUrl.pathname === "/v1/catalog/menu-items" ||
         /^\/v1\/catalog\/menu-items\/[^/]+\/locations$/.test(parsedUrl.pathname))) ||

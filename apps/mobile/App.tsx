@@ -11,6 +11,7 @@ import {
   createEmptyCatalogSubmissionForm,
   type MobileCatalogSubmissionForm
 } from "./src/catalog-submission";
+import { MenuItemPanel } from "./src/menu-item-panel";
 import { getMobileHealthStatus } from "./src/health";
 
 export default function App() {
@@ -80,7 +81,12 @@ function TasteAppMobileShell({
         </View>
         <Text style={styles.action}>{account.actionLabel}</Text>
       </View>
-      {isSignedIn ? <CatalogSubmissionPanel getAuthToken={getAuthToken} /> : null}
+      {isSignedIn ? (
+        <>
+          <CatalogSubmissionPanel getAuthToken={getAuthToken} />
+          <MenuItemPanel getAuthToken={getAuthToken} />
+        </>
+      ) : null}
     </ScrollView>
   );
 }

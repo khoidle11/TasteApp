@@ -69,6 +69,7 @@ function context(repository: MenuItemRepository) {
 }
 
 const unavailable: MenuItemRepository = {
+  findTargets: () => Promise.resolve([]),
   create: () => Promise.resolve(null),
   submitLocation: () => Promise.resolve(null),
   suggest: () => Promise.resolve([])
@@ -76,6 +77,7 @@ const unavailable: MenuItemRepository = {
 
 it("returns typed creation, Location update and suggestion responses", async () => {
   const options = context({
+    findTargets: () => Promise.resolve([{ id: restaurantId, name: "Ramen shop", locations: [] }]),
     create: () => Promise.resolve(item),
     submitLocation: () => Promise.resolve(withLocation),
     suggest: () => Promise.resolve([withLocation])
@@ -87,6 +89,10 @@ it("returns typed creation, Location update and suggestion responses", async () 
   expect(
     await routeRequest("POST", `${path}/${itemId}/locations`, { ...options, body: { locationId } })
   ).toEqual({ statusCode: 200, body: { menuItem: withLocation } });
+  expect(await routeRequest("GET", `${path}/targets?q=ramen`, options)).toEqual({
+    statusCode: 200,
+    body: { restaurants: [{ id: restaurantId, name: "Ramen shop", locations: [] }] }
+  });
   expect(
     await routeRequest("GET", `${path}/suggestions?restaurantId=${restaurantId}&q=spicy`, options)
   ).toEqual({ statusCode: 200, body: { suggestions: [withLocation] } });
@@ -94,6 +100,7 @@ it("returns typed creation, Location update and suggestion responses", async () 
 
 it("rejects invalid inputs and unavailable related catalog records", async () => {
   const options = context(unavailable);
+  expect((await routeRequest("GET", `${path}/targets?q=`, options)).statusCode).toBe(400);
   expect(
     (await routeRequest("POST", path, { ...options, body: { ...body, name: " " } })).statusCode
   ).toBe(400);

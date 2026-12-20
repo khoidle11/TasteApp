@@ -33,14 +33,18 @@ export const CreateMenuItemInputSchema = z
   })
   .strict();
 
-export const MenuItemLocationSchema = z.object({
-  locationId: z.uuid(),
+const LocationFactsSchema = z.object({
   active: z.boolean(),
   priceMinMinor: z.number().int().nullable(),
   priceMaxMinor: z.number().int().nullable(),
   currency: z.string().nullable(),
-  lastSeenAt: z.iso.datetime().nullable(),
-  verificationState: VerificationStateSchema
+  lastSeenAt: z.iso.datetime().nullable()
+});
+
+export const MenuItemLocationSchema = LocationFactsSchema.extend({
+  locationId: z.uuid(),
+  verificationState: VerificationStateSchema,
+  pendingProposal: LocationFactsSchema.optional()
 });
 
 export const MenuItemSchema = z.object({
@@ -61,3 +65,11 @@ export const MenuItemSuggestionInputSchema = z
   .object({ restaurantId: z.uuid(), query: z.string().trim().min(1).max(160) })
   .strict();
 export type MenuItemSuggestionInput = z.infer<typeof MenuItemSuggestionInputSchema>;
+
+export const MenuItemTargetQuerySchema = z.string().trim().min(1).max(160);
+export const MenuItemTargetSchema = z.object({
+  id: z.uuid(),
+  name: z.string(),
+  locations: z.array(z.object({ id: z.uuid(), name: z.string(), address: z.string().nullable() }))
+});
+export type MenuItemTarget = z.infer<typeof MenuItemTargetSchema>;

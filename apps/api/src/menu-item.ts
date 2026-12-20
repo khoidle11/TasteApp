@@ -3,6 +3,8 @@ import {
   MenuItemLocationInputSchema,
   MenuItemSchema,
   MenuItemSuggestionInputSchema,
+  MenuItemTargetQuerySchema,
+  type MenuItemTarget,
   type MenuItemSuggestionInput,
   type MenuItemLocationInput,
   type CreateMenuItemInput,
@@ -10,6 +12,7 @@ import {
 } from "@tasteapp/contracts";
 
 export type MenuItemRepository = {
+  findTargets(query: string, userId: string): Promise<MenuItemTarget[]>;
   suggest(input: MenuItemSuggestionInput, userId: string): Promise<MenuItemDto[]>;
   submitLocation(
     itemId: string,
@@ -57,4 +60,14 @@ export function suggestMenuItems(
   const parsed = MenuItemSuggestionInputSchema.safeParse(input);
   if (!parsed.success) throw new MenuItemValidationError("Menu Item search is invalid.");
   return repository.suggest(parsed.data, userId);
+}
+
+export function findMenuItemTargets(
+  query: unknown,
+  userId: string,
+  repository: MenuItemRepository
+): Promise<MenuItemTarget[]> {
+  const parsed = MenuItemTargetQuerySchema.safeParse(query);
+  if (!parsed.success) throw new MenuItemValidationError("Restaurant search is invalid.");
+  return repository.findTargets(parsed.data, userId);
 }
