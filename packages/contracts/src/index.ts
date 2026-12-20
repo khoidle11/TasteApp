@@ -60,3 +60,14 @@ export {
   CanonicalDishSchema,
   type CanonicalDish
 } from "./canonical-dish.js";
+export {
+  CreateMenuItemInputSchema,
+  MenuItemSchema,
+  MenuItemLocationInputSchema,
+  MenuItemLocationSchema,
+  MenuItemSuggestionInputSchema,
+  type MenuItemSuggestionInput,
+  type MenuItemLocationInput,
+  type CreateMenuItemInput,
+  type MenuItemDto
+} from "./menu-item.js";
