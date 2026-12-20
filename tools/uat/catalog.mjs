@@ -1,4 +1,5 @@
 import { appendFileSync } from "node:fs";
+import { randomUUID } from "node:crypto";
 import { exerciseFrontend } from "./frontend.mjs";
 import assert from "node:assert/strict";
 import { once } from "node:events";
@@ -192,6 +193,87 @@ try {
         true
       );
       assert.equal((await client.suggestions(target.id, "Spicy Tonkotsu"))[0].id, located.id);
+    }
+  );
+  await prove(
+    "TST-12",
+    [
+      "Signed-in users can create Dish Reviews for RestaurantDishes.",
+      "Taste, value, portion, temperature, and ingredient quality are required.",
+      "Users can edit and delete their own Dish Reviews.",
+      "Tests verify missing Food Quality Signals are rejected."
+    ],
+    async () => {
+      const restaurant = await db.restaurant.findUniqueOrThrow({
+        where: { urlHandle: "test-noodles" },
+        include: { locations: true }
+      });
+      const canonical = await db.canonicalDish.create({
+        data: { name: "UAT Review Target", verificationState: "verified" }
+      });
+      const item = await db.menuItem.create({
+        data: {
+          restaurantId: restaurant.id,
+          name: "UAT Review Bowl",
+          verificationState: "verified",
+          restaurantDish: {
+            create: {
+              canonicalDishId: canonical.id,
+              locations: {
+                create: { locationId: restaurant.locations[0].id, verificationState: "verified" }
+              }
+            }
+          }
+        },
+        include: { restaurantDish: true }
+      });
+      const authContext = {
+        provider: "clerk",
+        providerSubject: "uat-review-contributor",
+        displayName: "UAT diner",
+        email: null
+      };
+      const path = "/v1/dish-reviews";
+      const body = {
+        restaurantDishId: item.restaurantDish.id,
+        locationId: restaurant.locations[0].id,
+        submissionId: randomUUID(),
+        taste: 5,
+        value: 4,
+        portion: 3,
+        temperature: 4,
+        ingredientQuality: 5
+      };
+      await request(path, 401, "POST");
+      for (const field of ["taste", "value", "portion", "temperature", "ingredientQuality"]) {
+        const missing = { ...body };
+        delete missing[field];
+        assert.equal(
+          (await routeRequest("POST", path, { authContext, body: missing })).statusCode,
+          400
+        );
+      }
+      const created = await routeRequest("POST", path, { authContext, body });
+      assert.equal(created.statusCode, 201);
+      assert.equal(created.body.review.restaurantDishId, body.restaurantDishId);
+      const reviewPath = `${path}/${created.body.review.id}`;
+      const changed = await routeRequest("PATCH", reviewPath, { authContext, body: { taste: 4 } });
+      assert.equal(changed.statusCode, 200);
+      assert.equal(changed.body.review.taste, 4);
+      assert.equal(
+        (
+          await routeRequest("DELETE", reviewPath, {
+            authContext: { ...authContext, providerSubject: "uat-other-contributor" }
+          })
+        ).statusCode,
+        404
+      );
+      assert.equal((await routeRequest("DELETE", reviewPath, { authContext })).statusCode, 200);
+      const publicHistory = await routeRequest(
+        "GET",
+        `${path}?restaurantDishId=${body.restaurantDishId}&locationId=${body.locationId}`
+      );
+      assert.deepEqual(publicHistory.body.reviews, []);
     }
   );
   if (process.env.GITHUB_OUTPUT) {

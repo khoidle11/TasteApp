@@ -82,3 +82,12 @@ export {
   type MenuItemContributionTransport,
   type MenuItemContributionFacts
 } from "./menu-item-contribution.js";
+export {
+  CreateDishReviewInputSchema,
+  DishReviewTargetSchema,
+  DishReviewSchema,
+  type CreateDishReviewInput,
+  type DishReviewTarget,
+  type DishReviewDto
+} from "./dish-review.js";
+export { UpdateDishReviewInputSchema, type UpdateDishReviewInput } from "./dish-review.js";

@@ -5,6 +5,7 @@ import { createHash } from "node:crypto";
 import {
   CatalogSubmissionConfirmationSchema,
   MenuItemSchema,
+  DishReviewSchema,
   MenuItemTargetSchema,
   CurrentTasteAppUserResponseSchema,
   PublicCatalogRestaurantListResponseSchema,
@@ -33,6 +34,16 @@ import {
   type MenuItemRepository
 } from "./menu-item.js";
 import { prismaMenuItemRepository } from "./prisma-menu-item-repository.js";
+import {
+  createDishReview,
+  listPublicDishReviews,
+  updateDishReview,
+  deleteDishReview,
+  DishReviewValidationError,
+  DishReviewNotFoundError,
+  type DishReviewRepository
+} from "./dish-review.js";
+import { prismaDishReviewRepository } from "./prisma-dish-review-repository.js";
 import { getClerkAuthContextFromAuthorization } from "./clerk-auth.js";
 import { events, withinRequest, completed, type EventLogger } from "./events.js";
 import { getHealthResponse, getReadinessResponse } from "./health.js";
@@ -65,6 +76,7 @@ type RouteRequestOptions = {
   accountRepository?: TasteAppUserRepository;
   canonicalDishRepository?: CanonicalDishRepository;
   menuItemRepository?: MenuItemRepository;
+  dishReviewRepository?: DishReviewRepository;
   authContext?: AuthenticatedRequestContext;
   body?: unknown;
   catalogSubmissionRepository?: CatalogSubmissionRepository;
@@ -119,6 +131,73 @@ export async function routeRequest(
   const logger = options.logger ?? events;
   const rateLimiter = options.rateLimiter ?? inMemoryRateLimiter;
   const parsedUrl = parseRequestUrl(url);
+
+  const reviewId = /^\/v1\/dish-reviews\/([^/]+)$/.exec(parsedUrl.pathname)?.[1];
+  const reviewList = parsedUrl.pathname === "/v1/dish-reviews" && method === "GET";
+  const reviewCreate = parsedUrl.pathname === "/v1/dish-reviews" && method === "POST";
+  const ownReviews = parsedUrl.pathname === "/v1/dish-reviews/mine" && method === "GET";
+  const reviewMutation = reviewId && (method === "PATCH" || method === "DELETE");
+  if (reviewList || reviewCreate || ownReviews || reviewMutation) {
+    try {
+      const repository = options.dishReviewRepository ?? prismaDishReviewRepository;
+      if (reviewList) {
+        const reviews = await listPublicDishReviews(
+          {
+            restaurantDishId: parsedUrl.searchParams.get("restaurantDishId"),
+            locationId: parsedUrl.searchParams.get("locationId")
+          },
+          repository
+        );
+        return {
+          body: { reviews: reviews.map((review) => DishReviewSchema.parse(review)) },
+          statusCode: 200
+        };
+      }
+      if (!options.authContext)
+        return { body: { error: "Authentication required" }, statusCode: 401 };
+      if (
+        (reviewCreate || reviewMutation) &&
+        !rateLimiter.consume(
+          `dish-reviews:${options.authContext.provider}:${options.authContext.providerSubject}`,
+          10,
+          60_000
+        )
+      )
+        return { body: { error: "Too many requests" }, statusCode: 429 };
+      const user = await resolveCurrentTasteAppUser(
+        options.authContext,
+        options.accountRepository ?? prismaTasteAppUserRepository
+      );
+      if (ownReviews)
+        return {
+          body: {
+            reviews: (await repository.listOwn(user.id)).map((review) =>
+              DishReviewSchema.parse(review)
+            )
+          },
+          statusCode: 200
+        };
+      if (reviewMutation && reviewId && method === "DELETE") {
+        await deleteDishReview(reviewId, user.id, repository);
+        return { body: { deleted: true }, statusCode: 200 };
+      }
+      const review =
+        reviewMutation && reviewId
+          ? await updateDishReview(reviewId, options.body, user.id, repository)
+          : await createDishReview(options.body, user.id, repository);
+      return {
+        body: { review: DishReviewSchema.parse(review) },
+        statusCode: reviewCreate ? 201 : 200
+      };
+    } catch (error) {
+      if (error instanceof DishReviewValidationError)
+        return { body: { error: error.message }, statusCode: 400 };
+      if (error instanceof DishReviewNotFoundError)
+        return { body: { error: error.message }, statusCode: 404 };
+      logger.error("submission.failed");
+      return { body: { error: "Internal server error" }, statusCode: 500 };
+    }
+  }
 
   const menuItemLocationMatch = /^\/v1\/catalog\/menu-items\/([^/]+)\/locations$/.exec(
     parsedUrl.pathname
@@ -495,7 +574,10 @@ async function handleRequestAsync(
   const result = await routeRequest(request.method, request.url, {
     authContext: authContext ?? undefined,
     clientAddress: socketAddress(request.socket),
-    body: request.method === "POST" ? await readJsonBody(request) : undefined
+    body:
+      request.method === "POST" || request.method === "PATCH"
+        ? await readJsonBody(request)
+        : undefined
   });
 
   writeJsonResponse(response, result);
@@ -505,6 +587,10 @@ function requiresAuthContext(method: string | undefined, url: string | undefined
   const parsedUrl = parseRequestUrl(url);
 
   return (
+    (method === "POST" && parsedUrl.pathname === "/v1/dish-reviews") ||
+    (method === "GET" && parsedUrl.pathname === "/v1/dish-reviews/mine") ||
+    ((method === "PATCH" || method === "DELETE") &&
+      /^\/v1\/dish-reviews\/[^/]+$/.test(parsedUrl.pathname)) ||
     (method === "GET" &&
       (parsedUrl.pathname === "/v1/catalog/menu-items/suggestions" ||
         parsedUrl.pathname === "/v1/catalog/menu-items/targets")) ||
