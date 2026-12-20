@@ -22,6 +22,10 @@ Launch [the local preview server](../../../apps/web/test/showcase.md). Open `/te
 | [empty](empty.png)               | [11 Empty area](https://www.figma.com/design/J7SYvNXrXO1nUoWpg5W4E9/TasteApp-MVP?node-id=14-260)      | Change area or preview a missing place with location details.                                                                                                                                                                                                   |
 | [signin](signin.png)             | [12 Sign in](https://www.figma.com/design/J7SYvNXrXO1nUoWpg5W4E9/TasteApp-MVP?node-id=18-836)         | Simulate sign-in, then explicitly choose Save or Review on the same item.                                                                                                                                                                                       |
 
+## Sign-in regression
+
+Open `/test/sign-in-return.html` on the local preview server. The browser check should display “Pass”. It uses the second result to exercise Review and Save independently, checking focus, the announcement requesting confirmation and the absence of an automatic action. Select the same control again to confirm in the interactive preview.
+
 ## Fixture behavior
 
 Enter a sample area such as Seattle, 98103, King County or Washington. Tacoma and 98199 are recognized empty examples. Input recognition uses a small local catalog. Unsupported inputs show guidance only after submission. The prototype cannot validate arbitrary real places. ZIP, city, county and state searches default to approximate distances from the area center. Adjust on map changes only the measurement origin. Use area default restores it. The two map positions stand in for interactive coordinates. Search this area separately changes the boundary.

@@ -13,6 +13,7 @@ it("offers a missing-place suggestion only for an empty search when enabled", ()
         missingPlaceEnabled
       })
     );
+  expect(render("biryani", true)).toContain('name="q"');
   expect(render("biryani", true)).toContain('href="/suggest-place"');
   expect(render("biryani", false)).not.toContain('href="/suggest-place"');
   expect(render("ramen", true)).not.toContain('href="/suggest-place"');

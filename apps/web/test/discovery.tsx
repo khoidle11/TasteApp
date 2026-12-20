@@ -114,7 +114,10 @@ export function Discovery({ scene }: { scene: string }) {
   const [view, pan] = useState(scene === "changed" ? "Ballard" : "Fremont");
   const [changed, move] = useState(scene === "changed");
   const [signedIn, login] = useState(false);
-  const [action, act] = useState(scene === "signin" ? "Save · Menya Musashi" : "");
+  const [action, act] = useState<{ label: string; restaurant: string; confirmed: boolean } | null>(
+    scene === "signin" ? { label: "Save", restaurant: "Menya Musashi", confirmed: false } : null
+  );
+  const returnControl = useRef<HTMLButtonElement>(null);
   const [page, go] = useState(scene.endsWith("2") ? 1 : 0);
   const results = useRef<HTMLDivElement>(null);
   function jump(value: number) {
@@ -157,7 +160,7 @@ export function Discovery({ scene }: { scene: string }) {
                   choose(item);
                   filter([]);
                   jump(0);
-                  act("");
+                  act(null);
                   edit(!area && !!permission);
                 }}
               >
@@ -176,7 +179,7 @@ export function Discovery({ scene }: { scene: string }) {
           <Button
             onClick={() => {
               choose("");
-              act("");
+              act(null);
             }}
           >
             Back to dishes
@@ -516,27 +519,40 @@ export function Discovery({ scene }: { scene: string }) {
                                 key={label}
                                 className="button button-secondary"
                                 type="button"
+                                ref={
+                                  action?.restaurant === row.name && action.label === label
+                                    ? returnControl
+                                    : null
+                                }
                                 aria-label={label + " at " + row.name}
                                 onClick={() => {
-                                  act(label + " · " + row.name);
+                                  act({ label, restaurant: row.name, confirmed: signedIn });
                                 }}
                               >
                                 {label}
                               </button>
                             ))}
                           </div>
-                          {action.endsWith(row.name) &&
-                            (signedIn ? (
-                              <p role="status">Preview · {action}</p>
-                            ) : (
-                              <SignInGate
-                                action={action}
-                                onSignIn={() => {
-                                  login(true);
-                                  act("");
-                                }}
-                              />
-                            ))}
+                          {action?.restaurant === row.name && !signedIn && (
+                            <SignInGate
+                              action={action.label + " · " + action.restaurant}
+                              onSignIn={() => {
+                                login(true);
+                                returnControl.current?.focus();
+                              }}
+                            />
+                          )}
+                          <div role="status" aria-atomic="true">
+                            {action?.restaurant === row.name &&
+                              signedIn &&
+                              (action.confirmed
+                                ? "Preview · " + action.label + " · " + action.restaurant
+                                : "Signed in. Choose " +
+                                  action.label +
+                                  " again to confirm at " +
+                                  action.restaurant +
+                                  ".")}
+                          </div>
                         </article>
                       </div>
                     ))}
