@@ -134,3 +134,59 @@ it("reports unavailable storage without accepting a directory proposal", async (
     await prisma.$disconnect();
   }
 });
+
+it("stores a pending proposal and rejects corrections when the related catalog records are inaccessible", async () => {
+  const proposals: unknown[] = [];
+  let restaurantVisible = true;
+  let locationVisible = true;
+  let itemVisible = true;
+  let associationVisible = true;
+  const transaction = {
+    restaurant: { findFirst: () => Promise.resolve(restaurantVisible ? { id } : null) },
+    location: { findFirst: () => Promise.resolve(locationVisible ? { id } : null) },
+    menuItem: { findFirst: () => Promise.resolve(itemVisible ? { restaurantDish: { id } } : null) },
+    restaurantDishLocation: {
+      findFirst: () => Promise.resolve(associationVisible ? { locationId: id } : null)
+    },
+    catalogDirectoryProposal: {
+      create: ({ data }: { data: unknown }) => {
+        proposals.push(data);
+        return Promise.resolve({ id });
+      }
+    }
+  };
+  const database = {
+    $transaction: (callback: (value: typeof transaction) => Promise<unknown>) =>
+      callback(transaction)
+  } as unknown as PrismaClient;
+  const repository = new PrismaDirectoryProposalRepository(database);
+  const context = { ...options, directoryProposalRepository: repository };
+  const menu = {
+    kind: "menu-correction",
+    restaurantId: id,
+    menuItemId: id,
+    name: "Black Garlic Ramen",
+    location: { locationId: id, active: false }
+  };
+  expect((await routeRequest("POST", proposalPath, { ...context, body })).statusCode).toBe(201);
+  expect((await routeRequest("POST", proposalPath, { ...context, body: menu })).statusCode).toBe(
+    201
+  );
+  expect(proposals).toMatchObject([
+    { kind: "restaurant-correction", payload: body },
+    { kind: "menu-correction", payload: menu }
+  ]);
+  associationVisible = false;
+  expect((await routeRequest("POST", proposalPath, { ...context, body: menu })).statusCode).toBe(
+    404
+  );
+  itemVisible = false;
+  expect((await routeRequest("POST", proposalPath, { ...context, body: menu })).statusCode).toBe(
+    404
+  );
+  locationVisible = false;
+  expect((await routeRequest("POST", proposalPath, { ...context, body })).statusCode).toBe(404);
+  restaurantVisible = false;
+  expect((await routeRequest("POST", proposalPath, { ...context, body })).statusCode).toBe(404);
+  expect(proposals).toHaveLength(2);
+});

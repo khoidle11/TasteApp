@@ -181,3 +181,65 @@ it("supports specific restaurant context and nearby searches while rejecting inv
     (await routeRequest("GET", `${path}/targets?latitude=&longitude=0`, options)).statusCode
   ).toBe(400);
 });
+
+it("orders nearby locations by distance, excludes distant and unknown-coordinate locations, and retains them for name search", async () => {
+  const remote = {
+    id: itemId,
+    displayName: "Distant",
+    address: null,
+    latitude: 47.9,
+    longitude: -122.3
+  };
+  const close = {
+    id: locationId,
+    displayName: "Downtown",
+    address: "100 Main",
+    latitude: 47.61,
+    longitude: -122.3
+  };
+  const unknown = {
+    id: canonicalDishId,
+    displayName: "Unknown distance",
+    address: null,
+    latitude: null,
+    longitude: null
+  };
+  const database = {
+    restaurant: {
+      findMany: () =>
+        Promise.resolve([
+          {
+            id: restaurantId,
+            displayName: "Noodle house",
+            urlHandle: "noodle-house",
+            locations: [remote, unknown, close]
+          }
+        ])
+    }
+  } as unknown as PrismaClient;
+  const repository = new PrismaMenuItemRepository(database);
+  const options = context(repository);
+  expect(
+    (await routeRequest("GET", `${path}/targets?latitude=47.6&longitude=-122.3`, options)).body
+  ).toMatchObject({
+    restaurants: [
+      { name: "Noodle house", locations: [{ id: locationId, distanceMiles: expect.any(Number) }] }
+    ]
+  });
+  expect(
+    (await routeRequest("GET", `${path}/targets?q=noodle&latitude=47.6&longitude=-122.3`, options))
+      .body
+  ).toMatchObject({
+    restaurants: [{ locations: [{ id: locationId }, { id: itemId }, { id: canonicalDishId }] }]
+  });
+  expect(
+    (await routeRequest("GET", `${path}/targets?handle=noodle-house`, options)).body
+  ).toMatchObject({
+    restaurants: [
+      {
+        urlHandle: "noodle-house",
+        locations: [{ id: itemId }, { id: canonicalDishId }, { id: locationId }]
+      }
+    ]
+  });
+});
