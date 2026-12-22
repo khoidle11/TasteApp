@@ -2,7 +2,11 @@ import { SearchField, FilterChip } from "./search-controls";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { DishExperienceCardSchema, type DishExperienceCard } from "@tasteapp/contracts";
+import {
+  DishExperienceCardSchema,
+  type DishExperienceCard,
+  type PublicCatalogRestaurantDto
+} from "@tasteapp/contracts";
 
 import { HeroImage } from "./hero-image";
 import { filterDemoDishes } from "./demo-dish-search";
@@ -92,6 +96,8 @@ type HeroAsset = { canonicalDishSlug: string; base: string; alt: string };
 type MvpExperiencePageProps = {
   heroAsset?: HeroAsset;
   contributionForm?: ReactNode;
+  restaurantHandle?: string;
+  restaurantContext?: PublicCatalogRestaurantDto;
   page: MvpPageKey;
   signedIn?: boolean;
   detailCard?: DishExperienceCard;
@@ -105,6 +111,8 @@ export function MvpExperiencePage({
   detailCard,
   heroAsset,
   contributionForm,
+  restaurantHandle,
+  restaurantContext,
   searchQuery,
   missingPlaceEnabled = false
 }: MvpExperiencePageProps) {
@@ -131,7 +139,12 @@ export function MvpExperiencePage({
             <DetailPage signedIn={signedIn} card={detailCard} heroAsset={heroAsset} />
           ) : null
         ) : null}
-        {page === "restaurant" ? <RestaurantPage /> : null}
+        {page === "restaurant" ? (
+          <RestaurantPage
+            restaurantHandle={restaurantHandle}
+            restaurantContext={restaurantContext}
+          />
+        ) : null}
         {page === "review" ? <ReviewPage signedIn={signedIn} /> : null}
         {page === "contribute" ? (
           <ContributionPage signedIn={signedIn} contributionForm={contributionForm} />
@@ -153,7 +166,7 @@ function SiteNav({ signedIn }: { signedIn: boolean }) {
       <nav aria-label="Primary navigation">
         <Link href="/dishes">Search dishes</Link>
         <Link href="/dish-match">Group match</Link>
-        <Link href="/contribute">Contribute</Link>
+        <Link href="/contribute/directory">Directory</Link>
         <Link href={signedIn ? "/saved" : "/sign-in"}>{signedIn ? "Saved" : "Sign in"}</Link>
       </nav>
     </header>
@@ -241,8 +254,8 @@ function SearchPage({
       {!signedIn ? (
         <SignedOutNote action="Browsing stays open. Sign in only when you save or review." />
       ) : null}
-      <Link className="text-link" href="/contribute">
-        Can’t find the dish? Add a missing dish
+      <Link className="missing-dish-link" href={`/contribute?dish=${encodeURIComponent(query)}`}>
+        <span aria-hidden="true">✦</span> Something tasty missing? <strong>Add a dish</strong>
       </Link>
     </section>
   );
@@ -338,11 +351,24 @@ export function filterRestaurantCards(
   );
 }
 
-function RestaurantPage() {
+function RestaurantPage({
+  restaurantHandle,
+  restaurantContext
+}: {
+  restaurantHandle?: string;
+  restaurantContext?: PublicCatalogRestaurantDto;
+}) {
+  const name = restaurantContext?.name ?? "Kizuki Ramen & Izakaya";
+  const location = restaurantContext?.location.name ?? "Fremont";
+  const context = new URLSearchParams({
+    ...(restaurantHandle ? { restaurant: restaurantHandle } : {}),
+    name,
+    location
+  });
   return (
     <section className="page-section">
-      <SectionHeading eyebrow="Restaurant" title="Kizuki Ramen & Izakaya" />
-      <p className="subhead">Fremont · Seattle, WA</p>
+      <SectionHeading eyebrow="Restaurant" title={name} />
+      <p className="subhead">{restaurantContext ? location : "Fremont · Seattle, WA"}</p>
       <div className="location-strip">
         <span className="badge badge-info">1 location</span>
         <span>
@@ -352,12 +378,16 @@ function RestaurantPage() {
       </div>
       <h2>Known dishes</h2>
       <div className="card-grid">
-        {filterRestaurantCards(demoCards, "Kizuki Ramen & Izakaya", "Fremont").map((card) => (
+        {(restaurantContext ? [] : filterRestaurantCards(demoCards, name, location)).map((card) => (
           <RankCard card={card} key={card.id} />
         ))}
       </div>
-      <Link className="button button-secondary" href="/contribute">
-        Add missing dish
+      {restaurantContext && <p>Help complete the menu by adding a dish you tried.</p>}
+      <Link className="missing-dish-link" href={`/contribute?${context}`}>
+        <span aria-hidden="true">✦</span> Add a missing dish
+      </Link>
+      <Link className="quiet-link" href={`/contribute/directory?${context}`}>
+        Suggest a correction
       </Link>
     </section>
   );
@@ -433,6 +463,14 @@ function ContributionPage({
   signedIn: boolean;
   contributionForm?: ReactNode;
 }) {
+  if (contributionForm)
+    return signedIn ? (
+      contributionForm
+    ) : (
+      <FormPage eyebrow="Contribute" title="Help complete the menu">
+        <SignedOutNote action="Sign in before a contribution is submitted." />
+      </FormPage>
+    );
   return (
     <FormPage eyebrow="Contribute" title="Help complete the food graph">
       {!signedIn ? (

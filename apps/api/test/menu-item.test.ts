@@ -158,3 +158,26 @@ it("returns a safe failure when the Menu Item catalog database is unavailable", 
     await prisma.$disconnect();
   }
 });
+
+it("supports specific restaurant context and nearby searches while rejecting invalid coordinates", async () => {
+  const options = context({
+    ...unavailable,
+    findTargets: (_query, _userId, targetOptions) =>
+      Promise.resolve([
+        { id: restaurantId, name: targetOptions?.handle ?? "Nearby restaurant", locations: [] }
+      ])
+  });
+  expect(
+    (await routeRequest("GET", `${path}/targets?handle=ramen-house`, options)).statusCode
+  ).toBe(200);
+  expect(
+    (await routeRequest("GET", `${path}/targets?latitude=47.6&longitude=-122.3`, options))
+      .statusCode
+  ).toBe(200);
+  expect(
+    (await routeRequest("GET", `${path}/targets?latitude=91&longitude=0`, options)).statusCode
+  ).toBe(400);
+  expect(
+    (await routeRequest("GET", `${path}/targets?latitude=&longitude=0`, options)).statusCode
+  ).toBe(400);
+});

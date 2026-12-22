@@ -76,3 +76,54 @@ it("validates price ranges and optional dates without fabricating Location facts
   for (const value of ["2026-02-30", "2026-99-01", "tomorrow"])
     expect(() => buildMenuItemLocationFacts({ ...facts, lastSeen: value })).toThrow();
 });
+
+it("passes context to nearby lookups and keeps directory proposals separate", async () => {
+  const calls: { path: string; body: unknown }[] = [];
+  const client = menuItemContributionClient((path, body) => {
+    calls.push({ path, body });
+    if (path.includes("targets")) return Promise.resolve({ restaurants: [] });
+    if (path.includes("canonical-dishes"))
+      return Promise.resolve({
+        dish: { id: canonicalDishId, name: "Miso ramen", verificationState: "unverified" }
+      });
+    if (path.includes("address-preview"))
+      return Promise.resolve({ status: "matched", address: "123 Main St, Seattle, WA" });
+    if (path.includes("directory-proposals"))
+      return Promise.resolve({ proposalId: id, verificationState: "unverified" });
+    return Promise.resolve({
+      submissionId: id,
+      restaurantName: "Ramen shop",
+      location: { name: "Ramen shop", address: "123 Main St" },
+      message: "Thanks",
+      verificationState: "unverified"
+    });
+  });
+  await client.restaurants("", { handle: "ramen-shop", origin: { latitude: 47, longitude: -122 } });
+  expect(calls[0]?.path).toBe(
+    "/v1/catalog/menu-items/targets?q=&handle=ramen-shop&latitude=47&longitude=-122"
+  );
+  expect((await client.createDishType("Miso ramen")).name).toBe("Miso ramen");
+  expect(await client.previewAddress("123 Main")).toEqual({
+    status: "matched",
+    address: "123 Main St, Seattle, WA"
+  });
+  expect(
+    (
+      await client.submitRestaurant({
+        restaurantName: "Ramen shop",
+        firstLocation: { name: "Ramen shop", kind: "STANDALONE", address: "123 Main St" }
+      })
+    ).submissionId
+  ).toBe(id);
+  expect(
+    (
+      await client.submitDirectoryProposal({
+        kind: "restaurant-correction",
+        restaurantId,
+        locationId,
+        restaurantName: "Ramen shop",
+        address: "123 Main St"
+      })
+    ).proposalId
+  ).toBe(id);
+});

@@ -13,6 +13,7 @@ model TasteAppUser {
   primaryEmail               String?
   createdAt                  DateTime                         @default(now())
   updatedAt                  DateTime                         @updatedAt
+  directoryProposals         CatalogDirectoryProposal[]
   externalIdentities         ExternalAuthIdentity[]
   submittedMenuItemLocations RestaurantDishLocation[]
   locationProposals          RestaurantDishLocationProposal[]
@@ -58,19 +59,20 @@ enum CatalogRecordSource {
 }
 
 model Restaurant {
-  id                          String              @id @default(uuid()) @db.Uuid
+  id                          String                     @id @default(uuid()) @db.Uuid
   displayName                 String
-  urlHandle                   String              @unique
-  verificationState           VerificationState   @default(unverified)
-  createdByKind               CatalogRecordSource @default(USER)
+  urlHandle                   String                     @unique
+  verificationState           VerificationState          @default(unverified)
+  createdByKind               CatalogRecordSource        @default(USER)
   submissionFingerprint       String?
   submissionFingerprintBucket String?
-  submittedByTasteAppUserId   String?             @db.Uuid
-  createdAt                   DateTime            @default(now())
-  updatedAt                   DateTime            @updatedAt
+  submittedByTasteAppUserId   String?                    @db.Uuid
+  createdAt                   DateTime                   @default(now())
+  updatedAt                   DateTime                   @updatedAt
   menuItems                   MenuItem[]
   locations                   Location[]
-  submittedByTasteAppUser     TasteAppUser?       @relation("RestaurantSubmitter", fields: [submittedByTasteAppUserId], references: [id], onDelete: SetNull)
+  submittedByTasteAppUser     TasteAppUser?              @relation("RestaurantSubmitter", fields: [submittedByTasteAppUserId], references: [id], onDelete: SetNull)
+  directoryProposals          CatalogDirectoryProposal[]
 
   @@unique([submittedByTasteAppUserId, submissionFingerprint, submissionFingerprintBucket])
   @@index([verificationState])
@@ -215,4 +217,19 @@ model RestaurantDishLocationProposal {
   @@id([restaurantDishId, locationId, contributorId])
   @@index([contributorId])
   @@map("restaurant_dish_location_proposals")
+}
+
+model CatalogDirectoryProposal {
+  id                String            @id @default(uuid()) @db.Uuid
+  restaurantId      String            @db.Uuid
+  contributorId     String?           @db.Uuid
+  kind              String
+  payload           Json
+  verificationState VerificationState @default(unverified)
+  createdAt         DateTime          @default(now())
+  restaurant        Restaurant        @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  contributor       TasteAppUser?     @relation(fields: [contributorId], references: [id], onDelete: SetNull)
+
+  @@index([restaurantId, verificationState])
+  @@map("catalog_directory_proposals")
 }

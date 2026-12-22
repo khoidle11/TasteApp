@@ -73,6 +73,8 @@ export {
 } from "./menu-item.js";
 export {
   MenuItemTargetQuerySchema,
+  MenuItemTargetOptionsSchema,
+  type MenuItemTargetOptions,
   MenuItemTargetSchema,
   type MenuItemTarget
 } from "./menu-item.js";
@@ -82,3 +84,12 @@ export {
   type MenuItemContributionTransport,
   type MenuItemContributionFacts
 } from "./menu-item-contribution.js";
+export {
+  DirectoryProposalSchema,
+  DirectoryProposalResponseSchema,
+  AddressPreviewInputSchema,
+  AddressPreviewSchema,
+  type DirectoryProposalInput,
+  type DirectoryProposalResponse,
+  type AddressPreview
+} from "./directory-contribution.js";

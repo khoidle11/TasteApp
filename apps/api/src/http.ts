@@ -5,6 +5,8 @@ import { createHash } from "node:crypto";
 import {
   CatalogSubmissionConfirmationSchema,
   MenuItemSchema,
+  DirectoryProposalResponseSchema,
+  AddressPreviewSchema,
   MenuItemTargetSchema,
   CurrentTasteAppUserResponseSchema,
   PublicCatalogRestaurantListResponseSchema,
@@ -33,6 +35,14 @@ import {
   type MenuItemRepository
 } from "./menu-item.js";
 import { prismaMenuItemRepository } from "./prisma-menu-item-repository.js";
+import {
+  previewDirectoryAddress,
+  submitDirectoryProposal,
+  DirectoryValidationError,
+  DirectoryTargetError,
+  type DirectoryProposalRepository
+} from "./directory-contribution.js";
+import { prismaDirectoryProposalRepository } from "./prisma-directory-contribution-repository.js";
 import { getClerkAuthContextFromAuthorization } from "./clerk-auth.js";
 import { events, withinRequest, completed, type EventLogger } from "./events.js";
 import { getHealthResponse, getReadinessResponse } from "./health.js";
@@ -65,6 +75,7 @@ type RouteRequestOptions = {
   accountRepository?: TasteAppUserRepository;
   canonicalDishRepository?: CanonicalDishRepository;
   menuItemRepository?: MenuItemRepository;
+  directoryProposalRepository?: DirectoryProposalRepository;
   authContext?: AuthenticatedRequestContext;
   body?: unknown;
   catalogSubmissionRepository?: CatalogSubmissionRepository;
@@ -120,6 +131,49 @@ export async function routeRequest(
   const rateLimiter = options.rateLimiter ?? inMemoryRateLimiter;
   const parsedUrl = parseRequestUrl(url);
 
+  if (
+    method === "POST" &&
+    ["/v1/catalog/directory-proposals", "/v1/catalog/address-preview"].includes(parsedUrl.pathname)
+  ) {
+    if (!options.authContext)
+      return { body: { error: "Authentication required" }, statusCode: 401 };
+    if (
+      !rateLimiter.consume(
+        catalogSubmissionRateLimitKey(options.authContext),
+        catalogSubmissionRateLimit,
+        catalogSubmissionRateLimitWindowMs
+      )
+    )
+      return { body: { error: "Too many requests" }, statusCode: 429 };
+    try {
+      if (parsedUrl.pathname === "/v1/catalog/address-preview") {
+        const result = await previewDirectoryAddress(
+          options.body,
+          options.geocodingProvider ?? googleGeocodingProvider,
+          options.geocodingCacheRepository ?? prismaGeocodingCacheRepository
+        );
+        return { body: AddressPreviewSchema.parse(result), statusCode: 200 };
+      }
+      const user = await resolveCurrentTasteAppUser(
+        options.authContext,
+        options.accountRepository ?? prismaTasteAppUserRepository
+      );
+      const result = await submitDirectoryProposal(
+        options.body,
+        user.id,
+        options.directoryProposalRepository ?? prismaDirectoryProposalRepository
+      );
+      return { body: DirectoryProposalResponseSchema.parse(result), statusCode: 201 };
+    } catch (error) {
+      if (error instanceof DirectoryValidationError)
+        return { body: { error: error.message }, statusCode: 400 };
+      if (error instanceof DirectoryTargetError)
+        return { body: { error: error.message }, statusCode: 404 };
+      logger.error("submission.failed");
+      return { body: { error: "Internal server error" }, statusCode: 500 };
+    }
+  }
+
   const menuItemLocationMatch = /^\/v1\/catalog\/menu-items\/([^/]+)\/locations$/.exec(
     parsedUrl.pathname
   );
@@ -137,8 +191,10 @@ export async function routeRequest(
       return { body: { error: "Authentication required" }, statusCode: 401 };
     if (
       !rateLimiter.consume(
-        catalogSubmissionRateLimitKey(options.authContext),
-        catalogSubmissionRateLimit,
+        method === "GET"
+          ? `catalog-lookup:${options.authContext.providerSubject}`
+          : catalogSubmissionRateLimitKey(options.authContext),
+        method === "GET" ? 120 : catalogSubmissionRateLimit,
         catalogSubmissionRateLimitWindowMs
       )
     )
@@ -151,9 +207,27 @@ export async function routeRequest(
       const repository = options.menuItemRepository ?? prismaMenuItemRepository;
       if (menuItemTargets) {
         const targets = await findMenuItemTargets(
-          parsedUrl.searchParams.get("q"),
+          parsedUrl.searchParams.get("q") ?? "",
           user.id,
-          repository
+          repository,
+          {
+            handle: parsedUrl.searchParams.get("handle") ?? undefined,
+            origin:
+              parsedUrl.searchParams.has("latitude") || parsedUrl.searchParams.has("longitude")
+                ? {
+                    latitude: Number(
+                      parsedUrl.searchParams.get("latitude")?.trim()
+                        ? parsedUrl.searchParams.get("latitude")
+                        : NaN
+                    ),
+                    longitude: Number(
+                      parsedUrl.searchParams.get("longitude")?.trim()
+                        ? parsedUrl.searchParams.get("longitude")
+                        : NaN
+                    )
+                  }
+                : undefined
+          }
         );
         return {
           body: { restaurants: targets.map((target) => MenuItemTargetSchema.parse(target)) },
@@ -505,6 +579,10 @@ function requiresAuthContext(method: string | undefined, url: string | undefined
   const parsedUrl = parseRequestUrl(url);
 
   return (
+    (method === "POST" &&
+      ["/v1/catalog/directory-proposals", "/v1/catalog/address-preview"].includes(
+        parsedUrl.pathname
+      )) ||
     (method === "GET" &&
       (parsedUrl.pathname === "/v1/catalog/menu-items/suggestions" ||
         parsedUrl.pathname === "/v1/catalog/menu-items/targets")) ||
