@@ -39,7 +39,13 @@ export async function previewDirectoryAddress(
   if (!provider) return { status: "unavailable" };
   try {
     const match = await geocodeSearchLocation(parsed.data.address, provider, cache);
-    return match ? { status: "matched", address: match.displayLabel } : { status: "not-found" };
+    return match
+      ? {
+          status: "matched",
+          address: match.displayLabel,
+          coordinates: { latitude: match.latitude, longitude: match.longitude }
+        }
+      : { status: "not-found" };
   } catch {
     return { status: "unavailable" };
   }

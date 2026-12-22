@@ -1,3 +1,4 @@
+import type { MenuItemTargetOptions } from "@tasteapp/contracts";
 import { ClerkProvider, useAuth, useUser } from "@clerk/expo";
 import { tokenCache } from "@clerk/expo/token-cache";
 import { useState } from "react";
@@ -56,6 +57,7 @@ function TasteAppMobileShell({
       : null
   );
   const health = getMobileHealthStatus();
+  const [origin, setOrigin] = useState<MenuItemTargetOptions["origin"]>();
   const [contribution, setContribution] = useState<"dish" | "directory" | "review" | null>(null);
   const [reviewTarget, setReviewTarget] = useState<MobileReviewTarget | null>(null);
 
@@ -97,7 +99,9 @@ function TasteAppMobileShell({
           >
             <Text style={styles.action}>Directory updates</Text>
           </Pressable>
-          {contribution === "directory" && <DirectoryPanel getAuthToken={getAuthToken} />}
+          {contribution === "directory" && (
+            <DirectoryPanel getAuthToken={getAuthToken} origin={origin} />
+          )}
           {contribution === "review" && reviewTarget && (
             <ReviewPanel
               target={reviewTarget}
@@ -115,6 +119,8 @@ function TasteAppMobileShell({
                 setReviewTarget(target);
                 setContribution("review");
               }}
+              origin={origin}
+              onOriginChange={setOrigin}
               onClose={() => {
                 setContribution(null);
               }}

@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import {
   buildMenuItemLocationFacts,
   type AddressPreview,
+  type LocationKind,
   type MenuItemDto,
   type MenuItemTarget,
   type MenuItemTargetOptions
@@ -28,6 +29,7 @@ export function DirectoryPanel({
   const [locationId, setLocationId] = useState("");
   const [name, setName] = useState("");
   const [address, setAddress] = useState("");
+  const [kind, setKind] = useState<LocationKind>("STANDALONE");
   const [menuQuery, setMenuQuery] = useState("");
   const [items, setItems] = useState<MenuItemDto[]>([]);
   const [item, setItem] = useState<MenuItemDto | null>(null);
@@ -112,8 +114,8 @@ export function DirectoryPanel({
           restaurantName: name,
           firstLocation: {
             name,
-            address: confirmed,
-            kind: "STANDALONE",
+            ...(confirmed ? { address: confirmed } : {}),
+            kind,
             ...(website ? { websiteUrl: website } : {})
           }
         });
@@ -121,7 +123,7 @@ export function DirectoryPanel({
         await client.submitDirectoryProposal({
           kind: mode,
           restaurantId: restaurant.id,
-          location: { name, address: confirmed, kind: "STANDALONE" }
+          location: { name, address: confirmed, kind }
         });
       else if (restaurant && mode === "restaurant-correction" && locationId)
         await client.submitDirectoryProposal({
@@ -157,7 +159,10 @@ export function DirectoryPanel({
     }
   }
   async function confirm() {
-    if (mode === "menu-correction") {
+    if (
+      mode === "menu-correction" ||
+      (mode === "new-restaurant" && kind === "FOOD_TRUCK" && !address.trim())
+    ) {
       await submit(address);
       return;
     }
@@ -295,13 +300,27 @@ export function DirectoryPanel({
               ) : (
                 field("Address", address, setAddress)
               )}
+              {(mode === "new-restaurant" || mode === "add-location") && (
+                <View style={styles.field}>
+                  <Text style={styles.label}>Location type</Text>
+                  {(["STANDALONE", "FOOD_TRUCK", "CANTEEN"] as const).map((value) => (
+                    <View key={value}>
+                      {action(`${value.replaceAll("_", " ")}${kind === value ? " ✓" : ""}`, () => {
+                        setKind(value);
+                      })}
+                    </View>
+                  ))}
+                </View>
+              )}
               {mode === "new-restaurant" && field("Website (optional)", website, setWebsite)}
               {mode.endsWith("correction") && field("Additional details (optional)", note, setNote)}
               {action(
                 mode === "menu-correction" ? "Submit suggestion" : "Next",
                 () => void confirm(),
                 !name.trim() ||
-                  (mode === "menu-correction" ? !item : !address.trim()) ||
+                  (mode === "menu-correction"
+                    ? !item
+                    : !address.trim() && !(mode === "new-restaurant" && kind === "FOOD_TRUCK")) ||
                   (mode === "restaurant-correction" && !locationId)
               )}
             </>

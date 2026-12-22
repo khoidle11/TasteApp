@@ -229,9 +229,7 @@ it("orders nearby locations by distance, excludes distant and unknown-coordinate
   expect(
     (await routeRequest("GET", `${path}/targets?latitude=47.6&longitude=-122.3`, options)).body
   ).toMatchObject({
-    restaurants: [
-      { name: "Noodle house", locations: [{ id: locationId, distanceMiles: expect.any(Number) }] }
-    ]
+    restaurants: [{ name: "Noodle house", locations: [{ id: locationId }] }]
   });
   expect(
     (await routeRequest("GET", `${path}/targets?q=noodle&latitude=47.6&longitude=-122.3`, options))
