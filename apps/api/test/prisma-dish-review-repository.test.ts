@@ -86,6 +86,24 @@ describe.skipIf(!enabled)("Structured Dish Reviews", () => {
   it("lets a signed-in diner create a structured review and retrieve it at the serving Location", async () => {
     const { accountRepository, authContext, restaurantDishId, location } = await fixture();
     const body = reviewBody(restaurantDishId, location.id);
+    expect(
+      await routeRequest(
+        "GET",
+        `${path}/target?restaurantDishId=${restaurantDishId}&locationId=${location.id}`,
+        { authContext, accountRepository }
+      )
+    ).toEqual({
+      statusCode: 200,
+      body: {
+        target: {
+          restaurantDishId,
+          locationId: location.id,
+          name: "Classic Tonkotsu",
+          restaurant: "Ramen House",
+          location: "Downtown"
+        }
+      }
+    });
     expect((await routeRequest("POST", path, { body })).statusCode).toBe(401);
     const created = await routeRequest("POST", path, { authContext, accountRepository, body });
     expect(created.statusCode).toBe(201);
