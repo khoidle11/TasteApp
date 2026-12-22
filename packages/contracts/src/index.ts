@@ -93,3 +93,21 @@ export {
   type DirectoryProposalResponse,
   type AddressPreview
 } from "./directory-contribution.js";
+
+export {
+  CreateDishReviewInputSchema,
+  DishReviewTargetSchema,
+  DishReviewSchema,
+  type CreateDishReviewInput,
+  type DishReviewTarget,
+  type DishReviewDto
+} from "./dish-review.js";
+export { UpdateDishReviewInputSchema, type UpdateDishReviewInput } from "./dish-review.js";
+
+export { DishReviewTargetDetailsSchema, type DishReviewTargetDetails } from "./dish-review.js";
+export {
+  dishReviewClient,
+  reviewSignals,
+  type ReviewRatings,
+  type DishReviewTransport
+} from "./dish-review-client.js";

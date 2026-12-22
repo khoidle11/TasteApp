@@ -14,6 +14,7 @@ model TasteAppUser {
   createdAt                  DateTime                         @default(now())
   updatedAt                  DateTime                         @updatedAt
   directoryProposals         CatalogDirectoryProposal[]
+  reviewContributor          ReviewContributor?
   externalIdentities         ExternalAuthIdentity[]
   submittedMenuItemLocations RestaurantDishLocation[]
   locationProposals          RestaurantDishLocationProposal[]
@@ -194,6 +195,7 @@ model RestaurantDishLocation {
   submittedByTasteAppUser   TasteAppUser?     @relation(fields: [submittedByTasteAppUserId], references: [id], onDelete: SetNull)
 
   proposals RestaurantDishLocationProposal[]
+  reviews   DishReview[]
 
   @@id([restaurantDishId, locationId])
   @@index([locationId, verificationState, active])
@@ -232,4 +234,37 @@ model CatalogDirectoryProposal {
 
   @@index([restaurantId, verificationState])
   @@map("catalog_directory_proposals")
+}
+
+model ReviewContributor {
+  id             String        @id @default(uuid()) @db.Uuid
+  tasteAppUserId String?       @unique @db.Uuid
+  tasteAppUser   TasteAppUser? @relation(fields: [tasteAppUserId], references: [id], onDelete: SetNull)
+  reviews        DishReview[]
+
+  @@map("review_contributors")
+}
+
+model DishReview {
+  id                String                 @id @default(uuid()) @db.Uuid
+  contributorId     String                 @db.Uuid
+  submissionId      String                 @db.Uuid
+  restaurantDishId  String                 @db.Uuid
+  locationId        String                 @db.Uuid
+  taste             Int
+  value             Int
+  portion           Int
+  temperature       Int
+  ingredientQuality Int
+  note              String?
+  verificationState VerificationState      @default(unverified)
+  rankingEligible   Boolean                @default(true)
+  createdAt         DateTime               @default(now())
+  updatedAt         DateTime               @updatedAt
+  contributor       ReviewContributor      @relation(fields: [contributorId], references: [id], onDelete: Restrict)
+  association       RestaurantDishLocation @relation(fields: [restaurantDishId, locationId], references: [restaurantDishId, locationId], onDelete: Restrict)
+
+  @@unique([contributorId, submissionId])
+  @@index([restaurantDishId, locationId, contributorId, createdAt])
+  @@map("dish_reviews")
 }
