@@ -1,7 +1,7 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { resolveReviewTarget, submitReview } from "../app/reviews/new/actions";
 
-const state = vi.hoisted(() => ({ token: "fixture-token" as string | null }));
+const state = vi.hoisted((): { token: string | null } => ({ token: "fixture-token" }));
 vi.mock("@clerk/nextjs/server", () => ({
   auth: () => Promise.resolve({ getToken: () => Promise.resolve(state.token) })
 }));
