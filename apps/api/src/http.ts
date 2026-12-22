@@ -662,7 +662,10 @@ async function handleRequestAsync(
   const result = await routeRequest(request.method, request.url, {
     authContext: authContext ?? undefined,
     clientAddress: socketAddress(request.socket),
-    body: request.method === "POST" ? await readJsonBody(request) : undefined
+    body:
+      request.method === "POST" || request.method === "PATCH"
+        ? await readJsonBody(request)
+        : undefined
   });
 
   writeJsonResponse(response, result);
