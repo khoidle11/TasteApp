@@ -3,6 +3,7 @@ import type {
   CreateDishReviewInput,
   DishReviewDto,
   DishReviewTarget,
+  DishReviewTargetDetails,
   UpdateDishReviewInput
 } from "@tasteapp/contracts";
 import { apiPrisma } from "./prisma-client.js";
@@ -63,6 +64,31 @@ export function toDishReviewDto(review: ReviewRecord): DishReviewDto {
 
 export class PrismaDishReviewRepository implements DishReviewRepository {
   constructor(private readonly prisma: PrismaClient) {}
+
+  async getTarget(
+    target: DishReviewTarget,
+    userId: string
+  ): Promise<DishReviewTargetDetails | null> {
+    const association = await this.prisma.restaurantDishLocation.findFirst({
+      where: accessibleAssociation(target, userId),
+      select: {
+        location: { select: { displayName: true } },
+        restaurantDish: {
+          select: {
+            menuItem: { select: { name: true, restaurant: { select: { displayName: true } } } }
+          }
+        }
+      }
+    });
+    if (!association) return null;
+    const item = association.restaurantDish.menuItem;
+    return {
+      ...target,
+      name: item.name,
+      restaurant: item.restaurant.displayName,
+      location: association.location.displayName
+    };
+  }
 
   create(input: CreateDishReviewInput, userId: string): Promise<DishReviewDto | null> {
     return this.prisma.$transaction(async (transaction) => {

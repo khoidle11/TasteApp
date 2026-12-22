@@ -617,3 +617,33 @@ button:disabled {
   padding: 0.65rem;
   background: white;
 }
+
+.review-score-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.55rem;
+  margin: 1.5rem 0 0.65rem;
+}
+.review-score {
+  border: 1px solid #dfcfc3;
+  border-radius: 16px;
+  min-height: 56px;
+  background: #fffaf5;
+  color: #39251e;
+  font-size: 1.25rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.review-score.selected {
+  background: #a5342d;
+  border-color: #a5342d;
+  color: white;
+}
+.review-score-labels {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  color: #675850;
+  font-size: 0.85rem;
+  margin-bottom: 1.5rem;
+}

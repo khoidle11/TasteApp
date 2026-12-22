@@ -6,6 +6,7 @@ import {
   CatalogSubmissionConfirmationSchema,
   MenuItemSchema,
   DishReviewSchema,
+  DishReviewTargetDetailsSchema,
   MenuItemTargetSchema,
   CurrentTasteAppUserResponseSchema,
   PublicCatalogRestaurantListResponseSchema,
@@ -36,6 +37,7 @@ import {
 import { prismaMenuItemRepository } from "./prisma-menu-item-repository.js";
 import {
   createDishReview,
+  getDishReviewTarget,
   listPublicDishReviews,
   updateDishReview,
   deleteDishReview,
@@ -136,8 +138,9 @@ export async function routeRequest(
   const reviewList = parsedUrl.pathname === "/v1/dish-reviews" && method === "GET";
   const reviewCreate = parsedUrl.pathname === "/v1/dish-reviews" && method === "POST";
   const ownReviews = parsedUrl.pathname === "/v1/dish-reviews/mine" && method === "GET";
+  const reviewTarget = parsedUrl.pathname === "/v1/dish-reviews/target" && method === "GET";
   const reviewMutation = reviewId && (method === "PATCH" || method === "DELETE");
-  if (reviewList || reviewCreate || ownReviews || reviewMutation) {
+  if (reviewList || reviewCreate || ownReviews || reviewTarget || reviewMutation) {
     try {
       const repository = options.dishReviewRepository ?? prismaDishReviewRepository;
       if (reviewList) {
@@ -168,6 +171,17 @@ export async function routeRequest(
         options.authContext,
         options.accountRepository ?? prismaTasteAppUserRepository
       );
+      if (reviewTarget) {
+        const target = await getDishReviewTarget(
+          {
+            restaurantDishId: parsedUrl.searchParams.get("restaurantDishId"),
+            locationId: parsedUrl.searchParams.get("locationId")
+          },
+          user.id,
+          repository
+        );
+        return { body: { target: DishReviewTargetDetailsSchema.parse(target) }, statusCode: 200 };
+      }
       if (ownReviews)
         return {
           body: {
@@ -588,7 +602,8 @@ function requiresAuthContext(method: string | undefined, url: string | undefined
 
   return (
     (method === "POST" && parsedUrl.pathname === "/v1/dish-reviews") ||
-    (method === "GET" && parsedUrl.pathname === "/v1/dish-reviews/mine") ||
+    (method === "GET" &&
+      ["/v1/dish-reviews/mine", "/v1/dish-reviews/target"].includes(parsedUrl.pathname)) ||
     ((method === "PATCH" || method === "DELETE") &&
       /^\/v1\/dish-reviews\/[^/]+$/.test(parsedUrl.pathname)) ||
     (method === "GET" &&

@@ -39,3 +39,10 @@ export const UpdateDishReviewInputSchema = FoodQualitySignalsSchema.partial()
     error: "Provide at least one change."
   });
 export type UpdateDishReviewInput = z.infer<typeof UpdateDishReviewInputSchema>;
+
+export const DishReviewTargetDetailsSchema = DishReviewTargetSchema.extend({
+  name: z.string(),
+  restaurant: z.string(),
+  location: z.string()
+});
+export type DishReviewTargetDetails = z.infer<typeof DishReviewTargetDetailsSchema>;

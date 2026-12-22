@@ -36,6 +36,7 @@ const review: DishReviewDto = {
   updatedAt: "2026-12-01T12:00:00.000Z"
 };
 const unavailable: DishReviewRepository = {
+  getTarget: () => Promise.resolve(null),
   create: () => Promise.resolve(null),
   update: () => Promise.resolve(null),
   delete: () => Promise.resolve(false),
@@ -70,6 +71,7 @@ it("keeps public reviews open while requiring authentication for review mutation
 
 it("returns typed review and history responses and deduplicates ranking evidence", async () => {
   const repository: DishReviewRepository = {
+    getTarget: () => Promise.resolve(null),
     create: () => Promise.resolve(review),
     update: () => Promise.resolve({ ...review, taste: 3 }),
     delete: () => Promise.resolve(true),
@@ -142,6 +144,7 @@ it("returns safe errors when the review database is unavailable", async () => {
       ["POST", path, input],
       ["GET", publicPath, undefined],
       ["GET", `${path}/mine`, undefined],
+      ["GET", `${path}/target?restaurantDishId=${id}&locationId=${id}`, undefined],
       ["PATCH", `${path}/${id}`, { taste: 3 }],
       ["DELETE", `${path}/${id}`, undefined]
     ] as const) {
@@ -188,4 +191,24 @@ it("projects anonymized review history without exposing the contributor's privat
       }
     })
   ).toEqual(review);
+});
+
+it("resolves a review target only for an authenticated diner with catalog access", async () => {
+  const url = `${path}/target?restaurantDishId=${id}&locationId=${id}`;
+  const details = {
+    ...target,
+    name: "Black Garlic Tonkotsu",
+    restaurant: "Ramen House",
+    location: "Downtown"
+  };
+  expect((await routeRequest("GET", url)).statusCode).toBe(401);
+  expect((await routeRequest("GET", `${path}/target`, context(unavailable))).statusCode).toBe(400);
+  expect((await routeRequest("GET", url, context(unavailable))).statusCode).toBe(404);
+  expect(
+    await routeRequest(
+      "GET",
+      url,
+      context({ ...unavailable, getTarget: () => Promise.resolve(details) })
+    )
+  ).toEqual({ statusCode: 200, body: { target: details } });
 });

@@ -6,12 +6,14 @@ import {
   type UpdateDishReviewInput,
   type CreateDishReviewInput,
   type DishReviewDto,
-  type DishReviewTarget
+  type DishReviewTarget,
+  type DishReviewTargetDetails
 } from "@tasteapp/contracts";
 
 export type ContributingReviewEvidence = { contributorId: string; review: DishReviewDto };
 
 export type DishReviewRepository = {
+  getTarget(target: DishReviewTarget, userId: string): Promise<DishReviewTargetDetails | null>;
   // Eligible evidence is ordered by creation time descending, then stable review ID descending.
   listEligibleEvidence(target: DishReviewTarget): Promise<ContributingReviewEvidence[]>;
   update(id: string, input: UpdateDishReviewInput, userId: string): Promise<DishReviewDto | null>;
@@ -86,4 +88,16 @@ export async function listContributingDishReviews(
     reviews.push(entry.review);
   }
   return reviews;
+}
+
+export async function getDishReviewTarget(
+  input: unknown,
+  userId: string,
+  repository: DishReviewRepository
+): Promise<DishReviewTargetDetails> {
+  const parsed = DishReviewTargetSchema.safeParse(input);
+  if (!parsed.success) throw new DishReviewValidationError("Review target is invalid.");
+  const details = await repository.getTarget(parsed.data, userId);
+  if (!details) throw new DishReviewNotFoundError("Review target unavailable.");
+  return details;
 }
