@@ -100,7 +100,8 @@ describe.skipIf(!enabled)("Structured Dish Reviews", () => {
           locationId: location.id,
           name: "Classic Tonkotsu",
           restaurant: "Ramen House",
-          location: "Downtown"
+          location: "Downtown",
+          locations: [{ id: location.id, name: "Downtown" }]
         }
       }
     });

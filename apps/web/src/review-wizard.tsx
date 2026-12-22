@@ -116,7 +116,12 @@ export function ReviewWizard({ initialTarget }: { initialTarget?: DishReviewTarg
     setBusy(true);
     setMessage("");
     try {
-      if (editing) await correctReview(editing, { ...ratings, note: note.trim() || null });
+      if (editing)
+        await correctReview(editing, {
+          ...ratings,
+          locationId: target.locationId,
+          note: note.trim() || null
+        });
       else await submitReview(input.data);
       setDone(true);
     } catch {
@@ -369,6 +374,27 @@ export function ReviewWizard({ initialTarget }: { initialTarget?: DishReviewTarg
               </small>
             </div>
           </div>
+          {editing && target.locations.length > 1 && (
+            <label className="wizard-label">
+              Serving location
+              <select
+                className="wizard-input"
+                value={target.locationId}
+                disabled={busy}
+                onChange={(event) => {
+                  const location = target.locations.find((item) => item.id === event.target.value);
+                  if (location)
+                    setTarget({ ...target, locationId: location.id, location: location.name });
+                }}
+              >
+                {target.locations.map((location) => (
+                  <option key={location.id} value={location.id}>
+                    {location.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           {signal ? (
             <>
               <h1>{signal.title}</h1>

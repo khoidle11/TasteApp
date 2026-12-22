@@ -199,7 +199,8 @@ it("resolves a review target only for an authenticated diner with catalog access
     ...target,
     name: "Black Garlic Tonkotsu",
     restaurant: "Ramen House",
-    location: "Downtown"
+    location: "Downtown",
+    locations: [{ id, name: "Downtown" }]
   };
   expect((await routeRequest("GET", url)).statusCode).toBe(401);
   expect((await routeRequest("GET", `${path}/target`, context(unavailable))).statusCode).toBe(400);

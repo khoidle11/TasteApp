@@ -43,6 +43,7 @@ export type UpdateDishReviewInput = z.infer<typeof UpdateDishReviewInputSchema>;
 export const DishReviewTargetDetailsSchema = DishReviewTargetSchema.extend({
   name: z.string(),
   restaurant: z.string(),
-  location: z.string()
+  location: z.string(),
+  locations: z.array(z.object({ id: z.uuid(), name: z.string() }))
 });
 export type DishReviewTargetDetails = z.infer<typeof DishReviewTargetDetailsSchema>;

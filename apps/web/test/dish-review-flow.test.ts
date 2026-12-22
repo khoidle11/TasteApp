@@ -11,7 +11,8 @@ const details = {
   ...target,
   name: "Classic Tonkotsu",
   restaurant: "Ramen House",
-  location: "Downtown"
+  location: "Downtown",
+  locations: [{ id, name: "Downtown" }]
 };
 afterEach(() => {
   vi.unstubAllGlobals();

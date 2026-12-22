@@ -33,7 +33,7 @@ function visibleCatalog(userId: string) {
 }
 
 function accessibleAssociation(
-  target: DishReviewTarget,
+  target: { restaurantDishId: string; locationId?: string },
   userId: string
 ): Prisma.RestaurantDishLocationWhereInput {
   const visible = visibleCatalog(userId);
@@ -75,7 +75,12 @@ export class PrismaDishReviewRepository implements DishReviewRepository {
         location: { select: { displayName: true } },
         restaurantDish: {
           select: {
-            menuItem: { select: { name: true, restaurant: { select: { displayName: true } } } }
+            menuItem: { select: { name: true, restaurant: { select: { displayName: true } } } },
+            locations: {
+              where: accessibleAssociation({ restaurantDishId: target.restaurantDishId }, userId),
+              select: { location: { select: { id: true, displayName: true } } },
+              orderBy: { location: { displayName: "asc" } }
+            }
           }
         }
       }
@@ -86,7 +91,11 @@ export class PrismaDishReviewRepository implements DishReviewRepository {
       ...target,
       name: item.name,
       restaurant: item.restaurant.displayName,
-      location: association.location.displayName
+      location: association.location.displayName,
+      locations: association.restaurantDish.locations.map(({ location }) => ({
+        id: location.id,
+        name: location.displayName
+      }))
     };
   }
 
