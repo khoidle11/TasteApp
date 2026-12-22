@@ -17,6 +17,7 @@ import {
   submitMenuItemLocationContribution
 } from "../app/contribute/menu-item-actions";
 import { DishPresetArt, dishPresets } from "./dish-preset-art";
+import { getSearchOrigin, setSearchOrigin } from "./search-origin";
 
 type Place = { restaurant: MenuItemTarget; location: MenuItemTarget["locations"][number] };
 type DishChoice = { name: string; id?: string };
@@ -63,15 +64,7 @@ export function MenuItemContributionForm({
   );
 
   useEffect(() => {
-    try {
-      const raw = sessionStorage.getItem("tasteapp-search-origin");
-      if (raw) {
-        const data = JSON.parse(raw) as { latitude: number; longitude: number };
-        if (Number.isFinite(data.latitude) && Number.isFinite(data.longitude)) setOrigin(data);
-      }
-    } catch {
-      /* Search remains available without session coordinates. */
-    }
+    setOrigin(getSearchOrigin());
   }, []);
 
   useEffect(() => {
@@ -186,11 +179,7 @@ export function MenuItemContributionForm({
       (position) => {
         const next = { latitude: position.coords.latitude, longitude: position.coords.longitude };
         setOrigin(next);
-        try {
-          sessionStorage.setItem("tasteapp-search-origin", JSON.stringify(next));
-        } catch {
-          /* Continue without persistence. */
-        }
+        setSearchOrigin(next);
       },
       () => {
         setMessage("Location unavailable. Search for a place instead.");

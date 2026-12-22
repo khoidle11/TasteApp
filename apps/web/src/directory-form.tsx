@@ -17,6 +17,8 @@ import {
   submitDirectoryProposal
 } from "../app/contribute/menu-item-actions";
 
+import { getSearchOrigin } from "./search-origin";
+
 type Mode = "new-restaurant" | "add-location" | "restaurant-correction" | "menu-correction";
 export function DirectoryContributionForm({
   restaurantHandle,
@@ -45,12 +47,7 @@ export function DirectoryContributionForm({
   const [message, setMessage] = useState("");
   const selectedLocation = restaurant?.locations.find((location) => location.id === locationId);
   useEffect(() => {
-    try {
-      const raw = sessionStorage.getItem("tasteapp-search-origin");
-      if (raw) setOrigin(JSON.parse(raw) as MenuItemTargetOptions["origin"]);
-    } catch {
-      /* Search remains available. */
-    }
+    setOrigin(getSearchOrigin());
   }, []);
   useEffect(() => {
     if (!mode || mode === "new-restaurant" || (!query.trim() && !origin && !restaurantHandle))
