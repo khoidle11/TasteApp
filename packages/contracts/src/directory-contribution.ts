@@ -40,7 +40,13 @@ export const AddressPreviewInputSchema = z
   .object({ address: z.string().trim().min(1).max(400) })
   .strict();
 export const AddressPreviewSchema = z.discriminatedUnion("status", [
-  z.object({ status: z.literal("matched"), address: z.string().min(1) }),
+  z.object({
+    status: z.literal("matched"),
+    address: z.string().min(1),
+    coordinates: z
+      .object({ latitude: z.number().min(-90).max(90), longitude: z.number().min(-180).max(180) })
+      .optional()
+  }),
   z.object({ status: z.literal("not-found") }),
   z.object({ status: z.literal("unavailable") })
 ]);

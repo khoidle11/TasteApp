@@ -82,7 +82,11 @@ it("returns the standardized address and reuses cached geocoding results", async
   const context = { ...options, geocodingProvider, geocodingCacheRepository };
   const expected = {
     statusCode: 200,
-    body: { status: "matched", address: "100 Main St, Seattle, WA" }
+    body: {
+      status: "matched",
+      address: "100 Main St, Seattle, WA",
+      coordinates: { latitude: 47.6, longitude: -122.3 }
+    }
   };
   expect(
     await routeRequest("POST", addressPath, { ...context, body: { address: "100 Main Street" } })

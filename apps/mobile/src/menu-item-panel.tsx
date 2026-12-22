@@ -49,7 +49,8 @@ export function MenuItemPanel({
   initialPlace,
   initialDish,
   onClose,
-  onReview
+  onReview,
+  onOriginChange
 }: {
   getAuthToken?: () => Promise<string | null>;
   origin?: MenuItemTargetOptions["origin"];
@@ -57,11 +58,15 @@ export function MenuItemPanel({
   initialDish?: Dish;
   onClose?: () => void;
   onReview?: (target: MobileReviewTarget) => void;
+  onOriginChange?: (origin: NonNullable<MenuItemTargetOptions["origin"]>) => void;
 }) {
   const [step, setStep] = useState<"place" | "dish" | "menu" | "confirm" | "success">(
     initialPlace ? (initialDish ? "menu" : "dish") : "place"
   );
   const [query, setQuery] = useState("");
+  const [area, setArea] = useState("");
+  const [areaLabel, setAreaLabel] = useState("");
+  const [checkedDish, setCheckedDish] = useState("");
   const [places, setPlaces] = useState<MenuItemTarget[]>([]);
   const [place, setPlace] = useState<Place | null>(initialPlace ?? null);
   const [dishQuery, setDishQuery] = useState("");
@@ -106,7 +111,10 @@ export function MenuItemPanel({
       void client
         .canonicalDishes(dishQuery)
         .then((result) => {
-          if (!cancelled) setDishes(result);
+          if (!cancelled) {
+            setDishes(result);
+            setCheckedDish(normalized(dishQuery));
+          }
         })
         .catch(() => {
           if (!cancelled) setMessage("Couldn’t load dish types.");
@@ -142,6 +150,26 @@ export function MenuItemPanel({
     (item) => normalized(item.name) === normalized(name) && item.canonicalDishId === dish?.id
   );
   const duplicate = same?.locations.some((item) => item.locationId === place?.location.id);
+  async function resolveArea() {
+    if (!area.trim() || !onOriginChange) return;
+    setBusy(true);
+    try {
+      const result = await client.previewAddress(area);
+      if (result.status !== "matched" || !result.coordinates) {
+        setMessage("Couldn’t resolve that area. Try another city or ZIP code.");
+        return;
+      }
+      onOriginChange(result.coordinates);
+      setAreaLabel(result.address);
+      setQuery("");
+      setPlace(null);
+      setMessage("");
+    } catch {
+      setMessage("Area search unavailable. Search by restaurant name instead.");
+    } finally {
+      setBusy(false);
+    }
+  }
   function field(
     label: string,
     value: string,
@@ -286,6 +314,17 @@ export function MenuItemPanel({
       {step === "place" && (
         <>
           <Text style={styles.heading}>Where did you eat?</Text>
+          {onOriginChange && (
+            <>
+              {field("Search area (city or ZIP code)", area, setArea)}
+              {choice("Find nearby locations", () => void resolveArea(), false, !area.trim())}
+              {areaLabel ? (
+                <Text>{areaLabel}</Text>
+              ) : origin ? (
+                <Text>Near your search location</Text>
+              ) : null}
+            </>
+          )}
           {field("Search restaurant or location", query, setQuery)}
           {places.flatMap((restaurant) =>
             restaurant.locations.map((location) => (
@@ -318,7 +357,12 @@ export function MenuItemPanel({
               {place.restaurant.name} · {place.location.name}
             </Text>
           )}
-          {field("Search dishes", dishQuery, setDishQuery)}
+          {field("Search dishes", dishQuery, (value) => {
+            setDishQuery(value);
+            setDishes([]);
+            setCheckedDish("");
+            setDish(null);
+          })}
           <View style={styles.grid}>
             {(dishQuery.trim() ? dishes : presets).map((option) => (
               <Pressable
@@ -336,6 +380,7 @@ export function MenuItemPanel({
             ))}
           </View>
           {dishQuery.trim() &&
+            checkedDish === normalized(dishQuery) &&
             dishes.length === 0 &&
             choice(`Suggest ${dishQuery}`, () => {
               choose({ name: dishQuery.trim() });

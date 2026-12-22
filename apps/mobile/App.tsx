@@ -1,3 +1,4 @@
+import type { MenuItemTargetOptions } from "@tasteapp/contracts";
 import { ClerkProvider, useAuth, useUser } from "@clerk/expo";
 import { tokenCache } from "@clerk/expo/token-cache";
 import { useState } from "react";
@@ -55,6 +56,7 @@ function TasteAppMobileShell({
       : null
   );
   const health = getMobileHealthStatus();
+  const [origin, setOrigin] = useState<MenuItemTargetOptions["origin"]>();
   const [contribution, setContribution] = useState<"dish" | "directory" | null>(null);
 
   return (
@@ -95,10 +97,14 @@ function TasteAppMobileShell({
           >
             <Text style={styles.action}>Directory updates</Text>
           </Pressable>
-          {contribution === "directory" && <DirectoryPanel getAuthToken={getAuthToken} />}
+          {contribution === "directory" && (
+            <DirectoryPanel getAuthToken={getAuthToken} origin={origin} />
+          )}
           {contribution === "dish" && (
             <MenuItemPanel
               getAuthToken={getAuthToken}
+              origin={origin}
+              onOriginChange={setOrigin}
               onClose={() => {
                 setContribution(null);
               }}
