@@ -4,8 +4,10 @@ import type {
   MenuItemDto,
   MenuItemLocationInput,
   MenuItemSuggestionInput,
-  MenuItemTarget
+  MenuItemTarget,
+  MenuItemTargetOptions
 } from "@tasteapp/contracts";
+import { distanceInMiles } from "./location-discovery.js";
 import { apiPrisma } from "./prisma-client.js";
 import type { MenuItemRepository } from "./menu-item.js";
 
@@ -146,31 +148,110 @@ export class PrismaMenuItemRepository implements MenuItemRepository {
     });
   }
 
-  async findTargets(query: string, userId: string): Promise<MenuItemTarget[]> {
+  async findTargets(
+    query: string,
+    userId: string,
+    options: MenuItemTargetOptions = {}
+  ): Promise<MenuItemTarget[]> {
     const visibility = catalogVisibility(userId);
+    const origin = options.origin;
+    const nearby = origin && !query && !options.handle;
+    const search = { contains: query, mode: "insensitive" as const };
+    const longitudeDelta = origin
+      ? Math.min(180, 0.16 / Math.max(0.001, Math.abs(Math.cos((origin.latitude * Math.PI) / 180))))
+      : 0;
+    const west = (origin?.longitude ?? 0) - longitudeDelta;
+    const east = (origin?.longitude ?? 0) + longitudeDelta;
+    const longitudeRange =
+      west < -180
+        ? { OR: [{ longitude: { gte: west + 360 } }, { longitude: { lte: east } }] }
+        : east > 180
+          ? { OR: [{ longitude: { gte: west } }, { longitude: { lte: east - 360 } }] }
+          : { longitude: { gte: west, lte: east } };
     const restaurants = await this.prisma.restaurant.findMany({
-      where: { ...visibility, displayName: { contains: query, mode: "insensitive" } },
+      where: {
+        AND: [
+          visibility,
+          options.handle
+            ? { urlHandle: options.handle }
+            : query
+              ? {
+                  OR: [
+                    { displayName: search },
+                    {
+                      locations: {
+                        some: {
+                          AND: [visibility, { OR: [{ displayName: search }, { address: search }] }]
+                        }
+                      }
+                    }
+                  ]
+                }
+              : {},
+          ...(nearby
+            ? [
+                {
+                  locations: {
+                    some: {
+                      AND: [
+                        visibility,
+                        { latitude: { gte: origin.latitude - 0.16, lte: origin.latitude + 0.16 } },
+                        longitudeRange
+                      ]
+                    }
+                  }
+                }
+              ]
+            : [])
+        ]
+      },
       select: {
         id: true,
         displayName: true,
+        urlHandle: true,
         locations: {
           where: visibility,
-          select: { id: true, displayName: true, address: true },
+          select: { id: true, displayName: true, address: true, latitude: true, longitude: true },
           orderBy: [{ displayName: "asc" }, { id: "asc" }]
         }
       },
       orderBy: [{ displayName: "asc" }, { id: "asc" }],
-      take: 20
+      ...(nearby ? {} : { take: 20 })
     });
-    return restaurants.map((restaurant) => ({
+    const targets = restaurants.map((restaurant) => ({
       id: restaurant.id,
       name: restaurant.displayName,
-      locations: restaurant.locations.map((location) => ({
-        id: location.id,
-        name: location.displayName,
-        address: location.address
-      }))
+      urlHandle: restaurant.urlHandle,
+      locations: restaurant.locations
+        .map((location) => ({
+          id: location.id,
+          name: location.displayName,
+          address: location.address,
+          ...(origin && location.latitude != null && location.longitude != null
+            ? {
+                distanceMiles: distanceInMiles(origin, {
+                  latitude: location.latitude,
+                  longitude: location.longitude
+                })
+              }
+            : {})
+        }))
+        .filter(
+          (location) =>
+            !origin ||
+            query ||
+            options.handle !== undefined ||
+            (location.distanceMiles !== undefined && location.distanceMiles <= 10)
+        )
+        .sort((a, b) => (a.distanceMiles ?? Infinity) - (b.distanceMiles ?? Infinity))
     }));
+    return targets
+      .filter((target) => target.locations.length > 0 || !origin || query || options.handle)
+      .sort(
+        (a, b) =>
+          (a.locations[0]?.distanceMiles ?? Infinity) - (b.locations[0]?.distanceMiles ?? Infinity)
+      )
+      .slice(0, 20);
   }
 
   async suggest(input: MenuItemSuggestionInput, userId: string): Promise<MenuItemDto[]> {

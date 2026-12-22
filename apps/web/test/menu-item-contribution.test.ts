@@ -27,12 +27,12 @@ it("shows live contribution controls only to signed-in visitors", () => {
     createElement(MvpExperiencePage, { page: "contribute", signedIn: false, contributionForm })
   );
   expect(signedOut).toContain("Sign in before a contribution");
-  expect(signedOut).not.toContain("Find restaurants");
+  expect(signedOut).not.toContain("Where did you eat?");
   const signedIn = renderToStaticMarkup(
     createElement(MvpExperiencePage, { page: "contribute", signedIn: true, contributionForm })
   );
-  expect(signedIn).toContain("Find restaurants");
-  expect(signedIn).toContain("Restaurant name");
+  expect(signedIn).toContain("Where did you eat?");
+  expect(signedIn).toContain("Search restaurant or location");
   expect(signedIn).not.toContain("Design preview using sample data");
 });
 
@@ -60,4 +60,17 @@ it("sends the contributor's Clerk token to the configured backend and refuses gu
   state.token = null;
   await expect(createMenuItemContribution(input)).rejects.toThrow("Sign in");
   expect(request).toHaveBeenCalledTimes(2);
+});
+
+it("uses a discreet add-dish entry on search and keeps directory edits separate", () => {
+  const search = renderToStaticMarkup(
+    createElement(MvpExperiencePage, { page: "search", searchQuery: "Tonkotsu ramen" })
+  );
+  expect(search).toContain("Something tasty missing?");
+  expect(search).toContain("/contribute?dish=Tonkotsu%20ramen");
+  const restaurant = renderToStaticMarkup(
+    createElement(MvpExperiencePage, { page: "restaurant", restaurantHandle: "kizuki" })
+  );
+  expect(restaurant).toContain("restaurant=kizuki");
+  expect(restaurant).toContain("/contribute/directory?");
 });

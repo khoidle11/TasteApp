@@ -221,7 +221,9 @@ export function ReviewWizard({ initialTarget }: { initialTarget?: DishReviewTarg
                 <button
                   className="button button-secondary"
                   disabled={busy || !details[entry.id]}
-                  onClick={() => { startEdit(entry); }}
+                  onClick={() => {
+                    startEdit(entry);
+                  }}
                 >
                   Edit
                 </button>
@@ -314,7 +316,9 @@ export function ReviewWizard({ initialTarget }: { initialTarget?: DishReviewTarg
                   key={item.id}
                   type="button"
                   className={`wizard-row ${dish?.id === item.id ? "selected" : ""}`}
-                  onClick={() => { setDish(item); }}
+                  onClick={() => {
+                    setDish(item);
+                  }}
                 >
                   {item.name}
                 </button>
@@ -375,8 +379,9 @@ export function ReviewWizard({ initialTarget }: { initialTarget?: DishReviewTarg
                     type="button"
                     aria-pressed={ratings[signal.key] === rating}
                     className={`review-score ${ratings[signal.key] === rating ? "selected" : ""}`}
-                    onClick={() => { setRatings((previous) => ({ ...previous, [signal.key]: rating })); }
-                    }
+                    onClick={() => {
+                      setRatings((previous) => ({ ...previous, [signal.key]: rating }));
+                    }}
                   >
                     {rating}
                   </button>
@@ -396,7 +401,9 @@ export function ReviewWizard({ initialTarget }: { initialTarget?: DishReviewTarg
                   className="wizard-input"
                   value={note}
                   maxLength={2000}
-                  onChange={(event) => { setNote(event.target.value); }}
+                  onChange={(event) => {
+                    setNote(event.target.value);
+                  }}
                   placeholder="What made this bite memorable?"
                 />
               </label>

@@ -1,358 +1,606 @@
 "use client";
-
-import { useState, type SubmitEvent } from "react";
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 import {
   buildMenuItemLocationFacts,
   type CanonicalDish,
   type MenuItemDto,
-  type MenuItemTarget
+  type MenuItemTarget,
+  type MenuItemTargetOptions
 } from "@tasteapp/contracts";
 import {
+  createDishType,
   createMenuItemContribution,
   findCanonicalDishes,
   findExistingMenuItems,
   findRestaurants,
   submitMenuItemLocationContribution
 } from "../app/contribute/menu-item-actions";
+import { DishPresetArt, dishPresets } from "./dish-preset-art";
 
-export function MenuItemContributionForm() {
-  const [restaurantQuery, setRestaurantQuery] = useState("");
-  const [restaurants, setRestaurants] = useState<MenuItemTarget[]>([]);
-  const [restaurant, setRestaurant] = useState<MenuItemTarget | null>(null);
-  const [dishQuery, setDishQuery] = useState("");
+type Place = { restaurant: MenuItemTarget; location: MenuItemTarget["locations"][number] };
+type DishChoice = { name: string; id?: string };
+type Step = "place" | "dish" | "menu" | "confirm" | "success";
+const normalize = (value: string) => value.trim().toLocaleLowerCase().replace(/\s+/g, " ");
+
+export function MenuItemContributionForm({
+  restaurantHandle,
+  restaurantName,
+  locationName,
+  dishName
+}: {
+  restaurantHandle?: string;
+  restaurantName?: string;
+  locationName?: string;
+  dishName?: string;
+} = {}) {
+  const [step, setStep] = useState<Step>("place");
+  const [placeQuery, setPlaceQuery] = useState(restaurantName ?? "");
+  const [targets, setTargets] = useState<MenuItemTarget[]>([]);
+  const [place, setPlace] = useState<Place | null>(null);
+  const [origin, setOrigin] = useState<MenuItemTargetOptions["origin"]>();
+  const [dishQuery, setDishQuery] = useState(dishName ?? "");
   const [dishes, setDishes] = useState<CanonicalDish[]>([]);
-  const [dish, setDish] = useState<CanonicalDish | null>(null);
-  const [name, setName] = useState("");
-  const [checked, setChecked] = useState(false);
-  const [suggestions, setSuggestions] = useState<MenuItemDto[]>([]);
-  const [existing, setExisting] = useState<MenuItemDto | null>(null);
-  const [createNew, setCreateNew] = useState(false);
-  const [locationId, setLocationId] = useState("");
-  const [active, setActive] = useState(true);
+  const [checkedDishQuery, setCheckedDishQuery] = useState("");
+  const [dish, setDish] = useState<DishChoice | null>(null);
+  const [menuName, setMenuName] = useState("");
+  const [matches, setMatches] = useState<MenuItemDto[]>([]);
+  const [checkedName, setCheckedName] = useState("");
   const [price, setPrice] = useState("");
-  const [maxPrice, setMaxPrice] = useState("");
-  const [currency, setCurrency] = useState("USD");
-  const [lastSeen, setLastSeen] = useState("");
+  const [saved, setSaved] = useState<MenuItemDto | null>(null);
   const [busy, setBusy] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
+  const initial = useRef(true);
+  const prefillDish = useRef(true);
+  const changeReturn = useRef<Step | null>(null);
+  const submittedDish = useRef<CanonicalDish | null>(null);
+  const currentMatch = matches.find(
+    (item) => normalize(item.name) === normalize(menuName) && item.canonicalDishId === dish?.id
+  );
+  const duplicate = currentMatch?.locations.some(
+    (location) => location.locationId === place?.location.id
+  );
 
-  async function run(work: () => Promise<void>) {
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem("tasteapp-search-origin");
+      if (raw) {
+        const data = JSON.parse(raw) as { latitude: number; longitude: number };
+        if (Number.isFinite(data.latitude) && Number.isFinite(data.longitude)) setOrigin(data);
+      }
+    } catch {
+      /* Search remains available without session coordinates. */
+    }
+  }, []);
+
+  useEffect(() => {
+    if (step !== "place" || (!placeQuery.trim() && !origin && !restaurantHandle)) return;
+    const cancellation = { cancelled: false };
+    const timer = setTimeout(() => {
+      setLoading(true);
+      setMessage("");
+      const handle = initial.current ? restaurantHandle : undefined;
+      void findRestaurants(placeQuery, { origin, handle })
+        .then((results) =>
+          !results.length && handle && placeQuery && !cancellation.cancelled
+            ? findRestaurants(placeQuery, { origin })
+            : results
+        )
+        .then((results) => {
+          if (cancellation.cancelled) return;
+          setTargets(results);
+          if (initial.current && (handle || restaurantName)) {
+            const target = results.find(
+              (item) =>
+                item.urlHandle === handle ||
+                normalize(item.name) === normalize(restaurantName ?? "")
+            );
+            const location =
+              target?.locations.find(
+                (item) => normalize(item.name) === normalize(locationName ?? "")
+              ) ?? (target?.locations.length === 1 ? target.locations[0] : undefined);
+            if (target && location) {
+              setPlace({ restaurant: target, location });
+              setStep("dish");
+            }
+            initial.current = false;
+          }
+          if (!results.length) setMessage("No matching places. Try another name.");
+        })
+        .catch(() => {
+          if (!cancellation.cancelled) setMessage("Couldn’t load places. Try again.");
+        })
+        .finally(() => {
+          if (!cancellation.cancelled) setLoading(false);
+        });
+    }, 350);
+    return () => {
+      cancellation.cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [step, placeQuery, origin, restaurantHandle, restaurantName, locationName]);
+
+  useEffect(() => {
+    if (step !== "dish" || !dishQuery.trim()) return;
+    const cancellation = { cancelled: false };
+    const timer = setTimeout(() => {
+      setLoading(true);
+      setMessage("");
+      void findCanonicalDishes(dishQuery)
+        .then((results) => {
+          if (cancellation.cancelled) return;
+          setDishes(results);
+          setCheckedDishQuery(normalize(dishQuery));
+          if (prefillDish.current && dishName && normalize(dishQuery) === normalize(dishName)) {
+            prefillDish.current = false;
+            const exact = results.find((result) => normalize(result.name) === normalize(dishName));
+            if (exact) {
+              setDish(exact);
+              setMenuName(exact.name);
+              setStep("menu");
+            }
+          }
+        })
+        .catch(() => {
+          if (!cancellation.cancelled) setMessage("Couldn’t load dish matches. Try again.");
+        })
+        .finally(() => {
+          if (!cancellation.cancelled) setLoading(false);
+        });
+    }, 350);
+    return () => {
+      cancellation.cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [step, dishQuery, dishName]);
+
+  useEffect(() => {
+    if (step !== "menu" || !place || !menuName.trim()) return;
+    const cancellation = { cancelled: false };
+    const timer = setTimeout(() => {
+      setLoading(true);
+      setMessage("");
+      void findExistingMenuItems(place.restaurant.id, menuName)
+        .then((results) => {
+          if (!cancellation.cancelled) {
+            setMatches(results);
+            setCheckedName(normalize(menuName));
+          }
+        })
+        .catch(() => {
+          if (!cancellation.cancelled) setMessage("Couldn’t check this menu. Try again.");
+        })
+        .finally(() => {
+          if (!cancellation.cancelled) setLoading(false);
+        });
+    }, 350);
+    return () => {
+      cancellation.cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [step, place, menuName]);
+
+  function useLocation() {
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const next = { latitude: position.coords.latitude, longitude: position.coords.longitude };
+        setOrigin(next);
+        try {
+          sessionStorage.setItem("tasteapp-search-origin", JSON.stringify(next));
+        } catch {
+          /* Continue without persistence. */
+        }
+      },
+      () => {
+        setMessage("Location unavailable. Search for a place instead.");
+      },
+      { timeout: 7000 }
+    );
+  }
+  function choosePlace(next: Place) {
+    initial.current = false;
+    setPlace(next);
+    setMessage("");
+    setCheckedName("");
+    setMatches([]);
+  }
+  function continuePlace() {
+    if (!place) return;
+    setStep(changeReturn.current ?? "dish");
+    changeReturn.current = null;
+  }
+  function chooseDish(next: DishChoice) {
+    submittedDish.current = null;
+    setDish(next);
+  }
+  async function continueDish() {
+    if (!dish) return;
+    const next = dish;
     setBusy(true);
     setMessage("");
     try {
-      await work();
+      const candidates = next.id ? [] : await findCanonicalDishes(next.name);
+      const existing = candidates.find((item) => normalize(item.name) === normalize(next.name));
+      const choice = existing ?? next;
+      setDish(choice);
+      setMenuName(choice.name);
+      setCheckedName("");
+      setMatches([]);
+      setStep("menu");
     } catch {
-      setMessage(
-        "Unable to complete the request. Please check your details or sign in again and retry."
-      );
+      setMessage("Couldn’t check that dish type. Try again.");
     } finally {
       setBusy(false);
     }
   }
-
-  function resetMenu() {
-    setChecked(false);
-    setSuggestions([]);
-    setExisting(null);
-    setCreateNew(false);
-  }
-
-  function submit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!restaurant || !checked) return;
-    void run(async () => {
+  async function submit() {
+    if (!place || !dish || !menuName.trim() || busy) return;
+    setBusy(true);
+    setMessage("");
+    try {
       const location = buildMenuItemLocationFacts({
-        locationId,
-        active,
+        locationId: place.location.id,
+        active: true,
         price,
-        maxPrice,
-        currency,
-        lastSeen
+        maxPrice: "",
+        currency: "USD",
+        lastSeen: ""
       });
-      let result: MenuItemDto;
-      if (existing && location)
-        result = await submitMenuItemLocationContribution(existing.id, location);
-      else if (createNew && dish)
-        result = await createMenuItemContribution({
-          restaurantId: restaurant.id,
-          canonicalDishId: dish.id,
-          name,
-          location
-        });
-      else return;
-      setMessage(`Thanks! Your contribution for ${result.name} is waiting for review.`);
-      setName("");
-      resetMenu();
-      setPrice("");
-      setMaxPrice("");
-      setLastSeen("");
-      setActive(true);
-    });
+      if (!location) return;
+      const existingType =
+        submittedDish.current ??
+        (dish.id
+          ? { ...dish, id: dish.id, verificationState: "verified" as const }
+          : await createDishType(dish.name));
+      submittedDish.current = existingType;
+      const latest = await findExistingMenuItems(place.restaurant.id, menuName);
+      const same = latest.find(
+        (item) =>
+          normalize(item.name) === normalize(menuName) && item.canonicalDishId === existingType.id
+      );
+      if (same?.locations.some((entry) => entry.locationId === place.location.id)) {
+        setDish(existingType);
+        setMatches(latest);
+        setCheckedName(normalize(menuName));
+        setStep("menu");
+        return;
+      }
+      const result = same
+        ? await submitMenuItemLocationContribution(same.id, location)
+        : await createMenuItemContribution({
+            restaurantId: place.restaurant.id,
+            canonicalDishId: existingType.id,
+            name: menuName,
+            location
+          });
+      setSaved(result);
+      setStep("success");
+    } catch {
+      setMessage("Couldn’t add the dish. Check your details and retry.");
+    } finally {
+      setBusy(false);
+    }
   }
-
+  const reviewHref = (item: MenuItemDto) =>
+    `/reviews/new?${new URLSearchParams({ restaurantDishId: item.restaurantDishId, locationId: place?.location.id ?? "", name: item.name, restaurant: place?.restaurant.name ?? "", location: place?.location.name ?? "" })}`;
+  const placeContext = place && (
+    <div className="contribution-context">
+      <span aria-hidden="true">⌖</span>
+      <div>
+        <strong>{place.restaurant.name}</strong>
+        <small>{place.location.name}</small>
+      </div>
+      <button
+        type="button"
+        className="text-button"
+        onClick={() => {
+          changeReturn.current = step;
+          setStep("place");
+        }}
+      >
+        Change
+      </button>
+    </div>
+  );
+  const stepNumber = step === "place" ? 1 : step === "dish" ? 1 : step === "menu" ? 2 : 3;
+  const choices = dishQuery.trim()
+    ? dishes.map((result) => ({ id: result.id, name: result.name }))
+    : dishPresets.map((preset) => ({ name: preset.name }));
   return (
-    <form className="menu-contribution" onSubmit={submit}>
-      <fieldset disabled={busy}>
-        <legend>1. Find a restaurant</legend>
-        <div className="form-grid">
-          <label>
-            Restaurant name
+    <section className="contribution-wizard" aria-label="Add a missing dish">
+      {step !== "success" && (
+        <div className="wizard-progress" aria-label={`Step ${String(stepNumber)} of 3`}>
+          <span style={{ width: `${String((stepNumber / 3) * 100)}%` }} />
+        </div>
+      )}
+      {step === "place" && (
+        <>
+          <h1>Where did you eat?</h1>
+          <p>Choose the restaurant location where you had the dish.</p>
+          <button className="subtle-location" type="button" onClick={useLocation}>
+            {origin ? "⌖ Near your search location" : "⌖ Use my location"}
+          </button>
+          <label className="wizard-label">
+            Search restaurant or location
             <input
-              value={restaurantQuery}
+              className="wizard-input"
+              value={placeQuery}
               onChange={(event) => {
-                setRestaurantQuery(event.target.value);
-                setRestaurant(null);
-                setLocationId("");
-                setRestaurants([]);
-                resetMenu();
+                initial.current = false;
+                setPlaceQuery(event.target.value);
               }}
+              placeholder="Find a place"
             />
           </label>
-          <button
-            className="button button-secondary"
-            type="button"
-            disabled={!restaurantQuery.trim()}
-            onClick={() =>
-              void run(async () => {
-                const results = await findRestaurants(restaurantQuery);
-                setRestaurants(results);
-                if (!results.length) setMessage("No matching restaurants found.");
-              })
-            }
-          >
-            Find restaurants
-          </button>
-        </div>
-        {restaurants.length > 0 && (
-          <label>
-            Choose restaurant
-            <select
-              value={restaurant?.id ?? ""}
-              onChange={(event) => {
-                setRestaurant(restaurants.find((item) => item.id === event.target.value) ?? null);
-                setLocationId("");
-                resetMenu();
-              }}
-            >
-              <option value="">Select a restaurant</option>
-              {restaurants.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.name}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-      </fieldset>
-      {restaurant && (
-        <fieldset disabled={busy}>
-          <legend>2. Check the menu</legend>
-          <div className="form-grid">
-            <label>
-              Actual menu name
-              <input
-                value={name}
-                onChange={(event) => {
-                  setName(event.target.value);
-                  resetMenu();
-                }}
-              />
-            </label>
-            <button
-              className="button button-secondary"
-              type="button"
-              disabled={!name.trim()}
-              onClick={() =>
-                void run(async () => {
-                  const matches = await findExistingMenuItems(restaurant.id, name);
-                  setSuggestions(matches);
-                  setCreateNew(matches.length === 0);
-                  setExisting(null);
-                  setLocationId("");
-                  setChecked(true);
-                })
-              }
-            >
-              Check for existing dishes
-            </button>
-          </div>
-          {checked && (
-            <>
-              <label>
-                Menu Item
-                <select
-                  value={existing?.id ?? (createNew ? "new" : "")}
-                  onChange={(event) => {
-                    setExisting(suggestions.find((item) => item.id === event.target.value) ?? null);
-                    setCreateNew(event.target.value === "new");
-                    setLocationId("");
+          <div className="wizard-list">
+            {targets.flatMap((restaurant) =>
+              restaurant.locations.map((location) => (
+                <button
+                  className={`wizard-row ${place?.location.id === location.id ? "selected" : ""}`}
+                  key={location.id}
+                  type="button"
+                  onClick={() => {
+                    choosePlace({ restaurant, location });
                   }}
                 >
-                  <option value="">Choose a Menu Item</option>
-                  <option value="new">Add a different Menu Item</option>
-                  {suggestions.map((item) => (
-                    <option key={item.id} value={item.id}>
-                      {item.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              {suggestions.length === 0 && (
-                <p className="form-help">No existing Menu Items found.</p>
-              )}
-            </>
-          )}
-          {checked && createNew && (
-            <div className="form-grid">
-              <label>
-                Canonical Dish name
-                <input
-                  value={dishQuery}
-                  onChange={(event) => {
-                    setDishQuery(event.target.value);
-                    setDish(null);
-                    setDishes([]);
-                  }}
-                />
-              </label>
+                  <span>
+                    <strong>{restaurant.name}</strong>
+                    <small>
+                      {location.name}
+                      {location.address ? ` · ${location.address}` : ""}
+                    </small>
+                  </span>
+                  {location.distanceMiles !== undefined && (
+                    <small>{location.distanceMiles.toFixed(1)} mi</small>
+                  )}
+                  <span aria-hidden="true">›</span>
+                </button>
+              ))
+            )}
+          </div>
+          <button
+            type="button"
+            className="button button-primary"
+            disabled={!place}
+            onClick={continuePlace}
+          >
+            Next
+          </button>
+          <Link href="/contribute/directory" className="quiet-link">
+            Place not listed? Suggest it
+          </Link>
+        </>
+      )}
+      {step === "dish" && (
+        <>
+          <h1>What did you eat?</h1>
+          <p>Pick a familiar dish or search for something else.</p>
+          {placeContext}
+          <label className="wizard-label">
+            Search dishes
+            <input
+              className="wizard-input"
+              value={dishQuery}
+              onChange={(event) => {
+                setDishQuery(event.target.value);
+                setDishes([]);
+                setCheckedDishQuery("");
+                setDish(null);
+              }}
+              placeholder="Tonkotsu ramen, gyoza…"
+            />
+          </label>
+          <div className="preset-grid">
+            {choices.map((choice) => (
+              <button
+                key={choice.name}
+                type="button"
+                disabled={busy}
+                className={`preset-card ${dish?.name === choice.name ? "selected" : ""}`}
+                onClick={() => {
+                  chooseDish(choice);
+                }}
+              >
+                <DishPresetArt name={choice.name} />
+                <strong>{choice.name}</strong>
+              </button>
+            ))}
+          </div>
+          {dishQuery.trim() &&
+            checkedDishQuery === normalize(dishQuery) &&
+            !loading &&
+            dishes.length === 0 && (
               <button
                 className="button button-secondary"
                 type="button"
-                disabled={!dishQuery.trim()}
-                onClick={() =>
-                  void run(async () => {
-                    const results = await findCanonicalDishes(dishQuery);
-                    setDishes(results);
-                    if (!results.length) setMessage("No matching Canonical Dishes found.");
-                  })
-                }
+                disabled={busy || Boolean(message)}
+                onClick={() => {
+                  chooseDish({ name: dishQuery.trim() });
+                }}
               >
-                Find dishes
+                Suggest {dishQuery.trim()}
               </button>
-              {dishes.length > 0 && (
-                <label className="full-field">
-                  Canonical Dish
-                  <select
-                    value={dish?.id ?? ""}
-                    onChange={(event) => {
-                      setDish(dishes.find((item) => item.id === event.target.value) ?? null);
-                    }}
-                  >
-                    <option value="">Select a dish</option>
-                    {dishes.map((item) => (
-                      <option key={item.id} value={item.id}>
-                        {item.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              )}
-            </div>
-          )}
-        </fieldset>
-      )}
-      {restaurant && checked && ((createNew && dish !== null) || existing !== null) && (
-        <fieldset disabled={busy}>
-          <legend>3. Location and menu facts</legend>
-          <label>
-            Serving Location
-            <select
-              value={locationId}
-              onChange={(event) => {
-                setLocationId(event.target.value);
-                const found = existing?.locations.find(
-                  (item) => item.locationId === event.target.value
-                );
-                const facts = found?.pendingProposal ?? found;
-                setActive(facts?.active ?? true);
-                setPrice(
-                  facts?.priceMinMinor == null ? "" : (facts.priceMinMinor / 100).toFixed(2)
-                );
-                setMaxPrice(
-                  facts?.priceMaxMinor == null ? "" : (facts.priceMaxMinor / 100).toFixed(2)
-                );
-                setCurrency(facts?.currency ?? "USD");
-                setLastSeen(facts?.lastSeenAt?.slice(0, 10) ?? "");
+            )}
+          <div className="wizard-footer">
+            <button
+              className="button button-secondary"
+              type="button"
+              onClick={() => {
+                setStep("place");
               }}
             >
-              <option value="">{existing ? "Choose a location" : "Location not known yet"}</option>
-              {restaurant.locations.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.name}
-                  {item.address ? ` · ${item.address}` : ""}
-                </option>
-              ))}
-            </select>
+              Back
+            </button>
+            <button
+              className="button button-primary"
+              type="button"
+              disabled={!dish || busy}
+              onClick={() => void continueDish()}
+            >
+              Next
+            </button>
+          </div>
+        </>
+      )}
+      {step === "menu" && dish && (
+        <>
+          <h1>What was it called?</h1>
+          <p>Use the exact name on the restaurant’s menu.</p>
+          {placeContext}
+          <div className="wizard-dish-thumb">
+            <DishPresetArt name={dish.name} />
+            <strong>{dish.name}</strong>
+          </div>
+          <label className="wizard-label">
+            Menu name
+            <input
+              className="wizard-input"
+              value={menuName}
+              onChange={(event) => {
+                setMenuName(event.target.value);
+                setCheckedName("");
+                setMatches([]);
+              }}
+            />
           </label>
-          {locationId && (
-            <div className="form-grid">
-              <label>
-                <span>Currently served</span>
-                <select
-                  value={active ? "yes" : "no"}
-                  onChange={(event) => {
-                    setActive(event.target.value === "yes");
-                  }}
-                >
-                  <option value="yes">Yes</option>
-                  <option value="no">No</option>
-                </select>
-              </label>
-              <label>
-                Last-known price
-                <input
-                  inputMode="decimal"
-                  value={price}
-                  onChange={(event) => {
-                    setPrice(event.target.value);
-                  }}
-                  placeholder="15.00"
-                />
-              </label>
-              <label>
-                Maximum price (optional)
-                <input
-                  inputMode="decimal"
-                  value={maxPrice}
-                  onChange={(event) => {
-                    setMaxPrice(event.target.value);
-                  }}
-                />
-              </label>
-              <label>
-                Currency
-                <input
-                  maxLength={3}
-                  value={currency}
-                  onChange={(event) => {
-                    setCurrency(event.target.value);
-                  }}
-                />
-              </label>
-              <label>
-                Last seen (optional)
-                <input
-                  type="date"
-                  value={lastSeen}
-                  onChange={(event) => {
-                    setLastSeen(event.target.value);
-                  }}
-                />
-              </label>
+          <p className="wizard-hint">We check this location as you type.</p>
+          {checkedName === normalize(menuName) && menuName.trim() && (
+            <div className={duplicate ? "wizard-notice" : "wizard-positive"}>
+              {duplicate
+                ? "We found this dish at this location!"
+                : currentMatch
+                  ? "This dish is known at another location. Add it here."
+                  : "✓ Looks like a new menu item."}
             </div>
           )}
-          <button
-            className="button button-primary"
-            disabled={Boolean(existing && !locationId)}
-            type="submit"
-          >
-            Submit for review
-          </button>
-        </fieldset>
+          {matches
+            .filter((item) => item !== currentMatch)
+            .map((item) => (
+              <button
+                type="button"
+                key={item.id}
+                className="wizard-row"
+                onClick={() => {
+                  setMenuName(item.name);
+                  setCheckedName("");
+                }}
+              >
+                <span>Did you mean {item.name}?</span>
+              </button>
+            ))}
+          {duplicate && currentMatch ? (
+            <Link className="button button-primary" href={reviewHref(currentMatch)}>
+              View dish & review
+            </Link>
+          ) : (
+            <div className="wizard-footer">
+              <button
+                className="button button-secondary"
+                onClick={() => {
+                  setStep("dish");
+                }}
+                type="button"
+              >
+                Back
+              </button>
+              <button
+                className="button button-primary"
+                disabled={loading || !menuName.trim() || checkedName !== normalize(menuName)}
+                type="button"
+                onClick={() => {
+                  setStep("confirm");
+                }}
+              >
+                Next
+              </button>
+            </div>
+          )}
+        </>
       )}
-      <p role="status" aria-live="polite">
-        {busy ? "Working…" : message}
+      {step === "confirm" && dish && place && (
+        <>
+          <h1>Ready to add it?</h1>
+          <p>Check the details before submitting.</p>
+          <div className="wizard-summary">
+            <div className="wizard-dish-thumb">
+              <DishPresetArt name={dish.name} />
+              <div>
+                <strong>{menuName}</strong>
+                <small>{dish.name}</small>
+              </div>
+            </div>
+            {placeContext}
+            <div>
+              <small>Menu name</small>
+              <strong>{menuName}</strong>
+              <button
+                type="button"
+                className="text-button"
+                onClick={() => {
+                  setStep("menu");
+                }}
+              >
+                Edit
+              </button>
+            </div>
+          </div>
+          <label className="wizard-label">
+            Price (optional)
+            <input
+              className="wizard-input"
+              inputMode="decimal"
+              value={price}
+              placeholder="e.g. 16.50"
+              onChange={(event) => {
+                setPrice(event.target.value);
+              }}
+            />
+          </label>
+          <p className="wizard-hint">You can leave this blank.</p>
+          <div className="wizard-footer">
+            <button
+              type="button"
+              className="button button-secondary"
+              onClick={() => {
+                setStep("menu");
+              }}
+            >
+              Back
+            </button>
+            <button
+              type="button"
+              className="button button-primary"
+              disabled={busy}
+              onClick={() => void submit()}
+            >
+              Add dish
+            </button>
+          </div>
+        </>
+      )}
+      {step === "success" && saved && dish && (
+        <div className="wizard-success">
+          <span className="success-check">✓</span>
+          <h1>Dish added!</h1>
+          <p>Thanks for helping someone find their next great bite.</p>
+          <DishPresetArt name={dish.name} />
+          <h2>{saved.name}</h2>
+          <p>
+            {place?.restaurant.name} · {place?.location.name}
+          </p>
+          <span className="wizard-positive">Submitted for a directory check</span>
+          <Link className="button button-primary" href={reviewHref(saved)}>
+            Review this dish
+          </Link>
+          <Link className="quiet-link" href="/dishes">
+            Done
+          </Link>
+        </div>
+      )}
+      <p role="status" aria-live="polite" className="wizard-hint">
+        {busy || loading ? "Checking…" : message}
       </p>
-    </form>
+    </section>
   );
 }

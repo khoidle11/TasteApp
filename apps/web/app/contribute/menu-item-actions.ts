@@ -1,16 +1,16 @@
 "use server";
-
 import { auth } from "@clerk/nextjs/server";
 import {
   menuItemContributionClient,
   type CreateMenuItemInput,
-  type MenuItemLocationInput
+  type MenuItemLocationInput,
+  type MenuItemTargetOptions,
+  type DirectoryProposalInput,
+  type SubmitRestaurantWithFirstLocationInput
 } from "@tasteapp/contracts";
-
 function client() {
   return menuItemContributionClient(async (path, body) => {
-    const session = await auth();
-    const token = await session.getToken();
+    const token = await (await auth()).getToken();
     if (!token) throw new Error("Sign in before contributing.");
     const response = await fetch(
       `${process.env.TASTEAPP_API_URL ?? "http://127.0.0.1:4000"}${path}`,
@@ -26,9 +26,8 @@ function client() {
     return response.json() as Promise<unknown>;
   });
 }
-
-export async function findRestaurants(query: string) {
-  return client().restaurants(query);
+export async function findRestaurants(query: string, options?: MenuItemTargetOptions) {
+  return client().restaurants(query, options);
 }
 export async function findCanonicalDishes(query: string) {
   return client().canonicalDishes(query);
@@ -44,4 +43,16 @@ export async function submitMenuItemLocationContribution(
   input: MenuItemLocationInput
 ) {
   return client().submitLocation(itemId, input);
+}
+export async function createDishType(name: string) {
+  return client().createDishType(name);
+}
+export async function previewAddress(address: string) {
+  return client().previewAddress(address);
+}
+export async function submitRestaurant(input: SubmitRestaurantWithFirstLocationInput) {
+  return client().submitRestaurant(input);
+}
+export async function submitDirectoryProposal(input: DirectoryProposalInput) {
+  return client().submitDirectoryProposal(input);
 }

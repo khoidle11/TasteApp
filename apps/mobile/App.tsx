@@ -3,15 +3,11 @@ import { tokenCache } from "@clerk/expo/token-cache";
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 
-import type { CatalogSubmissionConfirmation, LocationKind } from "@tasteapp/contracts";
-
 import { getMobileAccountShellState } from "./src/account-shell";
-import {
-  buildCatalogSubmissionPayload,
-  createEmptyCatalogSubmissionForm,
-  type MobileCatalogSubmissionForm
-} from "./src/catalog-submission";
-import { MenuItemPanel } from "./src/menu-item-panel";
+
+import { DirectoryPanel } from "./src/directory-panel";
+import { MenuItemPanel, type MobileReviewTarget } from "./src/menu-item-panel";
+import { ReviewPanel } from "./src/review-panel";
 import { getMobileHealthStatus } from "./src/health";
 
 export default function App() {
@@ -60,6 +56,8 @@ function TasteAppMobileShell({
       : null
   );
   const health = getMobileHealthStatus();
+  const [contribution, setContribution] = useState<"dish" | "directory" | "review" | null>(null);
+  const [reviewTarget, setReviewTarget] = useState<MobileReviewTarget | null>(null);
 
   return (
     <ScrollView contentContainerStyle={styles.screen}>
@@ -83,8 +81,45 @@ function TasteAppMobileShell({
       </View>
       {isSignedIn ? (
         <>
-          <CatalogSubmissionPanel getAuthToken={getAuthToken} />
-          <MenuItemPanel getAuthToken={getAuthToken} />
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => {
+              setContribution("dish");
+            }}
+          >
+            <Text style={styles.action}>✦ Add a missing dish</Text>
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => {
+              setContribution("directory");
+            }}
+          >
+            <Text style={styles.action}>Directory updates</Text>
+          </Pressable>
+          {contribution === "directory" && <DirectoryPanel getAuthToken={getAuthToken} />}
+          {contribution === "review" && reviewTarget && (
+            <ReviewPanel
+              target={reviewTarget}
+              getAuthToken={getAuthToken}
+              onClose={() => {
+                setContribution(null);
+                setReviewTarget(null);
+              }}
+            />
+          )}
+          {contribution === "dish" && (
+            <MenuItemPanel
+              getAuthToken={getAuthToken}
+              onReview={(target) => {
+                setReviewTarget(target);
+                setContribution("review");
+              }}
+              onClose={() => {
+                setContribution(null);
+              }}
+            />
+          )}
         </>
       ) : null}
     </ScrollView>
@@ -125,164 +160,6 @@ function MobileDiscoverySurface() {
     </View>
   );
 }
-
-type CatalogSubmissionPanelProps = {
-  getAuthToken?: () => Promise<string | null>;
-};
-
-function CatalogSubmissionPanel({ getAuthToken }: CatalogSubmissionPanelProps) {
-  const [form, setForm] = useState<MobileCatalogSubmissionForm>(createEmptyCatalogSubmissionForm);
-  const [confirmation, setConfirmation] = useState<CatalogSubmissionConfirmation | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-
-  async function submitCatalogContribution() {
-    setError(null);
-    setConfirmation(null);
-
-    try {
-      const payload = buildCatalogSubmissionPayload(form);
-      const apiUrl = process.env.EXPO_PUBLIC_TASTEAPP_API_URL;
-
-      if (!apiUrl) {
-        throw new Error("TasteApp API URL is not configured.");
-      }
-
-      const token = getAuthToken ? await getAuthToken() : null;
-
-      if (!token) {
-        throw new Error("Sign in again before submitting.");
-      }
-
-      setIsSubmitting(true);
-
-      const response = await fetch(`${apiUrl}/v1/catalog/submissions`, {
-        body: JSON.stringify(payload),
-        headers: {
-          authorization: `Bearer ${token}`,
-          "content-type": "application/json"
-        },
-        method: "POST"
-      });
-      const body = (await response.json()) as unknown;
-
-      if (!response.ok) {
-        const maybeError = body as { error?: unknown };
-        throw new Error(
-          typeof maybeError.error === "string" ? maybeError.error : "Submission failed."
-        );
-      }
-
-      const confirmedSubmission = body as CatalogSubmissionConfirmation;
-
-      setConfirmation(confirmedSubmission);
-      setForm(createEmptyCatalogSubmissionForm());
-    } catch (caughtError) {
-      setError(caughtError instanceof Error ? caughtError.message : "Submission failed.");
-    } finally {
-      setIsSubmitting(false);
-    }
-  }
-
-  return (
-    <View style={styles.panel}>
-      <Text style={styles.sectionTitle}>Suggest a missing Restaurant</Text>
-      <TextInput
-        accessibilityLabel="Restaurant name"
-        onChangeText={(restaurantName) => {
-          setForm((current) => ({ ...current, restaurantName }));
-        }}
-        placeholder="Restaurant name"
-        style={styles.input}
-        value={form.restaurantName}
-      />
-      <TextInput
-        accessibilityLabel="Location name"
-        onChangeText={(locationName) => {
-          setForm((current) => ({ ...current, locationName }));
-        }}
-        placeholder="Location name"
-        style={styles.input}
-        value={form.locationName}
-      />
-      <View style={styles.segmentedControl}>
-        {locationKinds.map((kind) => (
-          <Pressable
-            accessibilityRole="button"
-            key={kind}
-            onPress={() => {
-              setForm((current) => ({ ...current, locationKind: kind }));
-            }}
-            style={[
-              styles.segmentedButton,
-              form.locationKind === kind ? styles.segmentedButtonSelected : null
-            ]}
-          >
-            <Text
-              style={[
-                styles.segmentedButtonText,
-                form.locationKind === kind ? styles.segmentedButtonTextSelected : null
-              ]}
-            >
-              {locationKindLabels[kind]}
-            </Text>
-          </Pressable>
-        ))}
-      </View>
-      <TextInput
-        accessibilityLabel="Address"
-        onChangeText={(address) => {
-          setForm((current) => ({ ...current, address }));
-        }}
-        placeholder="Address"
-        style={styles.input}
-        value={form.address}
-      />
-      <TextInput
-        accessibilityLabel="Google Maps link"
-        autoCapitalize="none"
-        onChangeText={(googleMapsUrl) => {
-          setForm((current) => ({ ...current, googleMapsUrl }));
-        }}
-        placeholder="Google Maps link"
-        style={styles.input}
-        value={form.googleMapsUrl}
-      />
-      <TextInput
-        accessibilityLabel="Website"
-        autoCapitalize="none"
-        onChangeText={(websiteUrl) => {
-          setForm((current) => ({ ...current, websiteUrl }));
-        }}
-        placeholder="Website"
-        style={styles.input}
-        value={form.websiteUrl}
-      />
-      {error ? <Text style={styles.error}>{error}</Text> : null}
-      {confirmation ? (
-        <Text style={styles.success}>
-          {confirmation.restaurantName} is with our review team. Tiny clipboard, big responsibility.
-        </Text>
-      ) : null}
-      <Pressable
-        accessibilityRole="button"
-        disabled={isSubmitting}
-        onPress={() => void submitCatalogContribution()}
-        style={[styles.submitButton, isSubmitting ? styles.submitButtonDisabled : null]}
-      >
-        <Text style={styles.submitButtonText}>{isSubmitting ? "Sending..." : "Submit"}</Text>
-      </Pressable>
-    </View>
-  );
-}
-
-const locationKinds: LocationKind[] = ["STANDALONE", "FOOD_TRUCK", "CANTEEN"];
-
-const locationKindLabels: Record<LocationKind, string> = {
-  CANTEEN: "Canteen",
-  FOOD_TRUCK: "Food truck",
-  STANDALONE: "Standalone"
-};
 
 function getClerkDisplayName(user: {
   firstName?: string | null;

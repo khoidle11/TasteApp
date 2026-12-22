@@ -4,6 +4,8 @@ import {
   MenuItemSchema,
   MenuItemSuggestionInputSchema,
   MenuItemTargetQuerySchema,
+  MenuItemTargetOptionsSchema,
+  type MenuItemTargetOptions,
   type MenuItemTarget,
   type MenuItemSuggestionInput,
   type MenuItemLocationInput,
@@ -12,7 +14,11 @@ import {
 } from "@tasteapp/contracts";
 
 export type MenuItemRepository = {
-  findTargets(query: string, userId: string): Promise<MenuItemTarget[]>;
+  findTargets(
+    query: string,
+    userId: string,
+    options?: MenuItemTargetOptions
+  ): Promise<MenuItemTarget[]>;
   suggest(input: MenuItemSuggestionInput, userId: string): Promise<MenuItemDto[]>;
   submitLocation(
     itemId: string,
@@ -65,9 +71,16 @@ export function suggestMenuItems(
 export function findMenuItemTargets(
   query: unknown,
   userId: string,
-  repository: MenuItemRepository
+  repository: MenuItemRepository,
+  options: unknown = {}
 ): Promise<MenuItemTarget[]> {
   const parsed = MenuItemTargetQuerySchema.safeParse(query);
-  if (!parsed.success) throw new MenuItemValidationError("Restaurant search is invalid.");
-  return repository.findTargets(parsed.data, userId);
+  const parsedOptions = MenuItemTargetOptionsSchema.safeParse(options);
+  if (
+    !parsed.success ||
+    !parsedOptions.success ||
+    (!parsed.data && !parsedOptions.data.origin && !parsedOptions.data.handle)
+  )
+    throw new MenuItemValidationError("Restaurant search is invalid.");
+  return repository.findTargets(parsed.data, userId, parsedOptions.data);
 }

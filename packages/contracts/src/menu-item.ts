@@ -66,10 +66,25 @@ export const MenuItemSuggestionInputSchema = z
   .strict();
 export type MenuItemSuggestionInput = z.infer<typeof MenuItemSuggestionInputSchema>;
 
-export const MenuItemTargetQuerySchema = z.string().trim().min(1).max(160);
+export const MenuItemTargetQuerySchema = z.string().trim().max(160);
+export const MenuItemTargetOptionsSchema = z.object({
+  handle: z.string().trim().min(1).max(160).optional(),
+  origin: z
+    .object({ latitude: z.number().min(-90).max(90), longitude: z.number().min(-180).max(180) })
+    .optional()
+});
+export type MenuItemTargetOptions = z.infer<typeof MenuItemTargetOptionsSchema>;
 export const MenuItemTargetSchema = z.object({
   id: z.uuid(),
   name: z.string(),
-  locations: z.array(z.object({ id: z.uuid(), name: z.string(), address: z.string().nullable() }))
+  urlHandle: z.string().optional(),
+  locations: z.array(
+    z.object({
+      id: z.uuid(),
+      name: z.string(),
+      address: z.string().nullable(),
+      distanceMiles: z.number().nonnegative().optional()
+    })
+  )
 });
 export type MenuItemTarget = z.infer<typeof MenuItemTargetSchema>;
