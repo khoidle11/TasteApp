@@ -189,3 +189,18 @@ it("compares all four candidates on identical named entries", () => {
     ]
   ]);
 });
+
+it("uses stable identifiers when the same evidence arrives in a different order", () => {
+  const high = { taste: 5, value: 4, portion: 4, temperature: 4, ingredientQuality: 4 };
+  const low = { taste: 3, value: 4, portion: 4, temperature: 4, ingredientQuality: 4 };
+  const reviews = [high, high, low, low, low, low, low];
+  const entries = [
+    { restaurantDishId: "b", locationId: "1", reviews },
+    { restaurantDishId: "a", locationId: "1", reviews: [...reviews].reverse() }
+  ];
+  expect(
+    rankCandidates(entries, "equal", { baseline: 3.5, strength: 3 }, "raw").map(
+      (x) => x.restaurantDishId
+    )
+  ).toEqual(["a", "b"]);
+});

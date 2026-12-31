@@ -13,21 +13,23 @@ export function evaluateFoodQuality(
 ) {
   const count = reviews.length;
   if (!count) return { raw: null, bayesian: null, count };
-  const raw =
-    reviews.reduce(
-      (sum, review) =>
-        sum +
-        (weights === "equal"
-          ? (review.taste +
-              review.value +
-              review.portion +
-              review.temperature +
-              review.ingredientQuality) /
-            5
-          : review.taste * 0.4 +
-            (review.value + review.portion + review.temperature + review.ingredientQuality) * 0.15),
-      0
-    ) / count;
+  // Signals are integers; accumulate integer weight units before division so the
+  // same evidence produces the same score regardless of review order.
+  const units = reviews.reduce(
+    (sum, review) =>
+      sum +
+      (weights === "equal"
+        ? 4 *
+          (review.taste +
+            review.value +
+            review.portion +
+            review.temperature +
+            review.ingredientQuality)
+        : 8 * review.taste +
+          3 * (review.value + review.portion + review.temperature + review.ingredientQuality)),
+    0
+  );
+  const raw = units / (20 * count);
   return {
     raw,
     bayesian: (count * raw + prior.baseline * prior.strength) / (count + prior.strength),
