@@ -57,6 +57,7 @@ describe("area resolution", () => {
       )
     ).toEqual({
       status: "ambiguous",
+      providerId: "a",
       candidates: [
         { id: "il", label: "Springfield, IL" },
         { id: "ma", label: "Springfield, MA" }
@@ -207,7 +208,9 @@ describe("area resolution", () => {
               ]
             }
     };
-    expect(await resolveArea({ candidateId: "il" }, provider)).toMatchObject({
+    expect(
+      await resolveArea({ candidateId: "il", providerId: "provider-a" }, provider)
+    ).toMatchObject({
       status: "resolved",
       area: { id: "il" }
     });
@@ -220,5 +223,34 @@ describe("area resolution", () => {
         { id: "b", contains: async () => "inside" }
       )
     ).toBe("unavailable");
+  });
+  it("rejects an ambiguous selection from a different provider", async () => {
+    const original = {
+      id: "original",
+      resolve: async () => ({
+        status: "ambiguous" as const,
+        candidates: [{ id: "same", label: "Original city" }]
+      })
+    };
+    const other = {
+      id: "other",
+      resolve: async () => ({
+        status: "resolved" as const,
+        area: { id: "same", label: "Wrong city", kind: "city" as const, center: null }
+      })
+    };
+    const result = await resolveArea({ query: "city" }, original);
+    expect(result).toEqual({
+      status: "ambiguous",
+      providerId: "original",
+      candidates: [{ id: "same", label: "Original city" }]
+    });
+    if (result.status !== "ambiguous") throw new Error("expected candidates");
+    expect(
+      await resolveArea(
+        { candidateId: result.candidates[0]?.id ?? "", providerId: result.providerId },
+        other
+      )
+    ).toEqual({ status: "invalid" });
   });
 });

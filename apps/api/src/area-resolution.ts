@@ -17,12 +17,13 @@ export type AreaProvider = {
   >;
 };
 export async function resolveArea(
-  input: { query: string } | { candidateId: string },
+  input: { query: string } | { candidateId: string; providerId: string },
   provider: AreaProvider,
   adjustedOrigin?: AreaPoint
 ) {
   if (
     !("query" in input ? input.query.trim() : input.candidateId.trim()) ||
+    ("candidateId" in input && input.providerId !== provider.id) ||
     (adjustedOrigin && !validPoint(adjustedOrigin))
   )
     return { status: "invalid" as const };
@@ -34,7 +35,9 @@ export async function resolveArea(
       return { status: "unavailable" as const };
     return result.status === "resolved"
       ? { ...result, providerId: provider.id, searchLocation: adjustedOrigin ?? result.area.center }
-      : result;
+      : result.status === "ambiguous"
+        ? { ...result, providerId: provider.id }
+        : result;
   } catch {
     return { status: "unavailable" as const };
   }
