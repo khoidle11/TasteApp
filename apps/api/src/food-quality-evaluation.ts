@@ -37,6 +37,12 @@ export function evaluateFoodQuality(
   };
 }
 
+// This is an evaluation seam; callers supply already-selected eligible reviews.
+export function foodQualityAverage(reviews: Signals[]) {
+  const { raw, count } = evaluateFoodQuality(reviews, "taste", { baseline: 0, strength: 0 });
+  return { average: raw, count };
+}
+
 export function rankCandidates(
   entries: { restaurantDishId: string; locationId: string; reviews: Signals[] }[],
   weights: "equal" | "taste",

@@ -125,7 +125,7 @@ A numerical value used to rank food-quality evidence for a RestaurantDish at a L
 _Avoid_: Restaurant score, convenience score
 
 **Food Quality Average**:
-The unadjusted average of contributing Food Quality evidence for a RestaurantDish at a Location, displayed with the contributing review count. How the Food Quality Signals combine into this average and its scale remain open. It is distinct from the Food Quality Score used for ranking.
+The unadjusted average of contributing Food Quality evidence for a RestaurantDish at a Location, displayed with the contributing review count. It weights taste at 40% and value, portion, temperature and ingredient quality at 15% each. Its display scale and precision remain open. It is distinct from the Food Quality Score used for ranking.
 _Avoid_: Confidence-adjusted average, ranking score
 
 **Group Dish Match**:

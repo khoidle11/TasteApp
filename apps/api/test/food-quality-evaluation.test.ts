@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { evaluateFoodQuality, rankCandidates } from "../src/food-quality-evaluation.js";
+import {
+  evaluateFoodQuality,
+  rankCandidates,
+  foodQualityAverage
+} from "../src/food-quality-evaluation.js";
 
 describe("Food Quality candidate evaluation", () => {
   it("compares a perfect review against the illustrative prior", () => {
@@ -203,4 +207,16 @@ it("uses stable identifiers when the same evidence arrives in a different order"
       (x) => x.restaurantDishId
     )
   ).toEqual(["a", "b"]);
+});
+
+it("returns the unadjusted taste-weighted average and count for contributing reviews", () => {
+  const reviews = [
+    { taste: 5, value: 1, portion: 1, temperature: 1, ingredientQuality: 1 },
+    { taste: 1, value: 5, portion: 5, temperature: 5, ingredientQuality: 5 }
+  ];
+  expect(foodQualityAverage(reviews)).toEqual({ average: 3, count: 2 });
+  expect(
+    foodQualityAverage([{ taste: 5, value: 1, portion: 1, temperature: 1, ingredientQuality: 1 }])
+  ).toEqual({ average: 2.6, count: 1 });
+  expect(foodQualityAverage([])).toEqual({ average: null, count: 0 });
 });
