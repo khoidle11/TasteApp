@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import {
   CreateDishReviewInputSchema,
   DishReviewTargetSchema,
@@ -22,6 +23,24 @@ export type DishReviewRepository = {
   create(input: CreateDishReviewInput, userId: string): Promise<DishReviewDto | null>;
   listPublic(target: DishReviewTarget): Promise<DishReviewDto[]>;
 };
+
+export class DishReviewConflictError extends Error {}
+
+export function reviewSubmissionFingerprint(
+  input: Omit<CreateDishReviewInput, "note" | "submissionId"> & { note?: string | null }
+) {
+  const payload = [
+    input.restaurantDishId.toLowerCase(),
+    input.locationId.toLowerCase(),
+    input.taste,
+    input.value,
+    input.portion,
+    input.temperature,
+    input.ingredientQuality,
+    input.note ?? null
+  ];
+  return createHash("sha256").update(JSON.stringify(payload)).digest("hex");
+}
 
 export class DishReviewValidationError extends Error {}
 export class DishReviewNotFoundError extends Error {}

@@ -208,12 +208,43 @@ describe.skipIf(!enabled)("Structured Dish Reviews", () => {
     const { accountRepository, authContext, restaurantDishId, location } = await fixture();
     const target = { restaurantDishId, locationId: location.id };
     const submit = (body: unknown) =>
-      routeRequest("POST", path, { authContext, accountRepository, body });
+      routeRequest("POST", path, {
+        authContext,
+        accountRepository,
+        body,
+        rateLimiter: { consume: () => true }
+      });
     const firstBody = { ...reviewBody(restaurantDishId, location.id), taste: 3 };
     const [first, retry] = await Promise.all([submit(firstBody), submit(firstBody)]);
     expect([first.statusCode, retry.statusCode]).toEqual([201, 201]);
     expect(first.body).toEqual(retry.body);
     const firstId = (first.body as { review: { id: string } }).review.id;
+    const airport = await prisma.location.create({
+      data: {
+        restaurantId: location.restaurantId,
+        displayName: "Airport",
+        kind: "STANDALONE",
+        verificationState: "verified"
+      }
+    });
+    await prisma.restaurantDishLocation.create({
+      data: { restaurantDishId, locationId: airport.id, verificationState: "verified" }
+    });
+    for (const change of [
+      { taste: 5 },
+      { value: 1 },
+      { portion: 1 },
+      { temperature: 1 },
+      { ingredientQuality: 1 },
+      { note: "Different note" },
+      { locationId: airport.id }
+    ]) {
+      expect((await submit({ ...firstBody, ...change })).statusCode).toBe(409);
+    }
+    expect((await submit({ ...firstBody, note: "  Rich broth.  " })).body).toEqual(first.body);
+    expect(
+      (await routeRequest("GET", `${path}/mine`, { authContext, accountRepository })).body
+    ).toEqual({ reviews: [(first.body as { review: unknown }).review] });
     const second = await submit(reviewBody(restaurantDishId, location.id));
     const secondId = (second.body as { review: { id: string } }).review.id;
     expect(secondId).not.toBe(firstId);
@@ -238,6 +269,11 @@ describe.skipIf(!enabled)("Structured Dish Reviews", () => {
       ).statusCode
     ).toBe(200);
     expect((await evidence()).map((review) => review.id)).toEqual([secondId]);
+    // A delayed retry must not undo a correction or redefine the original request.
+    expect((await submit(firstBody)).body).toMatchObject({
+      review: { id: firstId, note: "Corrected older note" }
+    });
+    expect((await submit({ ...firstBody, note: "Corrected older note" })).statusCode).toBe(409);
     await prisma.dishReview.update({ where: { id: secondId }, data: { rankingEligible: false } });
     expect((await evidence()).map((review) => review.id)).toEqual([firstId]);
     await prisma.dishReview.update({ where: { id: secondId }, data: { rankingEligible: true } });

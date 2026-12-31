@@ -61,6 +61,21 @@ function TasteAppMobileShell({
   const [contribution, setContribution] = useState<"dish" | "directory" | "review" | null>(null);
   const [reviewTarget, setReviewTarget] = useState<MobileReviewTarget | null>(null);
 
+  if (isSignedIn && contribution === "review" && reviewTarget) {
+    return (
+      <ScrollView key="review" contentContainerStyle={styles.screen}>
+        <ReviewPanel
+          target={reviewTarget}
+          getAuthToken={getAuthToken}
+          onClose={() => {
+            setContribution(null);
+            setReviewTarget(null);
+          }}
+        />
+      </ScrollView>
+    );
+  }
+
   return (
     <ScrollView contentContainerStyle={styles.screen}>
       <MobileDiscoverySurface />
@@ -101,16 +116,6 @@ function TasteAppMobileShell({
           </Pressable>
           {contribution === "directory" && (
             <DirectoryPanel getAuthToken={getAuthToken} origin={origin} />
-          )}
-          {contribution === "review" && reviewTarget && (
-            <ReviewPanel
-              target={reviewTarget}
-              getAuthToken={getAuthToken}
-              onClose={() => {
-                setContribution(null);
-                setReviewTarget(null);
-              }}
-            />
           )}
           {contribution === "dish" && (
             <MenuItemPanel

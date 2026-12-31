@@ -7,6 +7,8 @@ import {
   type UpdateDishReviewInput
 } from "@tasteapp/contracts";
 
+class SubmissionConflict extends Error {}
+
 function reviews() {
   return dishReviewClient(async (path, method, body) => {
     const session = await auth();
@@ -22,6 +24,7 @@ function reviews() {
         signal: AbortSignal.timeout(5000)
       }
     );
+    if (response.status === 409) throw new SubmissionConflict();
     if (!response.ok) throw new Error("Review request failed.");
     return response.json() as Promise<unknown>;
   });
@@ -30,7 +33,12 @@ export async function resolveReviewTarget(target: DishReviewTarget) {
   return reviews().target(target);
 }
 export async function submitReview(input: CreateDishReviewInput) {
-  return reviews().create(input);
+  try {
+    return await reviews().create(input);
+  } catch (error) {
+    if (error instanceof SubmissionConflict) return null;
+    throw error;
+  }
 }
 export async function listMyReviews() {
   return reviews().mine();

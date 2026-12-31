@@ -122,7 +122,12 @@ export function ReviewWizard({ initialTarget }: { initialTarget?: DishReviewTarg
           locationId: target.locationId,
           note: note.trim() || null
         });
-      else await submitReview(input.data);
+      else if (!(await submitReview(input.data))) {
+        setMessage(
+          "This visit already has a review with different details. Check My reviews to edit it."
+        );
+        return;
+      }
       setDone(true);
     } catch {
       setMessage("Couldn’t save your review. Please retry.");
@@ -458,6 +463,11 @@ export function ReviewWizard({ initialTarget }: { initialTarget?: DishReviewTarg
             </button>
           </div>
         </>
+      )}
+      {message && target && !history && !done && (
+        <button className="text-button" disabled={busy} onClick={() => void showHistory()}>
+          My reviews
+        </button>
       )}
       <p role="status" className="wizard-hint">
         {busy ? "One moment…" : message}

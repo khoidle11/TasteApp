@@ -165,6 +165,7 @@ it("projects anonymized review history without exposing the contributor's privat
     id,
     contributorId: "internal-contributor",
     submissionId: id,
+    submissionFingerprint: null,
     ...target,
     taste: 5,
     value: 4,

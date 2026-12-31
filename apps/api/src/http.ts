@@ -51,6 +51,7 @@ import {
   listPublicDishReviews,
   updateDishReview,
   deleteDishReview,
+  DishReviewConflictError,
   DishReviewValidationError,
   DishReviewNotFoundError,
   type DishReviewRepository
@@ -258,6 +259,8 @@ export async function routeRequest(
         statusCode: reviewCreate ? 201 : 200
       };
     } catch (error) {
+      if (error instanceof DishReviewConflictError)
+        return { body: { error: error.message }, statusCode: 409 };
       if (error instanceof DishReviewValidationError)
         return { body: { error: error.message }, statusCode: 400 };
       if (error instanceof DishReviewNotFoundError)

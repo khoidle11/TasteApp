@@ -7,7 +7,12 @@ import type {
   UpdateDishReviewInput
 } from "@tasteapp/contracts";
 import { apiPrisma } from "./prisma-client.js";
-import type { DishReviewRepository, ContributingReviewEvidence } from "./dish-review.js";
+import {
+  DishReviewConflictError,
+  reviewSubmissionFingerprint,
+  type DishReviewRepository,
+  type ContributingReviewEvidence
+} from "./dish-review.js";
 
 const reviewInclude = {
   contributor: { include: { tasteAppUser: { select: { displayName: true } } } }
@@ -114,8 +119,9 @@ export class PrismaDishReviewRepository implements DishReviewRepository {
       const contributor = await transaction.reviewContributor.findUniqueOrThrow({
         where: { tasteAppUserId: userId }
       });
+      const submissionFingerprint = reviewSubmissionFingerprint(input);
       await transaction.dishReview.createMany({
-        data: [{ ...input, contributorId: contributor.id }],
+        data: [{ ...input, submissionFingerprint, contributorId: contributor.id }],
         skipDuplicates: true
       });
       const review = await transaction.dishReview.findUniqueOrThrow({
@@ -127,6 +133,12 @@ export class PrismaDishReviewRepository implements DishReviewRepository {
         },
         include: reviewInclude
       });
+      // Older rows predate the immutable fingerprint. Their current values are the only available evidence.
+      const original = review.submissionFingerprint ?? reviewSubmissionFingerprint(review);
+      if (original !== submissionFingerprint)
+        throw new DishReviewConflictError(
+          "This submission ID was already used for a different review."
+        );
       return toDishReviewDto(review);
     });
   }

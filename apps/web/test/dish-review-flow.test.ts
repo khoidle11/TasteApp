@@ -54,3 +54,21 @@ it("resolves the selected serving Location and posts all five ratings with the s
   await expect(submitReview(input)).rejects.toThrow("Sign in");
   expect(request).toHaveBeenCalledTimes(2);
 });
+
+it("reports a conflicting retry separately from a saved review", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn<typeof fetch>().mockResolvedValue(new Response(null, { status: 409 }))
+  );
+  expect(
+    await submitReview({
+      ...target,
+      submissionId: id,
+      taste: 5,
+      value: 4,
+      portion: 3,
+      temperature: 4,
+      ingredientQuality: 5
+    })
+  ).toBeNull();
+});

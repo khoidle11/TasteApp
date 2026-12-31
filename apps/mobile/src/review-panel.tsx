@@ -9,6 +9,8 @@ import {
   type ReviewRatings
 } from "@tasteapp/contracts";
 
+class SubmissionConflict extends Error {}
+
 function submissionKey() {
   // An idempotency identifier, independent of authentication or authorization.
   return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (character) => {
@@ -44,6 +46,7 @@ export function ReviewPanel({
           headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
           ...(body === undefined ? {} : { body: JSON.stringify(body) })
         });
+        if (response.status === 409) throw new SubmissionConflict();
         if (!response.ok) throw new Error("Review unavailable.");
         return response.json() as Promise<unknown>;
       }),
@@ -81,8 +84,12 @@ export function ReviewPanel({
     try {
       await client.create(input.data);
       setDone(true);
-    } catch {
-      setMessage("Couldn’t save your review. Try again.");
+    } catch (error) {
+      setMessage(
+        error instanceof SubmissionConflict
+          ? "This visit already has a review with different details. Check My reviews on the web to edit it."
+          : "Couldn’t save your review. Try again."
+      );
     } finally {
       setBusy(false);
     }
