@@ -69,3 +69,9 @@ export function rankCandidates(
     rank: entry[method] === null ? null : index + 1
   }));
 }
+
+// The initial policy can be tuned after representative evidence is evaluated.
+export function scoreFoodQuality(reviews: Signals[], prior = { baseline: 3.5, strength: 3 }) {
+  const { raw, bayesian, count } = evaluateFoodQuality(reviews, "taste", prior);
+  return { average: raw, count, rankingScore: bayesian };
+}

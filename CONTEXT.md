@@ -121,7 +121,7 @@ An ordered comparison of RestaurantDishes for a Canonical Dish among eligible en
 _Avoid_: Restaurant ranking, overall ranking
 
 **Food Quality Score**:
-A numerical value used to rank food-quality evidence for a RestaurantDish at a Location. It accounts for the number of contributing Dish Reviews and can differ from the displayed Food Quality Average. The same evidence produces the same score across geographic areas. Its formula, scale, and review-count weighting remain open.
+A numerical value used to rank food-quality evidence for a RestaurantDish at a Location. It accounts for the number of contributing Dish Reviews and can differ from the displayed Food Quality Average. The same evidence produces the same score across geographic areas. Its initial configurable policy adjusts the Food Quality Average toward a fixed reference as review count changes. The policy can be tuned as evidence grows.
 _Avoid_: Restaurant score, convenience score
 
 **Food Quality Average**:

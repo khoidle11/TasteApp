@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   evaluateFoodQuality,
   rankCandidates,
-  foodQualityAverage
+  foodQualityAverage,
+  scoreFoodQuality
 } from "../src/food-quality-evaluation.js";
 
 describe("Food Quality candidate evaluation", () => {
@@ -219,4 +220,19 @@ it("returns the unadjusted taste-weighted average and count for contributing rev
     foodQualityAverage([{ taste: 5, value: 1, portion: 1, temperature: 1, ingredientQuality: 1 }])
   ).toEqual({ average: 2.6, count: 1 });
   expect(foodQualityAverage([])).toEqual({ average: null, count: 0 });
+});
+
+it("applies the initial configurable ranking policy while displaying the unadjusted average", () => {
+  const perfect = { taste: 5, value: 5, portion: 5, temperature: 5, ingredientQuality: 5 };
+  const four = { taste: 4, value: 4, portion: 4, temperature: 4, ingredientQuality: 4 };
+  expect(scoreFoodQuality([perfect])).toEqual({ average: 5, count: 1, rankingScore: 3.875 });
+  expect(scoreFoodQuality([perfect, perfect, perfect]).rankingScore).toBe(4.25);
+  expect(
+    scoreFoodQuality([
+      ...Array.from({ length: 4 }, () => perfect),
+      ...Array.from({ length: 16 }, () => four)
+    ]).rankingScore
+  ).toBeCloseTo(4.108695652);
+  expect(scoreFoodQuality([])).toEqual({ average: null, count: 0, rankingScore: null });
+  expect(scoreFoodQuality([perfect], { baseline: 3.5, strength: 1 }).rankingScore).toBe(4.25);
 });
