@@ -198,7 +198,7 @@ async function resolveSearchLocation(
   }
 }
 
-function distanceInMiles(from: SearchLocationPoint, to: SearchLocationPoint): number {
+export function distanceInMiles(from: SearchLocationPoint, to: SearchLocationPoint): number {
   const earthRadiusMiles = 3958.8;
   const latitudeDelta = degreesToRadians(to.latitude - from.latitude);
   const longitudeDelta = degreesToRadians(to.longitude - from.longitude);

@@ -8,15 +8,19 @@ datasource db {
 }
 
 model TasteAppUser {
-  id                       String                 @id @default(uuid()) @db.Uuid
-  displayName              String?
-  primaryEmail             String?
-  createdAt                DateTime               @default(now())
-  updatedAt                DateTime               @updatedAt
-  externalIdentities       ExternalAuthIdentity[]
-  submittedCanonicalDishes CanonicalDish[]        @relation("CanonicalDishSubmitter")
-  submittedLocations       Location[]             @relation("LocationSubmitter")
-  submittedRestaurants     Restaurant[]           @relation("RestaurantSubmitter")
+  id                         String                           @id @default(uuid()) @db.Uuid
+  displayName                String?
+  primaryEmail               String?
+  createdAt                  DateTime                         @default(now())
+  updatedAt                  DateTime                         @updatedAt
+  directoryProposals         CatalogDirectoryProposal[]
+  externalIdentities         ExternalAuthIdentity[]
+  submittedMenuItemLocations RestaurantDishLocation[]
+  locationProposals          RestaurantDishLocationProposal[]
+  submittedMenuItems         MenuItem[]
+  submittedCanonicalDishes   CanonicalDish[]                  @relation("CanonicalDishSubmitter")
+  submittedLocations         Location[]                       @relation("LocationSubmitter")
+  submittedRestaurants       Restaurant[]                     @relation("RestaurantSubmitter")
 
   @@map("tasteapp_users")
 }
@@ -55,18 +59,20 @@ enum CatalogRecordSource {
 }
 
 model Restaurant {
-  id                          String              @id @default(uuid()) @db.Uuid
+  id                          String                     @id @default(uuid()) @db.Uuid
   displayName                 String
-  urlHandle                   String              @unique
-  verificationState           VerificationState   @default(unverified)
-  createdByKind               CatalogRecordSource @default(USER)
+  urlHandle                   String                     @unique
+  verificationState           VerificationState          @default(unverified)
+  createdByKind               CatalogRecordSource        @default(USER)
   submissionFingerprint       String?
   submissionFingerprintBucket String?
-  submittedByTasteAppUserId   String?             @db.Uuid
-  createdAt                   DateTime            @default(now())
-  updatedAt                   DateTime            @updatedAt
+  submittedByTasteAppUserId   String?                    @db.Uuid
+  createdAt                   DateTime                   @default(now())
+  updatedAt                   DateTime                   @updatedAt
+  menuItems                   MenuItem[]
   locations                   Location[]
-  submittedByTasteAppUser     TasteAppUser?       @relation("RestaurantSubmitter", fields: [submittedByTasteAppUserId], references: [id], onDelete: SetNull)
+  submittedByTasteAppUser     TasteAppUser?              @relation("RestaurantSubmitter", fields: [submittedByTasteAppUserId], references: [id], onDelete: SetNull)
+  directoryProposals          CatalogDirectoryProposal[]
 
   @@unique([submittedByTasteAppUserId, submissionFingerprint, submissionFingerprintBucket])
   @@index([verificationState])
@@ -75,8 +81,8 @@ model Restaurant {
 }
 
 model Location {
-  id                        String              @id @default(uuid()) @db.Uuid
-  restaurantId              String              @db.Uuid
+  id                        String                   @id @default(uuid()) @db.Uuid
+  restaurantId              String                   @db.Uuid
   kind                      LocationKind
   displayName               String
   address                   String?
@@ -85,13 +91,14 @@ model Location {
   googleMapsUrl             String?
   websiteUrl                String?
   serviceArea               String?
-  verificationState         VerificationState   @default(unverified)
-  createdByKind             CatalogRecordSource @default(USER)
-  submittedByTasteAppUserId String?             @db.Uuid
-  createdAt                 DateTime            @default(now())
-  updatedAt                 DateTime            @updatedAt
-  restaurant                Restaurant          @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
-  submittedByTasteAppUser   TasteAppUser?       @relation("LocationSubmitter", fields: [submittedByTasteAppUserId], references: [id], onDelete: SetNull)
+  verificationState         VerificationState        @default(unverified)
+  createdByKind             CatalogRecordSource      @default(USER)
+  submittedByTasteAppUserId String?                  @db.Uuid
+  createdAt                 DateTime                 @default(now())
+  updatedAt                 DateTime                 @updatedAt
+  restaurant                Restaurant               @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  submittedByTasteAppUser   TasteAppUser?            @relation("LocationSubmitter", fields: [submittedByTasteAppUserId], references: [id], onDelete: SetNull)
+  restaurantDishLocations   RestaurantDishLocation[]
 
   @@index([restaurantId])
   @@index([verificationState])
@@ -135,8 +142,94 @@ model CanonicalDish {
   submittedByTasteAppUser   TasteAppUser?     @relation("CanonicalDishSubmitter", fields: [submittedByTasteAppUserId], references: [id], onDelete: SetNull)
   createdAt                 DateTime          @default(now())
   updatedAt                 DateTime          @updatedAt
+  restaurantDishes          RestaurantDish[]
 
   @@index([verificationState])
   @@index([submittedByTasteAppUserId])
   @@map("canonical_dishes")
+}
+
+model MenuItem {
+  id                        String            @id @default(uuid()) @db.Uuid
+  restaurantId              String            @db.Uuid
+  name                      String
+  verificationState         VerificationState @default(unverified)
+  submittedByTasteAppUserId String?           @db.Uuid
+  createdAt                 DateTime          @default(now())
+  updatedAt                 DateTime          @updatedAt
+  restaurant                Restaurant        @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  submittedByTasteAppUser   TasteAppUser?     @relation(fields: [submittedByTasteAppUserId], references: [id], onDelete: SetNull)
+  restaurantDish            RestaurantDish?
+
+  @@index([restaurantId, verificationState])
+  @@map("menu_items")
+}
+
+model RestaurantDish {
+  id              String                   @id @default(uuid()) @db.Uuid
+  menuItemId      String                   @unique @db.Uuid
+  canonicalDishId String                   @db.Uuid
+  menuItem        MenuItem                 @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
+  canonicalDish   CanonicalDish            @relation(fields: [canonicalDishId], references: [id], onDelete: Restrict)
+  locations       RestaurantDishLocation[]
+
+  @@index([canonicalDishId])
+  @@map("restaurant_dishes")
+}
+
+model RestaurantDishLocation {
+  restaurantDishId          String            @db.Uuid
+  locationId                String            @db.Uuid
+  active                    Boolean           @default(true)
+  priceMinMinor             Int?
+  priceMaxMinor             Int?
+  currency                  String?
+  lastSeenAt                DateTime?
+  verificationState         VerificationState @default(unverified)
+  submittedByTasteAppUserId String?           @db.Uuid
+  createdAt                 DateTime          @default(now())
+  updatedAt                 DateTime          @updatedAt
+  restaurantDish            RestaurantDish    @relation(fields: [restaurantDishId], references: [id], onDelete: Cascade)
+  location                  Location          @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  submittedByTasteAppUser   TasteAppUser?     @relation(fields: [submittedByTasteAppUserId], references: [id], onDelete: SetNull)
+
+  proposals RestaurantDishLocationProposal[]
+
+  @@id([restaurantDishId, locationId])
+  @@index([locationId, verificationState, active])
+  @@map("restaurant_dish_locations")
+}
+
+model RestaurantDishLocationProposal {
+  restaurantDishId String                 @db.Uuid
+  locationId       String                 @db.Uuid
+  contributorId    String                 @db.Uuid
+  active           Boolean                @default(true)
+  priceMinMinor    Int?
+  priceMaxMinor    Int?
+  currency         String?
+  lastSeenAt       DateTime?
+  createdAt        DateTime               @default(now())
+  updatedAt        DateTime               @updatedAt
+  association      RestaurantDishLocation @relation(fields: [restaurantDishId, locationId], references: [restaurantDishId, locationId], onDelete: Cascade)
+  contributor      TasteAppUser           @relation(fields: [contributorId], references: [id], onDelete: Cascade)
+
+  @@id([restaurantDishId, locationId, contributorId])
+  @@index([contributorId])
+  @@map("restaurant_dish_location_proposals")
+}
+
+model CatalogDirectoryProposal {
+  id                String            @id @default(uuid()) @db.Uuid
+  restaurantId      String            @db.Uuid
+  contributorId     String?           @db.Uuid
+  kind              String
+  payload           Json
+  verificationState VerificationState @default(unverified)
+  createdAt         DateTime          @default(now())
+  restaurant        Restaurant        @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  contributor       TasteAppUser?     @relation(fields: [contributorId], references: [id], onDelete: SetNull)
+
+  @@index([restaurantId, verificationState])
+  @@map("catalog_directory_proposals")
 }
