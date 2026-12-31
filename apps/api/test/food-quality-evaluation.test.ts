@@ -248,3 +248,10 @@ it("rejects invalid ranking-policy configuration before calculating", () => {
     expect(() => scoreFoodQuality([], prior)).toThrow(RangeError);
   }
 });
+
+it("keeps valid extreme confidence strengths finite", () => {
+  const perfect = { taste: 5, value: 5, portion: 5, temperature: 5, ingredientQuality: 5 };
+  expect(
+    scoreFoodQuality([perfect], { baseline: 3.5, strength: Number.MAX_VALUE }).rankingScore
+  ).toBe(3.5);
+});

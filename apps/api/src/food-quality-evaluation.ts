@@ -32,7 +32,7 @@ export function evaluateFoodQuality(
   const raw = units / (20 * count);
   return {
     raw,
-    bayesian: (count * raw + prior.baseline * prior.strength) / (count + prior.strength),
+    bayesian: raw + (prior.baseline - raw) * (prior.strength / (count + prior.strength)),
     count
   };
 }
