@@ -60,3 +60,36 @@ export {
   CanonicalDishSchema,
   type CanonicalDish
 } from "./canonical-dish.js";
+export {
+  CreateMenuItemInputSchema,
+  MenuItemSchema,
+  MenuItemLocationInputSchema,
+  MenuItemLocationSchema,
+  MenuItemSuggestionInputSchema,
+  type MenuItemSuggestionInput,
+  type MenuItemLocationInput,
+  type CreateMenuItemInput,
+  type MenuItemDto
+} from "./menu-item.js";
+export {
+  MenuItemTargetQuerySchema,
+  MenuItemTargetOptionsSchema,
+  type MenuItemTargetOptions,
+  MenuItemTargetSchema,
+  type MenuItemTarget
+} from "./menu-item.js";
+export {
+  menuItemContributionClient,
+  buildMenuItemLocationFacts,
+  type MenuItemContributionTransport,
+  type MenuItemContributionFacts
+} from "./menu-item-contribution.js";
+export {
+  DirectoryProposalSchema,
+  DirectoryProposalResponseSchema,
+  AddressPreviewInputSchema,
+  AddressPreviewSchema,
+  type DirectoryProposalInput,
+  type DirectoryProposalResponse,
+  type AddressPreview
+} from "./directory-contribution.js";

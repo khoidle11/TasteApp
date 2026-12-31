@@ -34,6 +34,21 @@ describe("HTTP request body handling", () => {
     }
   });
 
+  it("requires authentication on actual Menu Item HTTP routes", async () => {
+    for (const request of [
+      { method: "POST", url: "/v1/catalog/menu-items", body: "{}" },
+      {
+        method: "POST",
+        url: "/v1/catalog/menu-items/00000000-0000-4000-8000-000000000001/locations",
+        body: "{}"
+      },
+      { method: "GET", url: "/v1/catalog/menu-items/suggestions?q=ramen", body: "" }
+    ]) {
+      const response = await handleJsonRequest({ ...request, headers: {} });
+      expect(response).toEqual({ statusCode: 401, body: { error: "Authentication required" } });
+    }
+  });
+
   it("rejects oversized JSON request bodies before routing", async () => {
     const response = await handleJsonRequest({
       body: "x".repeat(65_537),
