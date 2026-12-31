@@ -1,0 +1,25 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "summary": { "type": "string" },
+    "disposition": { "type": "string", "enum": ["clear", "decision", "blocked", "fix"] },
+    "repair": {
+      "anyOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "path": { "type": "string" },
+            "before": { "type": "string" },
+            "after": { "type": "string" },
+            "symptom": { "type": "string" }
+          },
+          "required": ["path", "before", "after", "symptom"]
+        }
+      ]
+    }
+  },
+  "required": ["summary", "disposition", "repair"]
+}
