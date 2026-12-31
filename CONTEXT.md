@@ -121,8 +121,12 @@ An ordered comparison of RestaurantDishes for a Canonical Dish among eligible en
 _Avoid_: Restaurant ranking, overall ranking
 
 **Food Quality Score**:
-A numerical, confidence-weighted measure of food-quality evidence for a RestaurantDish at a Location, on a scale of one to five. The same evidence produces the same score across geographic areas. The exact formula and review-count weighting are evaluated in TST-96. The score and Food Quality rank are visible in both ranking modes.
+A numerical value used to rank food-quality evidence for a RestaurantDish at a Location. It accounts for the number of contributing Dish Reviews and can differ from the displayed Food Quality Average. The same evidence produces the same score across geographic areas. Its formula, scale, and review-count weighting remain open.
 _Avoid_: Restaurant score, convenience score
+
+**Food Quality Average**:
+The unadjusted average of contributing Food Quality evidence for a RestaurantDish at a Location, displayed with the contributing review count. How the Food Quality Signals combine into this average and its scale remain open. It is distinct from the Food Quality Score used for ranking.
+_Avoid_: Confidence-adjusted average, ranking score
 
 **Group Dish Match**:
 A discovery flow where a TasteApp User selects two or more Canonical Dishes and TasteApp ranks Restaurants or Locations by how well they can satisfy all selected dishes. The MVP version is deterministic and algorithmic: it should favor balanced evidence across the selected dishes while exposing cases where one dish is much stronger or weaker than the others.
@@ -141,7 +145,7 @@ A Dish Ranking entry with review evidence that has yet to graduate from its init
 _Avoid_: Low-confidence ranking, new ranking
 
 **Convenience Mode**:
-An optional user-selected mode that ranks eligible reviewed RestaurantDishes by distance alone. A single Convenience switch is off by default. When enabled, it displays the Convenience rank with distance while retaining the Food Quality rank and numerical Food Quality Score. Opening hours affect eligibility when filtered and do not determine the Convenience rank. A separate numerical Convenience score is deferred.
+An optional user-selected mode that ranks eligible reviewed RestaurantDishes by distance alone. A single Convenience switch is off by default. When enabled, it displays the Convenience rank with distance while retaining the Food Quality rank, Food Quality Average and contributing review count. Opening hours affect eligibility when filtered and do not determine the Convenience rank. A separate numerical Convenience score is deferred.
 _Avoid_: Distance ranking, nearby mode
 
 **User Submission**:
