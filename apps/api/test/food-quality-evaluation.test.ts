@@ -66,7 +66,11 @@ describe("Food Quality candidate evaluation", () => {
     const results = rankCandidates(
       [
         { restaurantDishId: "new", locationId: "1", reviews: [perfect, perfect, perfect] },
-        { restaurantDishId: "established", locationId: "1", reviews: Array(20).fill(good) }
+        {
+          restaurantDishId: "established",
+          locationId: "1",
+          reviews: Array.from({ length: 20 }, () => good)
+        }
       ],
       "equal",
       { baseline: 3.5, strength: 3 },
@@ -77,7 +81,7 @@ describe("Food Quality candidate evaluation", () => {
   it("shows stronger and lower priors dampen sparse perfect evidence", () => {
     const perfect = { taste: 5, value: 5, portion: 5, temperature: 5, ingredientQuality: 5 };
     const score = (baseline: number, strength: number) =>
-      evaluateFoodQuality([perfect], "equal", { baseline, strength }).bayesian!;
+      evaluateFoodQuality([perfect], "equal", { baseline, strength }).bayesian ?? 0;
     expect(score(3.5, 1)).toBeGreaterThan(score(3.5, 3));
     expect(score(3.5, 3)).toBeGreaterThan(score(3, 3));
   });
@@ -89,16 +93,99 @@ describe("Food Quality candidate evaluation", () => {
     const prior = { baseline: 3.5, strength: 3 };
     const together = rankCandidates([downtown, airport], "equal", prior, "bayesian");
     const alone = rankCandidates([downtown], "equal", prior, "bayesian");
-    expect(together[0]!.bayesian).toBe(alone[0]!.bayesian);
-    expect(together[1]!.bayesian).toBeLessThan(together[0]!.bayesian!);
+    expect(together[0]?.bayesian).toBe(alone[0]?.bayesian);
+    expect(together[1]?.bayesian).toBeLessThan(together[0]?.bayesian ?? 0);
   });
   it("reflects the removal of an extreme review in the next evaluation", () => {
     const good = { taste: 4, value: 4, portion: 4, temperature: 4, ingredientQuality: 4 };
     const extreme = { taste: 1, value: 1, portion: 1, temperature: 1, ingredientQuality: 1 };
     const prior = { baseline: 3.5, strength: 3 };
-    expect(evaluateFoodQuality([...Array(20).fill(good), extreme], "equal", prior).raw).toBeCloseTo(
-      3.857142857
-    );
-    expect(evaluateFoodQuality(Array(20).fill(good), "equal", prior).raw).toBe(4);
+    expect(
+      evaluateFoodQuality([...Array.from({ length: 20 }, () => good), extreme], "equal", prior).raw
+    ).toBeCloseTo(3.857142857);
+    expect(
+      evaluateFoodQuality(
+        Array.from({ length: 20 }, () => good),
+        "equal",
+        prior
+      ).raw
+    ).toBe(4);
   });
+});
+
+it("compares all four candidates on identical named entries", () => {
+  const uniform = (n: number) => ({
+    taste: n,
+    value: n,
+    portion: n,
+    temperature: n,
+    ingredientQuality: n
+  });
+  const entries = [
+    { restaurantDishId: "one-perfect", locationId: "1", reviews: [uniform(5)] },
+    {
+      restaurantDishId: "three-perfect",
+      locationId: "1",
+      reviews: Array.from({ length: 3 }, () => uniform(5))
+    },
+    {
+      restaurantDishId: "twenty-good",
+      locationId: "1",
+      reviews: [
+        ...Array.from({ length: 4 }, () => uniform(5)),
+        ...Array.from({ length: 16 }, () => uniform(4))
+      ]
+    },
+    { restaurantDishId: "taste-only", locationId: "1", reviews: [{ ...uniform(1), taste: 5 }] },
+    {
+      restaurantDishId: "outlier",
+      locationId: "1",
+      reviews: [...Array.from({ length: 20 }, () => uniform(4)), uniform(1)]
+    },
+    { restaurantDishId: "unreviewed", locationId: "1", reviews: [] }
+  ];
+  const prior = { baseline: 3.5, strength: 3 };
+  const comparison = (["equal", "taste"] as const).flatMap((weights) =>
+    (["raw", "bayesian"] as const).map((method) =>
+      rankCandidates(entries, weights, prior, method).map((x) => [
+        x.restaurantDishId,
+        x[method] === null ? null : Number(x[method].toFixed(3)),
+        x.rank
+      ])
+    )
+  );
+  expect(comparison).toEqual([
+    [
+      ["three-perfect", 5, 1],
+      ["one-perfect", 5, 2],
+      ["twenty-good", 4.2, 3],
+      ["outlier", 3.857, 4],
+      ["taste-only", 1.8, 5],
+      ["unreviewed", null, null]
+    ],
+    [
+      ["three-perfect", 4.25, 1],
+      ["twenty-good", 4.109, 2],
+      ["one-perfect", 3.875, 3],
+      ["outlier", 3.813, 4],
+      ["taste-only", 3.075, 5],
+      ["unreviewed", null, null]
+    ],
+    [
+      ["three-perfect", 5, 1],
+      ["one-perfect", 5, 2],
+      ["twenty-good", 4.2, 3],
+      ["outlier", 3.857, 4],
+      ["taste-only", 2.6, 5],
+      ["unreviewed", null, null]
+    ],
+    [
+      ["three-perfect", 4.25, 1],
+      ["twenty-good", 4.109, 2],
+      ["one-perfect", 3.875, 3],
+      ["outlier", 3.813, 4],
+      ["taste-only", 3.275, 5],
+      ["unreviewed", null, null]
+    ]
+  ]);
 });

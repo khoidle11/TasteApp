@@ -16,3 +16,18 @@ Three perfect reviews outrank twenty at 4.2 under this candidate, while one perf
 A mean treats each selected contributor equally and is sensitive to extreme ratings. Adding one all-1 review to twenty all-4 reviews changes raw score from 4 to 3.857; exclusion or deletion restores it to 4. Repeated visits from the same contributor do not increase count: the review service selects the latest eligible review, falling back after deletion or exclusion. Evidence from another Location cannot transfer. Scores and counts remain unchanged when filters or areas change; only eligible entries and ordinal ranks change. Deterministic ties use full precision, then count, then RestaurantDish and Location IDs; rounding is display-only. Zero reviews have neither score nor rank. Emerging is a separate lifecycle and is not inferred from count in this evaluation.
 
 Before TST-13 production implementation, the founder must approve the formula, signal weights, baseline, strength, display precision and tuning authority after reviewing representative real distributions, manipulation and value/portion/temperature tradeoffs. Until then these calculations are comparison tools only; they do not establish an approved scoring policy. A fixed global prior avoids area-dependent score changes but can systematically favor or penalize groups whose true distribution differs from the baseline. Averages can conceal disagreement or low scores in individual dimensions.
+
+## Reproducible comparison
+
+The named fixtures and all four outputs are asserted in `apps/api/test/food-quality-evaluation.test.ts`; run `cd apps/api && pnpm exec vitest run test/food-quality-evaluation.test.ts`. The table shows score / rank, rounded to three decimals for readability. Ranking uses full precision. Three-perfect has three all-5 reviews; one-perfect has one; twenty-good has four all-5 and sixteen all-4 reviews; outlier has twenty all-4 and one all-1; taste-only has one review with taste 5 and other signals 1. Unreviewed has no eligible reviews.
+
+| Entry         | Equal raw | Equal Bayesian | Taste raw | Taste Bayesian |
+| ------------- | --------- | -------------- | --------- | -------------- |
+| three-perfect | 5 / 1     | 4.250 / 1      | 5 / 1     | 4.250 / 1      |
+| one-perfect   | 5 / 2     | 3.875 / 3      | 5 / 2     | 3.875 / 3      |
+| twenty-good   | 4.2 / 3   | 4.109 / 2      | 4.2 / 3   | 4.109 / 2      |
+| outlier       | 3.857 / 4 | 3.813 / 4      | 3.857 / 4 | 3.813 / 4      |
+| taste-only    | 1.8 / 5   | 3.075 / 5      | 2.6 / 5   | 3.275 / 5      |
+| unreviewed    | —         | —              | —         | —              |
+
+The review service test passes its selected distinct contributor evidence into the evaluator using an in-memory repository fixture. This verifies the application seam and deduplication; it does not establish that deleted, excluded, or wrong-Location records are filtered by the real database adapter. Those lifecycle and eligibility guarantees remain dependent on TST-12's database integration tests and must also be verified when TST-13 connects this boundary. No production ranking integration is included here.
