@@ -52,7 +52,11 @@ describe.skipIf(!runDatabaseIntegrationTests)("PrismaCatalogSubmissionRepository
       restaurantName: "Pho Real",
       verificationState: "unverified"
     });
-    await expect(repository.listPublicRestaurants()).resolves.toEqual([]);
+    // Other integration suites may create verified restaurants concurrently.
+    const publicRestaurants = await repository.listPublicRestaurants();
+    expect(publicRestaurants.map((restaurant) => restaurant.id)).not.toContain(
+      confirmation.submissionId
+    );
   });
 });
 

@@ -7,7 +7,8 @@ import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-
 import { getMobileAccountShellState } from "./src/account-shell";
 
 import { DirectoryPanel } from "./src/directory-panel";
-import { MenuItemPanel } from "./src/menu-item-panel";
+import { MenuItemPanel, type MobileReviewTarget } from "./src/menu-item-panel";
+import { ReviewPanel } from "./src/review-panel";
 import { getMobileHealthStatus } from "./src/health";
 
 export default function App() {
@@ -57,7 +58,23 @@ function TasteAppMobileShell({
   );
   const health = getMobileHealthStatus();
   const [origin, setOrigin] = useState<MenuItemTargetOptions["origin"]>();
-  const [contribution, setContribution] = useState<"dish" | "directory" | null>(null);
+  const [contribution, setContribution] = useState<"dish" | "directory" | "review" | null>(null);
+  const [reviewTarget, setReviewTarget] = useState<MobileReviewTarget | null>(null);
+
+  if (isSignedIn && contribution === "review" && reviewTarget) {
+    return (
+      <ScrollView key="review" contentContainerStyle={styles.screen}>
+        <ReviewPanel
+          target={reviewTarget}
+          getAuthToken={getAuthToken}
+          onClose={() => {
+            setContribution(null);
+            setReviewTarget(null);
+          }}
+        />
+      </ScrollView>
+    );
+  }
 
   return (
     <ScrollView contentContainerStyle={styles.screen}>
@@ -103,6 +120,10 @@ function TasteAppMobileShell({
           {contribution === "dish" && (
             <MenuItemPanel
               getAuthToken={getAuthToken}
+              onReview={(target) => {
+                setReviewTarget(target);
+                setContribution("review");
+              }}
               origin={origin}
               onOriginChange={setOrigin}
               onClose={() => {
