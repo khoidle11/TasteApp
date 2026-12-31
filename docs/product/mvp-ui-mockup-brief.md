@@ -246,23 +246,11 @@ Needed screens:
 
 ### 7. Catalog Contribution
 
-Purpose: let users add missing food data without making the product feel like admin software.
+Provide two diner-facing experiences with distinct entry points.
 
-This is the flow for adding or correcting the things TasteApp needs to rank dishes: Restaurant, Location, Canonical Dish, Menu Item, and RestaurantDish. It is not a moderator workflow. User-created records start as User Submissions.
+Add a missing dish starts from a Restaurant page, Dish Ranking page, or dish search. Prefill the selected Restaurant, serving Location and dish concept wherever known. If the place is unknown, offer a searchable list of nearby Locations using the session Search Location. Skip steps for information already available. Show photos in the searchable preset dish picker, retain the exact menu name, and check existing items as the user types. A matching item opens the existing dish for review; this flow never edits it. Use separate Next and Back steps for choosing the dish, its menu name and confirmation with optional price. After submission offer Review this dish.
 
-Needed screens:
-
-- Add missing Restaurant.
-- Add Location to a Restaurant.
-- Add Canonical Dish.
-- Add Menu Item.
-- Link Menu Item to Canonical Dish to create a RestaurantDish.
-- Submission Nudge state, such as "Did you mean tonkotsu ramen?"
-- Contribution submitted confirmation.
-
-Design guidance:
-
-Make this feel like helping the app learn, not filling out a database. Use short forms, one idea per screen, friendly nudges, and food-focused language.
+Directory updates are a separate, straightforward flow for adding Restaurants or Locations and suggesting corrections to existing Restaurant and Menu Item facts. Prefill context, use nearby places and natural search, and confirm a provider-standardized address before submitting when address lookup is available. Provider failure must remain explicit and allow the diner to correct or submit the original information. All submissions and competing corrections remain subject to the independent verification workflow in TST-82. AI-assisted catalog maintenance is a separate future workflow. Do not expose internal record IDs or moderation decisions in the diner flow.
 
 ### 8. Saved Items
 

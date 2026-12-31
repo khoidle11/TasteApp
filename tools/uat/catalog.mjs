@@ -6,7 +6,8 @@ import { createServer } from "node:http";
 import { PrismaClient } from "@prisma/client";
 import { geocodeSearchLocation } from "../../apps/api/dist/location-discovery.js";
 import { PrismaGeocodingCacheRepository } from "../../apps/api/dist/prisma-location-discovery-repository.js";
-import { handleRequest } from "../../apps/api/dist/http.js";
+import { handleRequest, routeRequest } from "../../apps/api/dist/http.js";
+import { menuItemContributionClient } from "../../packages/contracts/dist/index.js";
 
 assert.match(
   process.env.DATABASE_URL ?? "",
@@ -104,6 +105,94 @@ try {
   });
   await prove("TST-8", ["List views can show distance labels from a user-provided location."], () =>
     exerciseFrontend(base)
+  );
+  await prove(
+    "TST-11",
+    [
+      "Signed-in users can create Menu Items for a Restaurant or Location.",
+      "Menu Items can be linked to Canonical Dishes as RestaurantDishes.",
+      "Menu Items support active/inactive state, last-known price or price range, and last-seen timestamp.",
+      "RestaurantDishes remain location-aware where Location data exists."
+    ],
+    async () => {
+      const authContext = {
+        provider: "clerk",
+        providerSubject: "uat-menu-contributor",
+        displayName: null,
+        email: null
+      };
+      const canonical = await db.canonicalDish.create({
+        data: { name: "UAT Tonkotsu", verificationState: "verified" }
+      });
+      const client = menuItemContributionClient(async (path, body) => {
+        const result = await routeRequest(body === undefined ? "GET" : "POST", path, {
+          authContext,
+          body
+        });
+        assert.ok(result.statusCode === 200 || result.statusCode === 201);
+        return result.body;
+      });
+      await request("/v1/catalog/menu-items", 401, "POST");
+      const target = (await client.restaurants("test-noodles"))[0];
+      assert.ok(target && target.locations.length === 1);
+      assert.equal((await client.canonicalDishes("UAT Tonkotsu"))[0].id, canonical.id);
+      const created = await client.create({
+        restaurantId: target.id,
+        canonicalDishId: canonical.id,
+        name: "Classic Tonkotsu"
+      });
+      assert.equal(created.canonicalDishId, canonical.id);
+      assert.ok(created.restaurantDishId);
+      assert.deepEqual(created.locations, []);
+      const located = await client.create({
+        restaurantId: target.id,
+        canonicalDishId: canonical.id,
+        name: "Spicy Tonkotsu",
+        location: {
+          locationId: target.locations[0].id,
+          active: true,
+          priceMinMinor: 1500,
+          priceMaxMinor: 1800,
+          currency: "USD",
+          lastSeenAt: "2026-12-19T00:00:00.000Z"
+        }
+      });
+      assert.equal(located.locations[0].priceMinMinor, 1500);
+      assert.equal(located.locations[0].priceMaxMinor, 1800);
+      assert.equal(located.locations[0].lastSeenAt, "2026-12-19T00:00:00.000Z");
+      const second = await db.location.create({
+        data: {
+          restaurantId: target.id,
+          displayName: "Airport",
+          kind: "STANDALONE",
+          verificationState: "verified"
+        }
+      });
+      await client.submitLocation(located.id, {
+        locationId: second.id,
+        active: true,
+        priceMinMinor: 1900,
+        currency: "USD"
+      });
+      const updated = await client.submitLocation(located.id, {
+        locationId: target.locations[0].id,
+        active: false
+      });
+      assert.equal(updated.restaurantDishId, located.restaurantDishId);
+      assert.equal(
+        updated.locations.find((location) => location.locationId === target.locations[0].id).active,
+        false
+      );
+      assert.equal(
+        updated.locations.find((location) => location.locationId === second.id).priceMinMinor,
+        1900
+      );
+      assert.equal(
+        updated.locations.find((location) => location.locationId === second.id).active,
+        true
+      );
+      assert.equal((await client.suggestions(target.id, "Spicy Tonkotsu"))[0].id, located.id);
+    }
   );
   if (process.env.GITHUB_OUTPUT) {
     appendFileSync(process.env.GITHUB_OUTPUT, "evidence=" + JSON.stringify(evidence) + "\n");

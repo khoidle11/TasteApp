@@ -5,15 +5,15 @@ TasteApp is a dish-first food review product. Its language separates food concep
 ## Language
 
 **Canonical Dish**:
-A reusable food concept that can be served by many restaurants, such as tonkotsu ramen, birria tacos, or tiramisu.
+A reusable food concept that can be served by many restaurants, such as tonkotsu ramen, birria tacos, or tiramisu. Flavor variations alone do not create separate Canonical Dishes.
 _Avoid_: Dish, generic dish, dish category
 
 **Menu Item**:
-A restaurant-specific version of a Canonical Dish, such as a named ramen bowl on one restaurant's menu.
+A restaurant-specific version of a Canonical Dish that preserves its actual menu name, such as Spicy Tonkotsu Ramen linked to Tonkotsu Ramen. A Menu Item may be served at multiple Locations, each with its own availability, last-known price, and last-seen date. Inactive items retain their review history and are excluded from current rankings at that Location.
 _Avoid_: Dish, offering
 
 **RestaurantDish**:
-The relationship between a Restaurant and a Menu Item that represents one restaurant's specific version of a Canonical Dish. This is the core unit that reviews and rankings compare.
+The relationship between a Restaurant and a Menu Item that represents one restaurant's specific version of a Canonical Dish. Distinct Menu Items linked to the same Canonical Dish have independent reviews and rankings. The same RestaurantDish may be served at multiple Locations, with food-quality evidence attributed to the Location where the dish was served.
 _Avoid_: Restaurant, dish, restaurant rating
 
 **Restaurant**:
@@ -49,7 +49,7 @@ A Restaurant with multiple Locations within a 50-mile radius. Chain Candidates s
 _Avoid_: Chain, franchise
 
 **Dish Review**:
-A review of a RestaurantDish, focused on food-specific qualities rather than the overall restaurant experience.
+A review of a RestaurantDish at the Location where the reviewer ate it, focused on food-specific qualities. A Dish Review may be submitted while its catalog entry awaits verification and becomes eligible for ranking once that entry is verified, subject to Review Integrity decisions. Eligible Dish Reviews contribute even before individual review verification. A TasteApp User may review the same RestaurantDish at the same Location more than once. Only their most recently submitted eligible review contributes to that ranking. Editing preserves the original submission order. Removing a contributing review allows the next most recent eligible review to contribute. Legitimate reviews remain eligible and publicly anonymous after account deletion, with repeat contributions still attributed to the same anonymous contributor.
 _Avoid_: Restaurant review, general review
 
 **Trust Signal**:
@@ -97,7 +97,7 @@ The basic Dish Ranking, Dish Reviews, and food-quality evidence that explain whi
 _Avoid_: Premium ranking, hidden ranking
 
 **Food Quality Signal**:
-A rating or observation about the food itself. MVP Dish Reviews require taste, value, portion, temperature, and ingredient quality.
+A rating or observation about the food itself. MVP Dish Reviews require taste, value, portion, temperature, and ingredient quality, each rated as a whole number from one to five.
 _Avoid_: Rating, score
 
 **Auxiliary Dish Quality**:
@@ -117,11 +117,11 @@ An optional non-food signal such as service, ambiance, brand popularity, conveni
 _Avoid_: Bias, auxiliary feature, vibe
 
 **Dish Ranking**:
-An ordered comparison of RestaurantDishes for a Canonical Dish among eligible entries in one active geographic boundary and matching current filters. Changing eligibility recalculates ranks. Natural area input resolves ZIP, city, county, or state. A radius is centered on the Search Location and replaces the previous area.
+An ordered comparison of RestaurantDishes for a Canonical Dish among eligible entries in one active geographic boundary and matching current filters. Each eligible RestaurantDish and Location pairing is ranked independently using local review evidence. Changing eligibility recalculates ranks. Natural area input resolves ZIP, city, county, or state. A radius is centered on the Search Location and replaces the previous area.
 _Avoid_: Restaurant ranking, overall ranking
 
 **Food Quality Score**:
-A numerical measure of food-quality evidence for a RestaurantDish. The formula, scale, and review-count weighting are open in TST-96. The score and Food Quality rank are visible in both ranking modes.
+A numerical, confidence-weighted measure of food-quality evidence for a RestaurantDish at a Location, on a scale of one to five. The same evidence produces the same score across geographic areas. The exact formula and review-count weighting are evaluated in TST-96. The score and Food Quality rank are visible in both ranking modes.
 _Avoid_: Restaurant score, convenience score
 
 **Group Dish Match**:
@@ -137,7 +137,7 @@ A Group Dish Match result where a Restaurant or Location has useful evidence for
 _Avoid_: Failed match, recommendation, fallback restaurant
 
 **Emerging Ranking**:
-A Dish Ranking entry based on fewer than the current confidence threshold of Dish Reviews. The MVP threshold is five Dish Reviews, but the threshold should be treated as configurable as TasteApp grows.
+A Dish Ranking entry with review evidence that has yet to graduate from its initial confidence-building period. Graduation requires sufficient distinct contributing reviewers relative to other eligible reviewed entries for its Canonical Dish across all geographic areas, and a minimum time since public listing. An established entry retains that status until its contributing review count reaches zero. Its confidence-building period restarts with the first new eligible review after that reset.
 _Avoid_: Low-confidence ranking, new ranking
 
 **Convenience Mode**:
