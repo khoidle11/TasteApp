@@ -72,6 +72,14 @@ export function rankCandidates(
 
 // The initial policy can be tuned after representative evidence is evaluated.
 export function scoreFoodQuality(reviews: Signals[], prior = { baseline: 3.5, strength: 3 }) {
+  if (
+    !Number.isFinite(prior.baseline) ||
+    prior.baseline < 1 ||
+    prior.baseline > 5 ||
+    !Number.isFinite(prior.strength) ||
+    prior.strength < 0
+  )
+    throw new RangeError("Invalid Food Quality ranking parameters");
   const { raw, bayesian, count } = evaluateFoodQuality(reviews, "taste", prior);
   return { average: raw, count, rankingScore: bayesian };
 }

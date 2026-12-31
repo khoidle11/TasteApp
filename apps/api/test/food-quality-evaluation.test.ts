@@ -236,3 +236,15 @@ it("applies the initial configurable ranking policy while displaying the unadjus
   expect(scoreFoodQuality([])).toEqual({ average: null, count: 0, rankingScore: null });
   expect(scoreFoodQuality([perfect], { baseline: 3.5, strength: 1 }).rankingScore).toBe(4.25);
 });
+
+it("rejects invalid ranking-policy configuration before calculating", () => {
+  for (const prior of [
+    { baseline: NaN, strength: 3 },
+    { baseline: 0, strength: 3 },
+    { baseline: 6, strength: 3 },
+    { baseline: 3.5, strength: -1 },
+    { baseline: 3.5, strength: Infinity }
+  ]) {
+    expect(() => scoreFoodQuality([], prior)).toThrow(RangeError);
+  }
+});
