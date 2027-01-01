@@ -1,0 +1,5 @@
+# TST-98 area resolution seam
+
+This partial backend slice defines an injectable boundary provider for freeform ZIP, city, county and state resolution and point membership. Provider results distinguish ambiguous candidates, invalid input and unavailability; candidates have provider-specific identifiers. Membership is inside, outside, unknown or unavailable. Unknown is not proof of inclusion. The selected area's center is the default Search Location and an adjusted origin does not change membership. Missing centers remain explicit.
+
+This seam is not connected to an HTTP endpoint, rankings, or an authoritative production boundary source. The existing Google geocoder returns a point and is not an implementation of this boundary provider. TST-98 remains incomplete until a source is chosen, coverage, licensing and cache rules are established, the device-point-to-area rule is decided, and discovery integrates and tests actual membership, zero results, error states and ranking behavior. Frontend work is separate.

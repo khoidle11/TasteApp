@@ -1,10 +1,11 @@
-import { appendFileSync } from "node:fs";
+import { appendFileSync, readFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { exerciseFrontend } from "./frontend.mjs";
 import assert from "node:assert/strict";
 import { once } from "node:events";
 import { createServer } from "node:http";
 import { PrismaClient } from "@prisma/client";
+import { scoreFoodQuality, rankCandidates } from "../../apps/api/dist/food-quality-evaluation.js";
 import { geocodeSearchLocation } from "../../apps/api/dist/location-discovery.js";
 import { PrismaGeocodingCacheRepository } from "../../apps/api/dist/prisma-location-discovery-repository.js";
 import { handleRequest, routeRequest } from "../../apps/api/dist/http.js";
@@ -23,6 +24,102 @@ async function prove(ticket, outcomes, verify) {
 }
 
 try {
+  const rankingDecision = readFileSync("docs/delivery/tst-96-food-quality-evaluation.md", "utf8");
+  const five = { taste: 5, value: 5, portion: 5, temperature: 5, ingredientQuality: 5 };
+  const four = { taste: 4, value: 4, portion: 4, temperature: 4, ingredientQuality: 4 };
+  const prior = { baseline: 3.5, strength: 3 };
+  const established = [
+    ...Array.from({ length: 4 }, () => five),
+    ...Array.from({ length: 16 }, () => four)
+  ];
+  await prove(
+    "TST-96",
+    [
+      "A documented formula specifies its inputs, treatment of review count, and tie-breaking, with worked examples and rationale."
+    ],
+    () => {
+      assert.match(rankingDecision, /\(n \* raw \+ 3 \* 3\.5\) \/ \(n \+ 3\)/);
+      assert.match(rankingDecision, /Deterministic ties use full precision/);
+      assert.match(rankingDecision, /Sparse entries are therefore sensitive/);
+      assert.equal(scoreFoodQuality([five]).rankingScore, 3.875);
+      assert.equal(scoreFoodQuality([five, five, five]).rankingScore, 4.25);
+    }
+  );
+  await prove(
+    "TST-96",
+    [
+      "Examples demonstrate that more reviews can improve confidence without imposing a strict Emerging-versus-established ordering."
+    ],
+    () => {
+      const entries = [
+        { restaurantDishId: "new", locationId: "1", reviews: [five, five, five] },
+        { restaurantDishId: "established", locationId: "1", reviews: established }
+      ];
+      assert.ok(
+        scoreFoodQuality(entries[0].reviews).rankingScore >
+          scoreFoodQuality(entries[1].reviews).rankingScore
+      );
+      assert.ok(
+        scoreFoodQuality([five]).rankingScore < scoreFoodQuality(entries[1].reviews).rankingScore
+      );
+    }
+  );
+  await prove(
+    "TST-96",
+    [
+      "Zero-review, filtering, geographic-boundary, and evidence-eligibility behavior is defined consistently with the product constraints."
+    ],
+    () => {
+      assert.equal(scoreFoodQuality([]).rankingScore, null);
+      assert.match(
+        rankingDecision,
+        /Scores and counts remain unchanged when filters or areas change/
+      );
+      assert.match(
+        rankingDecision,
+        /deleted, excluded and superseded reviews must not be supplied/
+      );
+      const entry = { restaurantDishId: "dish", locationId: "1", reviews: [five] };
+      assert.equal(
+        rankCandidates([entry], "taste", prior, "bayesian")[0].bayesian,
+        rankCandidates(
+          [entry, { ...entry, restaurantDishId: "other", reviews: established }],
+          "taste",
+          prior,
+          "bayesian"
+        ).find((x) => x.restaurantDishId === "dish").bayesian
+      );
+    }
+  );
+  await prove(
+    "TST-96",
+    [
+      "The proposed design has scenario-based validation and clear follow-up implementation and evaluation needs."
+    ],
+    () => {
+      assert.match(rankingDecision, /Reproducible comparison/);
+      assert.match(rankingDecision, /TST-13 owns production integration/);
+      assert.match(rankingDecision, /not been calibrated against representative real data/);
+      assert.ok(
+        scoreFoodQuality([five], { baseline: 3.5, strength: 1 }).rankingScore >
+          scoreFoodQuality([five]).rankingScore
+      );
+    }
+  );
+  await prove(
+    "TST-96",
+    ["The decision is linked back to TST-28 and the relevant repository documentation."],
+    () => {
+      assert.match(rankingDecision, /https:\/\/linear\.app\/khoile11\/issue\/TST-28/);
+      assert.match(rankingDecision, /\]\(review-ranking-core-tdd-implementation-guide\.md\)/);
+      assert.ok(
+        readFileSync(
+          "docs/delivery/review-ranking-core-tdd-implementation-guide.md",
+          "utf8"
+        ).includes("TST-96")
+      );
+    }
+  );
   const point = {
     latitude: 40,
     longitude: -75,
