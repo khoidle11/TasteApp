@@ -1,3 +1,4 @@
+import { DeviceSetup } from "./device-setup";
 import { SearchField, FilterChip } from "./search-controls";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -265,6 +266,7 @@ function RankingPage({ signedIn }: { signedIn: boolean }) {
   return (
     <section className="page-section">
       <SectionHeading eyebrow="Canonical dish" title="Best spicy tonkotsu ramen" />
+      {process.env.NODE_ENV === "development" ? <DeviceSetup /> : null}
       <div className="filter-row">
         <FilterChip label="Food quality" selected />
         <FilterChip label="Within 5 miles" />
