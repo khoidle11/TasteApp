@@ -70,3 +70,16 @@ function validPoint(point: AreaPoint): boolean {
     point.longitude <= 180
   );
 }
+
+export function resolveDeviceArea(
+  input: { status: "granted"; point: AreaPoint } | { status: "denied" | "unavailable" }
+) {
+  if (input.status !== "granted") return { status: "fallback" as const, reason: input.status };
+  if (!validPoint(input.point))
+    return { status: "fallback" as const, reason: "unavailable" as const };
+  return {
+    status: "resolved" as const,
+    area: { kind: "radius" as const, miles: 10, center: input.point },
+    searchLocation: input.point
+  };
+}
