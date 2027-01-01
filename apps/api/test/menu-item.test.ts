@@ -154,6 +154,13 @@ it("returns a safe failure when the Menu Item catalog database is unavailable", 
       context(new PrismaMenuItemRepository(prisma))
     );
     expect(response).toEqual({ statusCode: 500, body: { error: "Internal server error" } });
+    expect(
+      await routeRequest(
+        "GET",
+        `${path}/targets?q=ramen`,
+        context(new PrismaMenuItemRepository(prisma))
+      )
+    ).toEqual({ statusCode: 500, body: { error: "Internal server error" } });
   } finally {
     await prisma.$disconnect();
   }

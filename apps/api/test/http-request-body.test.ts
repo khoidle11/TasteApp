@@ -49,6 +49,22 @@ describe("HTTP request body handling", () => {
     }
   });
 
+  it("enforces authentication and JSON parsing on real Dish Review HTTP methods", async () => {
+    const path = "/v1/dish-reviews";
+    const review = `${path}/00000000-0000-4000-8000-000000000001`;
+    for (const entry of [
+      { method: "POST", url: path, body: "" },
+      { method: "PATCH", url: review, body: "{}" },
+      { method: "DELETE", url: review, body: "" },
+      { method: "GET", url: `${path}/mine`, body: "" }
+    ]) {
+      expect(await handleJsonRequest({ ...entry, headers: {} })).toMatchObject({ statusCode: 401 });
+    }
+    expect(
+      await handleJsonRequest({ method: "PATCH", url: review, body: "{invalid", headers: {} })
+    ).toMatchObject({ statusCode: 400 });
+  });
+
   it("rejects oversized JSON request bodies before routing", async () => {
     const response = await handleJsonRequest({
       body: "x".repeat(65_537),
@@ -97,7 +113,7 @@ type CapturedJsonResponse = {
 function handleJsonRequest(options: JsonRequestOptions): Promise<CapturedJsonResponse> {
   // The handler test supplies only the IncomingMessage fields it reads.
   // eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment
-  const request = Readable.from([options.body]) as IncomingMessage;
+  const request = Readable.from(options.body ? [options.body] : []) as IncomingMessage;
   request.headers = options.headers;
   request.method = options.method;
   request.url = options.url;
