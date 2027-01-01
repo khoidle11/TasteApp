@@ -1,6 +1,11 @@
 /* eslint-disable @typescript-eslint/require-await -- Test providers return controlled asynchronous responses. */
 import { describe, expect, it } from "vitest";
-import { resolveArea, areaMembership, type AreaProvider } from "../src/area-resolution.js";
+import {
+  resolveArea,
+  areaMembership,
+  resolveDeviceArea,
+  type AreaProvider
+} from "../src/area-resolution.js";
 
 describe("area resolution", () => {
   it("returns an authoritative area with its center as the distance origin", async () => {
@@ -252,5 +257,27 @@ describe("area resolution", () => {
         other
       )
     ).toEqual({ status: "invalid" });
+  });
+  it("uses a granted device point as a ten-mile area and distance origin", () => {
+    expect(
+      resolveDeviceArea({ status: "granted", point: { latitude: 30, longitude: -97 } })
+    ).toEqual({
+      status: "resolved",
+      area: { kind: "radius", miles: 10, center: { latitude: 30, longitude: -97 } },
+      searchLocation: { latitude: 30, longitude: -97 }
+    });
+  });
+  it("offers typed fallback when device permission is denied or unavailable and rejects invalid coordinates", () => {
+    expect(resolveDeviceArea({ status: "denied" })).toEqual({
+      status: "fallback",
+      reason: "denied"
+    });
+    expect(resolveDeviceArea({ status: "unavailable" })).toEqual({
+      status: "fallback",
+      reason: "unavailable"
+    });
+    expect(resolveDeviceArea({ status: "granted", point: { latitude: 91, longitude: 0 } })).toEqual(
+      { status: "fallback", reason: "unavailable" }
+    );
   });
 });
