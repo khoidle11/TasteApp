@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import { evaluateFoodQuality } from "../src/food-quality-evaluation.js";
 import { PrismaClient } from "@prisma/client";
 import type { DishReviewDto } from "@tasteapp/contracts";
 import { InMemoryTasteAppUserRepository } from "../src/identity.js";
@@ -101,9 +102,12 @@ it("returns typed review and history responses and deduplicates ranking evidence
     statusCode: 200,
     body: { deleted: true }
   });
-  expect((await listContributingDishReviews(target, repository)).map((item) => item.taste)).toEqual(
-    [5, 4]
-  );
+  const contributing = await listContributingDishReviews(target, repository);
+  expect(contributing.map((item) => item.taste)).toEqual([5, 4]);
+  const evaluation = evaluateFoodQuality(contributing, "equal", { baseline: 3.5, strength: 3 });
+  expect(evaluation.count).toBe(2);
+  expect(evaluation.raw).toBeCloseTo(2.9);
+  expect(evaluation.bayesian).toBeCloseTo(3.26);
 });
 
 it("rejects invalid and inaccessible reviews without exposing details", async () => {
