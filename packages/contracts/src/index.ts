@@ -24,6 +24,10 @@ export {
   type ReadinessResponse
 } from "./health.js";
 export {
+  DeviceAreaResponseSchema,
+  type DeviceAreaResponse,
+  DeviceAreaInputSchema,
+  type DeviceAreaInput,
   DeviceSearchLocationInputSchema,
   SearchLocationInputSchema,
   TypedSearchLocationInputSchema,
