@@ -638,11 +638,16 @@ export async function routeRequest(
 export function handleRequest(request: IncomingMessage, response: ServerResponse): void {
   withinRequest(() => {
     void handleRequestAsync(request, response).catch((error: unknown) => {
+      const headers =
+        request.url?.split("?", 1)[0] === "/v1/discovery/device-area"
+          ? { "cache-control": "no-store" }
+          : undefined;
       if (error instanceof RequestBodyTooLargeError) {
         writeJsonResponse(response, {
           body: {
             error: error.message
           },
+          headers,
           statusCode: 413
         });
         return;
@@ -653,6 +658,7 @@ export function handleRequest(request: IncomingMessage, response: ServerResponse
           body: {
             error: error.message
           },
+          headers,
           statusCode: 400
         });
         return;
@@ -663,6 +669,7 @@ export function handleRequest(request: IncomingMessage, response: ServerResponse
         body: {
           error: "Internal server error"
         },
+        headers,
         statusCode: 500
       });
     });

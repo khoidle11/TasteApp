@@ -168,3 +168,24 @@ it("does not cache or log device coordinates on the HTTP response", async () => 
     errors.mockRestore();
   }
 });
+
+it("never caches malformed or oversized device-area request errors", async () => {
+  for (const body of ["{invalid", "x".repeat(65_537)]) {
+    // The handler reads only these IncomingMessage fields.
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment
+    const request = Readable.from([body]) as IncomingMessage;
+    request.headers = {};
+    request.method = "POST";
+    request.url = "/v1/discovery/device-area";
+    const headers = await new Promise<IncomingHttpHeaders>((resolve) => {
+      const response = {
+        writeHead: (_status: number, value: IncomingHttpHeaders) => {
+          resolve(value);
+        },
+        end: vi.fn()
+      } as unknown as ServerResponse;
+      handleRequest(request, response);
+    });
+    expect(headers["cache-control"]).toBe("no-store");
+  }
+});
