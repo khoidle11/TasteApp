@@ -1,3 +1,4 @@
+import { resolveDeviceArea } from "./area-resolution.js";
 import { prismaCanonicalDishRepository } from "./prisma-canonical-dish-repository.js";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { createHash } from "node:crypto";
@@ -13,6 +14,8 @@ import {
   CurrentTasteAppUserResponseSchema,
   PublicCatalogRestaurantListResponseSchema,
   SearchLocationInputSchema,
+  DeviceAreaInputSchema,
+  DeviceAreaResponseSchema,
   type SearchLocationInput
 } from "@tasteapp/contracts";
 
@@ -83,6 +86,7 @@ import { prismaGeocodingCacheRepository } from "./prisma-location-discovery-repo
 type JsonResponse = {
   body: unknown;
   statusCode: number;
+  headers?: Record<string, string>;
 };
 
 type RouteRequestOptions = {
@@ -145,6 +149,20 @@ export async function routeRequest(
   const logger = options.logger ?? events;
   const rateLimiter = options.rateLimiter ?? inMemoryRateLimiter;
   const parsedUrl = parseRequestUrl(url);
+
+  if (method === "POST" && parsedUrl.pathname === "/v1/discovery/device-area") {
+    const headers = { "cache-control": "no-store" };
+    if (parsedUrl.search)
+      return { statusCode: 400, body: { error: "Invalid device location input" }, headers };
+    const input = DeviceAreaInputSchema.safeParse(options.body);
+    if (!input.success)
+      return { statusCode: 400, body: { error: "Invalid device location input" }, headers };
+    return {
+      statusCode: 200,
+      body: DeviceAreaResponseSchema.parse(resolveDeviceArea(input.data)),
+      headers
+    };
+  }
 
   if (
     method === "POST" &&
@@ -620,11 +638,16 @@ export async function routeRequest(
 export function handleRequest(request: IncomingMessage, response: ServerResponse): void {
   withinRequest(() => {
     void handleRequestAsync(request, response).catch((error: unknown) => {
+      const headers =
+        request.url?.split("?", 1)[0] === "/v1/discovery/device-area"
+          ? { "cache-control": "no-store" }
+          : undefined;
       if (error instanceof RequestBodyTooLargeError) {
         writeJsonResponse(response, {
           body: {
             error: error.message
           },
+          headers,
           statusCode: 413
         });
         return;
@@ -635,6 +658,7 @@ export function handleRequest(request: IncomingMessage, response: ServerResponse
           body: {
             error: error.message
           },
+          headers,
           statusCode: 400
         });
         return;
@@ -645,6 +669,7 @@ export function handleRequest(request: IncomingMessage, response: ServerResponse
         body: {
           error: "Internal server error"
         },
+        headers,
         statusCode: 500
       });
     });
@@ -704,7 +729,8 @@ function writeJsonResponse(response: ServerResponse, result: JsonResponse): void
   const requestId = completed(result.statusCode);
   response.writeHead(result.statusCode, {
     ...(requestId ? { "x-request-id": requestId } : {}),
-    "content-type": "application/json; charset=utf-8"
+    "content-type": "application/json; charset=utf-8",
+    ...result.headers
   });
   response.end(JSON.stringify(result.body));
 }
