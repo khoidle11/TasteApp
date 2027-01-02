@@ -117,7 +117,7 @@ An optional non-food signal such as service, ambiance, brand popularity, conveni
 _Avoid_: Bias, auxiliary feature, vibe
 
 **Dish Ranking**:
-An ordered comparison of RestaurantDishes for a Canonical Dish among eligible entries in one active geographic boundary and matching current filters. Each eligible RestaurantDish and Location pairing is ranked independently using local review evidence. Changing eligibility recalculates ranks. Natural area input resolves ZIP, city, county, or state. A radius is centered on the Search Location and replaces the previous area.
+An ordered comparison of RestaurantDishes for a Canonical Dish among eligible entries in one active geographic boundary and matching current filters. Each eligible RestaurantDish and Location pairing is ranked independently using local review evidence. Changing eligibility recalculates ranks. Natural area input resolves ZIP, city, county, or state. Choosing a radius centers it on the Search Location and replaces the previous area. Adjusting the measurement point later preserves the circle. Search this area commits a new circle around the preview center.
 _Avoid_: Restaurant ranking, overall ranking
 
 **Food Quality Score**:

@@ -7,6 +7,7 @@ import {
   type CanonicalDish
 } from "@tasteapp/contracts";
 import { requestArea } from "./request-area";
+import { ResultsMap, mapSearch } from "./results-map";
 import { OriginMap } from "./origin-map";
 
 type Results = Extract<RankingResponse, { status: "results" }>;
@@ -240,7 +241,10 @@ export function RankingResults({
 }) {
   const [convenience, setConvenience] = useState(sessionConvenience);
   const [page, setPage] = useState(0);
-  const [map, setMap] = useState(false);
+  const [map, setMap] = useState<"results" | "distance" | null>(null);
+  const [draft, setDraft] = useState<Results["origin"] | null>(null);
+  const applied = "point" in input.area ? input.area.point : result.origin;
+  const preview = mapSearch(input, draft ?? applied);
   const [filter, setFilter] = useState(input.menuItem ?? "");
   const ordered = convenience
     ? [...result.ranked].sort((a, b) => a.miles - b.miles)
@@ -252,7 +256,8 @@ export function RankingResults({
   const rows = all.slice(page * 10, page * 10 + 10);
   function apply(next: RankingInput) {
     setPage(0);
-    setMap(false);
+    setMap(null);
+    setDraft(null);
     void search(next);
   }
   return (
@@ -281,9 +286,20 @@ export function RankingResults({
         <button
           disabled={pending}
           className="button button-secondary"
-          aria-expanded={map}
+          aria-expanded={map === "results"}
           onClick={() => {
-            setMap(!map);
+            setDraft(null);
+            setMap(map === "results" ? null : "results");
+          }}
+        >
+          {map === "results" ? "Hide results map" : "Show results map"}
+        </button>
+        <button
+          disabled={pending}
+          className="button button-secondary"
+          aria-expanded={map === "distance"}
+          onClick={() => {
+            setMap(map === "distance" ? null : "distance");
           }}
         >
           Adjust distance on map
@@ -302,7 +318,31 @@ export function RankingResults({
           Convenience {convenience ? "on" : "off"}
         </button>
       </div>
-      {map && (
+      {map === "results" && (
+        <ResultsMap
+          center={preview.area.point}
+          applied={applied}
+          miles={preview.area.miles}
+          places={all}
+          move={setDraft}
+          search={() => {
+            apply(preview);
+          }}
+          pending={pending}
+        />
+      )}
+      {input.origin && (
+        <button
+          className="button button-quiet"
+          disabled={pending}
+          onClick={() => {
+            apply({ ...input, origin: undefined });
+          }}
+        >
+          Use area default
+        </button>
+      )}
+      {map === "distance" && (
         <OriginMap
           origin={result.origin}
           places={all}
@@ -368,6 +408,7 @@ export function RankingResults({
       <div className="stack-list" aria-label="Ranked places">
         {rows.map((item, index) => (
           <article key={item.restaurantDishId + item.locationId} className="ranking-entry">
+            {map === "results" && <small>Map marker {page * 10 + index + 1}</small>}
             {"rank" in item ? (
               <>
                 {convenience && (

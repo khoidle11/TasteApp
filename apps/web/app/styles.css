@@ -947,3 +947,29 @@ textarea.wizard-input {
   border: 3px solid var(--ta-action);
   background: transparent;
 }
+.results-map {
+  touch-action: none;
+  overflow: hidden;
+  cursor: grab;
+  background:
+    linear-gradient(to right, #e9ded3 1px, transparent 1px),
+    linear-gradient(#e9ded3 1px, transparent 1px), var(--ta-surface);
+  background-size: 10% 10%;
+}
+.results-map .search-circle {
+  left: 50%;
+  top: 50%;
+  width: 80%;
+  height: 80%;
+  background: #b83d3710;
+  border: 2px dashed var(--ta-action);
+}
+.results-map .place-pin {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  color: white;
+  background: var(--ta-action);
+  font-size: 14px;
+}

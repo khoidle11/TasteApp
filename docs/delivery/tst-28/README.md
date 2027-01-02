@@ -30,10 +30,36 @@ Open `/test/sign-in-return.html` on the local preview server. The browser check 
 
 Enter a sample area such as Seattle, 98103, King County or Washington. Tacoma and 98199 are recognized empty examples. Input recognition uses a small local catalog. Unsupported inputs show guidance only after submission. The prototype cannot validate arbitrary real places. ZIP, city, county and state searches default to approximate distances from the area center. Adjust on map changes only the measurement origin. Use area default restores it. The two map positions stand in for interactive coordinates. Search this area separately changes the boundary.
 
-The single Convenience switch is off by default. Use Space or Enter to switch ordering. Food Quality remains visible in both states. Convenience displays distance and retains the Food Quality rank and sample score out of five. A separate Convenience score is deferred. The sample score scale is provisional pending TST-96. Area and filter changes rerank the full eligible set before pagination. TST-98 owns backend area resolution and ambiguity handling.
+The single Convenience switch is off by default. Use Space or Enter to switch ordering. Food Quality remains visible in both states. Convenience displays distance and retains the Food Quality rank and sample score out of five. A separate Convenience score is deferred. The live service follows the [approved TST-96 policy](../tst-96-food-quality-evaluation.md). It ranks by the adjusted score and exposes the unadjusted average and count. The current UI uses one decimal place. Area and filter changes rerank the full eligible set before pagination. TST-98 owns backend area resolution and ambiguity handling.
 
 All examples use local fixtures. Food Quality uses a supplied illustrative ordering, with no TST-96 scoring formula. ZIPs, distances, eligibility, availability, account and submission responses are examples. No geolocation, map provider, authentication, persistence or API requests are connected. State lasts until reload. The illustration shares the [TST-52 review asset](../../../apps/web/test/ramen.md).
 
 ## Map decision
 
-Keep the list as the default. The two-viewport schematic map is currently a prototype; the MVP inclusion decision remains open. Chrome mobile emulation verified the refresh interaction. Real participant testing remains necessary before committing to map inclusion. Compare list and map with the same search tasks, recording successful area changes, premature assumptions that the list refreshed, accidental pans, time to a suitable result and accessibility obstacles. Revisit inclusion after reviewing those observations.
+Include both views in MVP. Start with the list. **Show results map** plots the current results on a local north-up diagram. Marker numbers refer to list positions, including unranked places. The preview circle uses the current radius or 10 miles when starting from a named area. Only markers in view appear. Drag, tap the direction controls or use arrow keys. Keep the previous list and show “Area changed” until **Search this area** replaces the boundary and distance origin. Reset map discards the move.
+
+**Adjust distance on map** changes approximate distances and can change Convenience order. It preserves the active boundary, including a previously committed circle. **Use area default** restores the distance origin. Choosing a new radius explicitly creates a new circle around the current measurement point.
+
+During holistic QA compare the two tasks on iPhone and Android with a screen reader and slower connection. Record unintended pans, whether people mistake the preview for refreshed results, and success reaching a second result. Include a named area, an empty circle and a distance point outside a circle.
+
+## Current mobile scaffold handoff
+
+These frames supersede earlier samples where they overlap. The links above still cover permission, area errors, map movement, empty states and return after sign-in. Trend counts and badges are examples. The live routes and prototype have different data sources.
+
+### TST-36 · Home
+
+[Signed in](https://www.figma.com/design/J7SYvNXrXO1nUoWpg5W4E9/TasteApp-MVP?node-id=32-2) · [Signed out](https://www.figma.com/design/J7SYvNXrXO1nUoWpg5W4E9/TasteApp-MVP?node-id=32-45) · [Focused](https://www.figma.com/design/J7SYvNXrXO1nUoWpg5W4E9/TasteApp-MVP?node-id=32-88) · [Event and trends](https://www.figma.com/design/J7SYvNXrXO1nUoWpg5W4E9/TasteApp-MVP?node-id=32-115)
+
+`apps/web/app/page.tsx` passes `page="home"` and `signedIn` to `MvpExperiencePage`. The scaffold uses sample cards. Supply an optional area label, query, suggested Canonical Dish IDs and names, optional event dates and dish, and optional trend evidence with signal, current and comparison counts, time window and personalization reason. Show a food event only when relevant. Explain a spike in reviews, saves, check-ins or available orders. Avoid unsupported popularity claims. Keep search usable while suggestions load, hide absent moments and offer retry on failure.
+
+### TST-37 · Canonical Dish matches
+
+[Public results](https://www.figma.com/design/J7SYvNXrXO1nUoWpg5W4E9/TasteApp-MVP?node-id=32-158) · [No dishes found](https://www.figma.com/design/J7SYvNXrXO1nUoWpg5W4E9/TasteApp-MVP?node-id=14-41) · [Filtered after selection](https://www.figma.com/design/J7SYvNXrXO1nUoWpg5W4E9/TasteApp-MVP?node-id=33-36)
+
+`apps/web/app/dishes/page.tsx` reads `q`, signed-in state and public Canonical Dish IDs and names. Keep the query while loading or retrying. No location is required. An empty match offers a signed-out name and optional description in the prototype. The live missing-place link is a separate flow. Dish suggestion persistence is outside this scaffold. After selection, offer location or typed entry. Radius changes eligibility. Convenience changes ordering. Empty filtered results retain area and mode when cleared.
+
+### TST-38 · RestaurantDish rankings
+
+[First results](https://www.figma.com/design/J7SYvNXrXO1nUoWpg5W4E9/TasteApp-MVP?node-id=33-2) · [Selected](https://www.figma.com/design/J7SYvNXrXO1nUoWpg5W4E9/TasteApp-MVP?node-id=33-92) · [Tray](https://www.figma.com/design/J7SYvNXrXO1nUoWpg5W4E9/TasteApp-MVP?node-id=18-803) · [Convenience](https://www.figma.com/design/J7SYvNXrXO1nUoWpg5W4E9/TasteApp-MVP?node-id=33-58)
+
+`apps/web/app/dishes/[canonicalDishSlug]/rankings/page.tsx` resolves the public dish by ID and passes it and the missing-place flag to `DishRankings`. Use `RankingInput` and `RankingResponse` for area, optional origin, Menu Item filter, ranked and unranked pairs, distances, averages, counts and incomplete coverage. Retain the list during refresh. Distinguish unavailable service from no places. Keep Food Quality visible in Convenience. Zero evidence has no rank. Use TST-14 graduation state for Emerging. The design also needs saved state, selected pair, price, dietary and hours evidence, and a supported value comparison for Best value. These variants are design examples, not assertions about live data.

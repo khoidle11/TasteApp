@@ -102,3 +102,72 @@ it("offers missing place suggestions only for an empty area without filters", ()
   expect(render("soup")).toContain("No matching dishes");
   expect(render("soup")).not.toContain("Suggest a missing place");
 });
+
+it("starts with a list and separate results map and distance controls", () => {
+  const html = renderToStaticMarkup(
+    createElement(RankingResults, {
+      result,
+      input,
+      search: () => Promise.resolve(),
+      pending: false
+    })
+  );
+  expect(html).toContain('aria-expanded="false">Show results map');
+  expect(html).toContain("Adjust distance on map");
+  expect(html).not.toContain("Search this area");
+});
+
+it("shows the prior places while previewing a new radius and requires confirmation", async () => {
+  const { ResultsMap } = await import("../src/results-map");
+  const search = vi.fn();
+  const html = renderToStaticMarkup(
+    createElement(ResultsMap, {
+      center: { ...point, latitude: 40.01 },
+      applied: point,
+      miles: 5,
+      places: [entry],
+      move: vi.fn(),
+      search,
+      pending: false
+    })
+  );
+  expect(html).toContain("Area changed");
+  expect(html).toContain("5 mi");
+  expect(html).toContain("Market");
+  expect(html).toContain("Search this area");
+  expect(search).not.toHaveBeenCalled();
+});
+
+it("replaces the old boundary and origin on map search while retaining the dish and filter", async () => {
+  const { mapSearch } = await import("../src/results-map");
+  const moved = { latitude: 41, longitude: -74 };
+  expect(
+    mapSearch({ ...input, area: { query: "Seattle" }, origin: point, menuItem: "Soup" }, moved)
+  ).toEqual({
+    canonicalDishId: id,
+    area: { point: moved, miles: 10 },
+    menuItem: "Soup"
+  });
+  expect(mapSearch({ ...input, area: { point, miles: 5 } }, moved).area).toEqual({
+    point: moved,
+    miles: 5
+  });
+});
+
+it("offers single-tap panning without dragging on a touch screen", async () => {
+  const { ResultsMap } = await import("../src/results-map");
+  const html = renderToStaticMarkup(
+    createElement(ResultsMap, {
+      center: point,
+      applied: point,
+      miles: 10,
+      places: [],
+      move: vi.fn(),
+      search: vi.fn(),
+      pending: false
+    })
+  );
+  for (const direction of ["north", "south", "east", "west"])
+    expect(html).toContain("Pan " + direction);
+  expect(html).not.toContain("Area changed");
+});

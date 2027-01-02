@@ -36,7 +36,7 @@ async function searchArea(input: RankingInput, provider: BoundaryProvider) {
       origin: center,
       includes: (point: AreaPoint) =>
         Promise.resolve(
-          exactMiles(center, point) <= miles ? ("inside" as const) : ("outside" as const)
+          exactMiles(area.point, point) <= miles ? ("inside" as const) : ("outside" as const)
         )
     };
   }
