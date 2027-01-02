@@ -51,3 +51,8 @@ export default async function DishesPage({
     </main>
   );
 }
+
+export const metadata = {
+  title: "Search dishes | TasteApp",
+  description: "Find a dish by name and compare local rankings, review counts and distances."
+};
