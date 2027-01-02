@@ -40,11 +40,13 @@ beforeEach(async () => {
         search
       })
     );
+    return Promise.resolve();
   });
 });
 afterEach(async () => {
   await act(() => {
     root.unmount();
+    return Promise.resolve();
   });
   vi.unstubAllGlobals();
   search.mockClear();
@@ -57,6 +59,7 @@ it("defaults to Food Quality, reorders by distance across pages and restores Foo
   expect(first()).toContain("Food Quality #1 · 4.0 / 5 · 12 reviews");
   await act(() => {
     toggle.click();
+    return Promise.resolve();
   });
   expect(toggle.getAttribute("aria-checked")).toBe("true");
   expect(first()).toContain("Convenience #1 · 1.0 mi");
@@ -67,11 +70,13 @@ it("defaults to Food Quality, reorders by distance across pages and restores Foo
   if (!next) throw new Error("Missing Next page button");
   await act(() => {
     next.click();
+    return Promise.resolve();
   });
   expect(first()).toContain("Convenience #11 · 11.0 mi");
   expect(first()).toContain("Food Quality #2 · 4.0 / 5 · 11 reviews");
   await act(() => {
     toggle.click();
+    return Promise.resolve();
   });
   expect(first()).toContain("Food Quality #1 · 4.0 / 5 · 12 reviews");
   expect(first()).not.toContain("Convenience");
@@ -85,6 +90,7 @@ it("replaces the selected area with a radius at its search point and preserves f
   await act(() => {
     radius.value = "5";
     radius.dispatchEvent(new Event("change", { bubbles: true }));
+    return Promise.resolve();
   });
   expect(search).toHaveBeenCalledWith({
     canonicalDishId: id,
