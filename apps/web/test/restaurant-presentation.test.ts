@@ -35,3 +35,20 @@ describe("restaurant presentation", () => {
     expect(html).toContain("Known dishes");
   });
 });
+
+it("identifies a chain without claiming only one location", () => {
+  const html = renderToStaticMarkup(
+    createElement(MvpExperiencePage, {
+      page: "restaurant",
+      restaurantContext: {
+        id: "r",
+        name: "Noodles",
+        urlHandle: "noodles",
+        location: { name: "Central" },
+        chainCandidate: true
+      }
+    })
+  );
+  expect(html).toContain("Multiple nearby locations");
+  expect(html).not.toContain("1 location");
+});

@@ -2,6 +2,8 @@ import { randomUUID } from "node:crypto";
 import { PrismaClient } from "@prisma/client";
 import { MenuItemSchema, menuItemContributionClient } from "@tasteapp/contracts";
 import { afterAll, describe, expect, it } from "vitest";
+import { listPublicRestaurantsForDiscovery } from "../src/location-discovery.js";
+import { PrismaCatalogSubmissionRepository } from "../src/prisma-catalog-submission-repository.js";
 import { routeRequest } from "../src/http.js";
 import { PrismaTasteAppUserRepository } from "../src/prisma-tasteapp-user-repository.js";
 import { integrationEnabled } from "./integration-database.js";
@@ -505,4 +507,11 @@ it.skipIf(!enabled)("shows one Chain Candidate nearest first only after verifica
   expect((await lookup()).body).toMatchObject({
     restaurants: [{ chainCandidate: true, locations: [{ name: "Zoo" }, { name: "Airport" }] }]
   });
+  const catalog = await listPublicRestaurantsForDiscovery({
+    repository: new PrismaCatalogSubmissionRepository(prisma),
+    searchLocationInput: { source: "device", latitude: 40.00001, longitude: -75 }
+  });
+  expect(catalog.filter((item) => item.id === restaurant.id)).toMatchObject([
+    { chainCandidate: true, location: { name: "Airport" } }
+  ]);
 });

@@ -101,13 +101,13 @@ export async function listPublicRestaurantsForDiscovery({
   repository,
   searchLocationInput
 }: ListPublicRestaurantsForDiscoveryOptions): Promise<PublicCatalogRestaurant[]> {
-  const restaurants = await repository.listPublicRestaurants();
   const searchLocation = await resolveSearchLocation(searchLocationInput, {
     geocodingCacheRepository,
     geocodingProvider,
     logger
   });
 
+  const restaurants = await repository.listPublicRestaurants(searchLocation);
   if (!searchLocation) {
     return restaurants;
   }
@@ -119,7 +119,8 @@ export async function listPublicRestaurantsForDiscovery({
       foodQualityRank: index + 1,
       restaurantDishId: restaurant.id
     }))
-  ).map(({ distance, id, location, name, urlHandle }) => ({
+  ).map(({ chainCandidate, distance, id, location, name, urlHandle }) => ({
+    ...(chainCandidate !== undefined ? { chainCandidate } : {}),
     ...(distance ? { distance } : {}),
     id,
     location,

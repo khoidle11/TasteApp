@@ -6,6 +6,7 @@ export const DistanceLabelSchema = z.object({
 });
 
 export const PublicCatalogRestaurantSchema = z.object({
+  chainCandidate: z.boolean().optional(),
   distance: DistanceLabelSchema.optional(),
   id: z.uuid(),
   location: z.object({

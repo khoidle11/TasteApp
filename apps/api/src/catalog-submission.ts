@@ -12,6 +12,7 @@ export type Submitter = {
 };
 
 export type PublicCatalogRestaurant = {
+  chainCandidate?: boolean;
   id: string;
   location: {
     latitude?: number | null;
@@ -34,7 +35,9 @@ export type CatalogSubmissionRepository = {
     submissionFingerprint: string,
     submittedAfter: Date
   ): Promise<{ submissionId: string } | null>;
-  listPublicRestaurants(): Promise<PublicCatalogRestaurant[]>;
+  listPublicRestaurants(
+    origin?: { latitude: number; longitude: number } | null
+  ): Promise<PublicCatalogRestaurant[]>;
 };
 
 export class CatalogSubmissionValidationError extends Error {
