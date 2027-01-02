@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { PrismaClient } from "@prisma/client";
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
 import { routeRequest } from "../src/http.js";
 import { PrismaTasteAppUserRepository } from "../src/prisma-tasteapp-user-repository.js";
 import { listContributingDishReviews } from "../src/dish-review.js";
@@ -83,6 +83,111 @@ function reviewBody(restaurantDishId: string, locationId: string) {
 }
 
 describe.skipIf(!enabled)("Structured Dish Reviews", () => {
+  it("graduates concurrent contributors at seven days and notices a reset between reads", async () => {
+    if (!prisma) throw new Error("Missing test database");
+    const { restaurantDishId, canonicalDishId, location, user } = await fixture();
+    const point = { latitude: 40, longitude: -75 };
+    await prisma.location.update({ where: { id: location.id }, data: point });
+    const repository = new PrismaDishReviewRepository(prisma);
+    const contributors = [user.id];
+    for (let i = 0; i < 2; i++) {
+      const contributor = await prisma.tasteAppUser.create({ data: {} });
+      users.push(contributor.id);
+      contributors.push(contributor.id);
+    }
+    const add = (owner: string) =>
+      repository.create(reviewBody(restaurantDishId, location.id), owner);
+    const rank = async () =>
+      (
+        await routeRequest("POST", "/v1/discovery/rankings", {
+          body: { canonicalDishId, area: { point } }
+        })
+      ).body;
+    const submitted = await Promise.all(contributors.map(add));
+    expect(await rank()).toMatchObject({ ranked: [{ count: 3, emerging: true }] });
+    const today = Date.now();
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      vi.setSystemTime(today + 8 * 86400000);
+      expect(await rank()).toMatchObject({ ranked: [{ count: 3, emerging: false }] });
+      const remove = async (index: number) => {
+        const review = submitted[index],
+          owner = contributors[index];
+        if (!review || !owner) throw new Error("Missing review");
+        expect(await repository.delete(review.id, owner)).toBe(true);
+      };
+      await remove(0);
+      expect(await rank()).toMatchObject({ ranked: [{ count: 2, emerging: false }] });
+      await Promise.all([remove(1), remove(2)]);
+      vi.setSystemTime(today + 20 * 86400000);
+      await Promise.all(contributors.map(add));
+      expect(await rank()).toMatchObject({ ranked: [{ count: 3, emerging: true }] });
+      vi.setSystemTime(today + 28 * 86400000);
+      expect(await rank()).toMatchObject({ ranked: [{ count: 3, emerging: false }] });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+  it("settles the global age gate before a distant deletion lowers the threshold", async () => {
+    if (!prisma) throw new Error("Missing test database");
+    const { restaurantDishId, canonicalDishId, location, restaurant } = await fixture();
+    const point = { latitude: 40, longitude: -75 };
+    const distant = { latitude: 42, longitude: -75 };
+    await prisma.location.update({ where: { id: location.id }, data: point });
+    const other = await prisma.location.create({
+      data: {
+        restaurantId: restaurant.id,
+        displayName: "Airport",
+        kind: "STANDALONE",
+        verificationState: "verified",
+        ...distant
+      }
+    });
+    await prisma.restaurantDishLocation.create({
+      data: { restaurantDishId, locationId: other.id, verificationState: "verified" }
+    });
+    // Roll out to an existing catalog with 3 and 10 contributors. Both entries
+    // share a threshold of 4 even when the search contains only one of them.
+    const rows = [];
+    for (let i = 0; i < 10; i++) {
+      const author = await prisma.tasteAppUser.create({ data: {} });
+      users.push(author.id);
+      const contributor = await prisma.reviewContributor.create({
+        data: { tasteAppUserId: author.id }
+      });
+      const review = await prisma.dishReview.create({
+        data: { ...reviewBody(restaurantDishId, other.id), contributorId: contributor.id }
+      });
+      if (i < 3)
+        await prisma.dishReview.create({
+          data: { ...reviewBody(restaurantDishId, location.id), contributorId: contributor.id }
+        });
+      rows.push({ owner: author.id, id: review.id });
+    }
+    const first = rows[0],
+      last = rows.at(-1);
+    if (!first || !last) throw new Error("Missing owner");
+    const repository = new PrismaDishReviewRepository(prisma);
+    const rank = async (center: typeof point) =>
+      (
+        await routeRequest("POST", "/v1/discovery/rankings", {
+          body: { canonicalDishId, area: { point: center } }
+        })
+      ).body;
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      vi.setSystemTime(Date.now() + 8 * 86400000);
+      expect(await repository.delete(last.id, last.owner)).toBe(true);
+      expect(await rank(distant)).toMatchObject({ ranked: [{ count: 9, emerging: false }] });
+      expect(await rank(point)).toMatchObject({ ranked: [{ count: 3, emerging: true }] });
+      await repository.create(reviewBody(restaurantDishId, location.id), first.owner);
+      expect(await rank(point)).toMatchObject({ ranked: [{ count: 3, emerging: true }] });
+      await repository.create(reviewBody(restaurantDishId, location.id), last.owner);
+      expect(await rank(point)).toMatchObject({ ranked: [{ count: 4, emerging: false }] });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
   it("lets a signed-in diner create a structured review and retrieve it at the serving Location", async () => {
     const { accountRepository, authContext, restaurantDishId, location } = await fixture();
     const body = reviewBody(restaurantDishId, location.id);

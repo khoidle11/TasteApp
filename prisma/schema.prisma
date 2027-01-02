@@ -194,12 +194,26 @@ model RestaurantDishLocation {
   location                  Location          @relation(fields: [locationId], references: [id], onDelete: Cascade)
   submittedByTasteAppUser   TasteAppUser?     @relation(fields: [submittedByTasteAppUserId], references: [id], onDelete: SetNull)
 
+  confidence RankingConfidence?
   proposals RestaurantDishLocationProposal[]
   reviews   DishReview[]
 
   @@id([restaurantDishId, locationId])
   @@index([locationId, verificationState, active])
   @@map("restaurant_dish_locations")
+}
+
+model RankingConfidence {
+  restaurantDishId String @db.Uuid
+  locationId       String @db.Uuid
+  startedAt        DateTime?
+  count            Int
+  ageChecked       Boolean
+  established      Boolean
+  association      RestaurantDishLocation @relation(fields: [restaurantDishId, locationId], references: [restaurantDishId, locationId], onDelete: Cascade)
+
+  @@id([restaurantDishId, locationId])
+  @@map("ranking_confidence")
 }
 
 model RestaurantDishLocationProposal {

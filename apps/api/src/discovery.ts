@@ -19,6 +19,7 @@ type Entry = {
   point: AreaPoint | null;
   sites?: Site[];
   reviews: Signals[];
+  established?: boolean;
 };
 export type DiscoveryRepository = {
   entries(canonicalDishId: string): Promise<Entry[]>;
@@ -98,6 +99,7 @@ export async function discover(
     sites,
     raw,
     rank,
+    established,
     count
   } of ranked) {
     const item = {
@@ -111,7 +113,7 @@ export async function discover(
       miles
     };
     if (rank === null || raw === null) result.unranked.push(item);
-    else result.ranked.push({ ...item, rank, average: raw, count });
+    else result.ranked.push({ ...item, rank, average: raw, count, emerging: !established });
   }
   return result;
 }

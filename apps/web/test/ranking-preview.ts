@@ -45,6 +45,7 @@ createRoot(root).render(
             miles: 1.8,
             rank: 1,
             count: 12,
+            emerging: false,
             average: 4.6
           },
           {
@@ -58,6 +59,7 @@ createRoot(root).render(
             miles: 0.7,
             rank: 2,
             count: 3,
+            emerging: true,
             average: 4.1
           }
         ]

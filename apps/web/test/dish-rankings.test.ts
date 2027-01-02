@@ -138,3 +138,35 @@ it("keeps separate Food Quality ranks for nearby Locations of one Restaurant", (
   );
   expect(html.match(/Multiple nearby locations/g)).toHaveLength(2);
 });
+
+it("uses the API graduation state even when the established entry has fewer reviewers", () => {
+  const html = renderToStaticMarkup(
+    createElement(RankingResults, {
+      result: {
+        ...result,
+        ranked: [
+          { ...entry, rank: 1, average: 5, count: 8, emerging: true },
+          {
+            ...entry,
+            locationId: "00000000-0000-4000-8000-000000000002",
+            rank: 2,
+            average: 4,
+            count: 1,
+            emerging: false
+          }
+        ],
+        unranked: [{ ...entry, locationId: "00000000-0000-4000-8000-000000000003" }]
+      },
+      input,
+      search: () => Promise.resolve(),
+      pending: false
+    })
+  );
+  const rows = html.split("<article").slice(1);
+  expect(rows[0]).toContain("8 reviews");
+  expect(rows[0]).toContain("Emerging");
+  expect(rows[1]).toContain("1 review");
+  expect(rows[1]).not.toContain("Emerging");
+  expect(rows[2]).toContain("Not yet ranked");
+  expect(rows[2]).not.toMatch(/Emerging|Food Quality #|\/ 5/);
+});

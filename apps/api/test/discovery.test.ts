@@ -61,6 +61,7 @@ const entry = {
   location: "Market",
   restaurant: "Test",
   point: center,
+  established: false,
   reviews: [five]
 };
 const nearby = {
@@ -68,6 +69,7 @@ const nearby = {
   locationId: "00000000-0000-4000-8000-000000000002",
   name: "Soup",
   point: { latitude: 40.2, longitude: -75 },
+  established: true,
   reviews: [five, five, five]
 };
 const empty = { ...entry, locationId: "00000000-0000-4000-8000-000000000003", reviews: [] };
@@ -104,8 +106,8 @@ it.each([
       status: "results",
       origin: center,
       ranked: [
-        { name: "Soup", rank: 1 },
-        { name: "Noodles", rank: 2 }
+        { name: "Soup", rank: 1, emerging: false, count: 3 },
+        { name: "Noodles", rank: 2, emerging: true, count: 1 }
       ],
       unranked: [{ name: "Noodles" }],
       incomplete: true
@@ -129,7 +131,7 @@ it("disambiguates names and lets an adjusted point change distances without chan
       origin: nearby.point,
       ranked: [
         { name: "Soup", miles: 0 },
-        { name: "Noodles", rank: 2 }
+        { name: "Noodles", rank: 2, emerging: true, count: 1 }
       ]
     }
   });
