@@ -1,14 +1,20 @@
-import type { MenuItemTargetOptions } from "@tasteapp/contracts";
+import type {
+  CanonicalDish,
+  RankingResponse,
+  RankingInput,
+  MenuItemTargetOptions
+} from "@tasteapp/contracts";
 import { ClerkProvider, useAuth, useUser } from "@clerk/expo";
 import { tokenCache } from "@clerk/expo/token-cache";
 import { useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from "react-native";
 
 import { getMobileAccountShellState } from "./src/account-shell";
 
 import { DirectoryPanel } from "./src/directory-panel";
 import { MenuItemPanel, type MobileReviewTarget } from "./src/menu-item-panel";
 import { ReviewPanel } from "./src/review-panel";
+import { loadRankings, rankingRows, searchDishes } from "./src/discovery";
 import { getMobileHealthStatus } from "./src/health";
 
 export default function App() {
@@ -138,36 +144,191 @@ function TasteAppMobileShell({
 }
 
 function MobileDiscoverySurface() {
+  const api = process.env.EXPO_PUBLIC_TASTEAPP_API_URL;
+  const [query, setQuery] = useState("");
+  const [area, setArea] = useState("");
+  const [dishes, setDishes] = useState<CanonicalDish[]>([]);
+  const [dish, setDish] = useState<CanonicalDish>();
+  const [result, setResult] = useState<RankingResponse>();
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const [convenience, setConvenience] = useState(false);
+  const [page, setPage] = useState(0);
+
+  async function search(boundary: RankingInput["area"]) {
+    if (busy) return;
+    setBusy(true);
+    setMessage("");
+    setPage(0);
+    setResult(undefined);
+    try {
+      if (!dish) {
+        setDishes([]);
+        const matches = await searchDishes(api, query);
+        setDishes(matches);
+        if (!matches.length) setMessage("No matching dishes. Try another name.");
+        return;
+      }
+      const response = await loadRankings(api, { canonicalDishId: dish.id, area: boundary });
+      setResult(response);
+      switch (response.status) {
+        case "invalid":
+          setMessage("Enter a ZIP code, city, county or state.");
+          break;
+        case "unsupported":
+          setMessage("No boundary available. Try another area.");
+          break;
+        case "missingCenter":
+          setMessage("No center found for " + response.label + ". Try another area.");
+          break;
+        case "unavailable":
+          setMessage("Area search unavailable. Try again.");
+          break;
+      }
+    } catch {
+      setMessage("Search unavailable. Try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  const rows = result?.status === "results" ? rankingRows(result, convenience) : [];
+  const term = dish ? area : query;
+  function button(label: string, action: () => void, key = label) {
+    return (
+      <Pressable
+        key={key}
+        accessibilityRole="button"
+        disabled={busy}
+        style={styles.submitButton}
+        onPress={action}
+      >
+        <Text style={styles.submitButtonText}>{label}</Text>
+      </Pressable>
+    );
+  }
   return (
     <View style={styles.discoverySurface}>
       <Text style={styles.eyebrow}>Dish-first discovery</Text>
-      <Text style={styles.title}>Find food worth the trip.</Text>
-      <Text style={styles.lede}>
-        Food-quality rank stays visible while distance and trust evidence stay close by.
+      <Text accessibilityRole="header" style={styles.title}>
+        {dish?.name ?? "Find food worth the trip."}
       </Text>
+      {dish && (
+        <Pressable
+          accessibilityRole="button"
+          disabled={busy}
+          onPress={() => {
+            setDish(undefined);
+            setResult(undefined);
+            setMessage("");
+          }}
+        >
+          <Text style={styles.lede}>Change dish</Text>
+        </Pressable>
+      )}
       <TextInput
-        accessibilityLabel="Search for a dish"
-        placeholder="What are you craving?"
+        accessibilityLabel={dish ? "Choose an area" : "Search for a dish"}
+        placeholder={dish ? "ZIP, city, county or state" : "What are you craving?"}
         placeholderTextColor="#6d625a"
         style={styles.searchInput}
+        value={term}
+        maxLength={dish ? 100 : 120}
+        editable={!busy}
+        onChangeText={(value) => {
+          if (dish) setArea(value);
+          else {
+            setQuery(value);
+            setDishes([]);
+          }
+          setResult(undefined);
+          setMessage("");
+        }}
       />
-      <Text style={styles.sectionTitle}>Top near you</Text>
-      <View style={styles.dishCard}>
-        <View style={styles.dishFallback}>
-          <View style={styles.fallbackPlate} />
-          <View style={styles.fallbackDish} />
-        </View>
-        <View style={styles.dishCopy}>
-          <Text style={styles.dishName}>Spicy tonkotsu ramen</Text>
-          <Text style={styles.dishMeta}>Kizuki Ramen · Fremont</Text>
-          <Text style={styles.rank}>#1 · 4.8 food quality</Text>
-          <Text style={styles.dishMeta}>0.8 mi · $$</Text>
-          <Text style={styles.emerging}>Emerging</Text>
-        </View>
-      </View>
-      <Text style={styles.discoveryNote}>
-        Signed-out browsing stays open; save and review are explicit sign-in gates.
+      {term.trim().length > 0 &&
+        button(dish ? "Find places" : "Search dishes", () => void search({ query: area }))}
+      <Text accessibilityLiveRegion="polite" style={styles.dishMeta}>
+        {busy ? "Searching…" : message}
       </Text>
+      {!dish &&
+        dishes.map((match) =>
+          button(
+            match.name,
+            () => {
+              setDish(match);
+              setMessage("");
+            },
+            match.id
+          )
+        )}
+      {result?.status === "ambiguous" && (
+        <>
+          <Text style={styles.sectionTitle}>Which area?</Text>
+          {result.candidates.map((candidate) =>
+            button(
+              candidate.label,
+              () => void search({ candidateId: candidate.id, providerId: result.providerId }),
+              candidate.id
+            )
+          )}
+        </>
+      )}
+      {result?.status === "results" && (
+        <>
+          <Text style={styles.sectionTitle}>{result.label}</Text>
+          <Text style={styles.dishMeta}>
+            Distances are approximate. Food Quality rankings account for review count.
+          </Text>
+          <View style={styles.segmentedControl}>
+            {[5, 10, 25, 50].map((miles) => (
+              <Pressable
+                key={miles}
+                accessibilityRole="button"
+                accessibilityLabel={`Within ${String(miles)} miles`}
+                style={styles.segmentedButton}
+                onPress={() => void search({ point: result.origin, miles })}
+              >
+                <Text style={styles.segmentedButtonText}>{miles} mi</Text>
+              </Pressable>
+            ))}
+          </View>
+          <View style={styles.row}>
+            <Text style={styles.label}>Convenience</Text>
+            <Switch
+              accessibilityLabel="Convenience"
+              value={convenience}
+              onValueChange={(value) => {
+                setConvenience(value);
+                setPage(0);
+              }}
+            />
+          </View>
+          {result.incomplete && (
+            <Text style={styles.dishMeta}>Places with unconfirmed locations are excluded.</Text>
+          )}
+          {!rows.length && <Text style={styles.dishMeta}>No places in this area.</Text>}
+          {rows.slice(page * 10, page * 10 + 10).map(({ item, distance, quality, badge }) => (
+            <View style={styles.dishCard} key={item.restaurantDishId + item.locationId}>
+              <Text style={styles.dishName}>{item.name}</Text>
+              <Text style={styles.dishMeta}>
+                {item.restaurant} · {item.location}
+                {item.chainCandidate && " · Multiple nearby locations"}
+              </Text>
+              <Text style={convenience && "rank" in item ? styles.rank : styles.dishMeta}>
+                {distance}
+              </Text>
+              <Text style={styles.rank}>{quality}</Text>
+              {badge && <Text style={styles.emerging}>{badge}</Text>}
+            </View>
+          ))}
+          {page > 0 &&
+            button("Previous page", () => {
+              setPage(page - 1);
+            })}
+          {(page + 1) * 10 < rows.length &&
+            button("Next page", () => {
+              setPage(page + 1);
+            })}
+        </>
+      )}
     </View>
   );
 }
@@ -359,39 +520,8 @@ const styles = StyleSheet.create({
   dishCard: {
     backgroundColor: "#fff9f4",
     borderRadius: 18,
-    flexDirection: "row",
-    gap: 12,
     marginTop: 12,
     padding: 12
-  },
-  dishFallback: {
-    alignItems: "center",
-    backgroundColor: "#fff0e8",
-    borderRadius: 16,
-    height: 112,
-    justifyContent: "center",
-    overflow: "hidden",
-    position: "relative",
-    width: 112
-  },
-  fallbackPlate: {
-    backgroundColor: "#ffffff",
-    borderRadius: 40,
-    height: 66,
-    position: "absolute",
-    width: 78
-  },
-  fallbackDish: {
-    backgroundColor: "#e65c52",
-    borderRadius: 28,
-    height: 34,
-    position: "absolute",
-    transform: [{ rotate: "-8deg" }],
-    width: 52
-  },
-  dishCopy: {
-    flex: 1,
-    justifyContent: "center"
   },
   dishName: {
     color: "#211c18",
@@ -422,11 +552,5 @@ const styles = StyleSheet.create({
     overflow: "hidden",
     paddingHorizontal: 8,
     paddingVertical: 4
-  },
-  discoveryNote: {
-    color: "#325d8c",
-    fontSize: 13,
-    lineHeight: 18,
-    marginTop: 16
   }
 });
