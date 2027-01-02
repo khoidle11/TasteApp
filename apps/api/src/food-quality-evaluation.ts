@@ -1,4 +1,4 @@
-type Signals = {
+export type Signals = {
   taste: number;
   value: number;
   portion: number;
@@ -30,9 +30,13 @@ export function evaluateFoodQuality(
     0
   );
   const raw = units / (20 * count);
+  // Divide once so identical rational scores reach the count tie-break.
+  const weightedUnits = units + 20 * prior.baseline * prior.strength;
   return {
     raw,
-    bayesian: raw + (prior.baseline - raw) * (prior.strength / (count + prior.strength)),
+    bayesian: Number.isFinite(weightedUnits)
+      ? weightedUnits / (20 * (count + prior.strength))
+      : raw + (prior.baseline - raw) * (prior.strength / (count + prior.strength)),
     count
   };
 }
@@ -43,8 +47,10 @@ export function foodQualityAverage(reviews: Signals[]) {
   return { average: raw, count };
 }
 
-export function rankCandidates(
-  entries: { restaurantDishId: string; locationId: string; reviews: Signals[] }[],
+export function rankCandidates<
+  T extends { restaurantDishId: string; locationId: string; reviews: Signals[] }
+>(
+  entries: T[],
   weights: "equal" | "taste",
   prior: { baseline: number; strength: number },
   method: "raw" | "bayesian"
@@ -71,7 +77,8 @@ export function rankCandidates(
 }
 
 // The initial policy can be tuned after representative evidence is evaluated.
-export function scoreFoodQuality(reviews: Signals[], prior = { baseline: 3.5, strength: 3 }) {
+export const initialPrior = { baseline: 3.5, strength: 3 };
+export function scoreFoodQuality(reviews: Signals[], prior = initialPrior) {
   if (
     !Number.isFinite(prior.baseline) ||
     prior.baseline < 1 ||

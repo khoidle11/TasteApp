@@ -39,6 +39,25 @@ describe("Food Quality candidate evaluation", () => {
         .bayesian
     ).toBe(4.25);
   });
+  it("breaks an exact adjusted score tie by count across different sample sizes", () => {
+    const perfect = { taste: 5, value: 5, portion: 5, temperature: 5, ingredientQuality: 5 };
+    const good = { taste: 4, value: 4, portion: 4, temperature: 4, ingredientQuality: 4 };
+    const entries = [
+      {
+        restaurantDishId: "a",
+        locationId: "1",
+        reviews: [perfect, perfect, perfect, good, good, good]
+      },
+      {
+        restaurantDishId: "b",
+        locationId: "1",
+        reviews: [perfect, perfect, perfect, perfect, ...Array.from({ length: 8 }, () => good)]
+      }
+    ];
+    const result = rankCandidates(entries, "taste", { baseline: 3.5, strength: 3 }, "bayesian");
+    expect(result.map((entry) => entry.bayesian)).toEqual([25 / 6, 25 / 6]);
+    expect(result.map((entry) => entry.count)).toEqual([12, 6]);
+  });
   it("orders full precision scores before counts and stable pair IDs, leaving empty entries unranked", () => {
     const signal = (v: number) => ({
       taste: v,

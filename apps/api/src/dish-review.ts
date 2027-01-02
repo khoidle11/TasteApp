@@ -99,8 +99,12 @@ export async function listContributingDishReviews(
   repository: DishReviewRepository
 ): Promise<DishReviewDto[]> {
   const evidence = await repository.listEligibleEvidence(target);
+  return latestContributions(evidence);
+}
+
+export function latestContributions<T>(evidence: { contributorId: string; review: T }[]): T[] {
   const seen = new Set<string>();
-  const reviews: DishReviewDto[] = [];
+  const reviews: T[] = [];
   for (const entry of evidence) {
     if (seen.has(entry.contributorId)) continue;
     seen.add(entry.contributorId);

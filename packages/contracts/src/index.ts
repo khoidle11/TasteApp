@@ -115,3 +115,5 @@ export {
   type ReviewRatings,
   type DishReviewTransport
 } from "./dish-review-client.js";
+
+export * from "./discovery.js";

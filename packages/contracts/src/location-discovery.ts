@@ -22,12 +22,12 @@ export type TypedSearchLocationInput = z.infer<typeof TypedSearchLocationInputSc
 
 export type SearchLocationInput = z.infer<typeof SearchLocationInputSchema>;
 
-const DeviceAreaPointSchema = z.strictObject({
+export const AreaPointSchema = z.strictObject({
   latitude: z.number().min(-90).max(90),
   longitude: z.number().min(-180).max(180)
 });
 export const DeviceAreaInputSchema = z.discriminatedUnion("status", [
-  z.strictObject({ status: z.literal("granted"), point: DeviceAreaPointSchema }),
+  z.strictObject({ status: z.literal("granted"), point: AreaPointSchema }),
   z.strictObject({ status: z.literal("denied") }),
   z.strictObject({ status: z.literal("unavailable") })
 ]);
@@ -39,9 +39,9 @@ export const DeviceAreaResponseSchema = z.discriminatedUnion("status", [
     area: z.strictObject({
       kind: z.literal("radius"),
       miles: z.literal(10),
-      center: DeviceAreaPointSchema
+      center: AreaPointSchema
     }),
-    searchLocation: DeviceAreaPointSchema
+    searchLocation: AreaPointSchema
   }),
   z.strictObject({ status: z.literal("fallback"), reason: z.enum(["denied", "unavailable"]) })
 ]);

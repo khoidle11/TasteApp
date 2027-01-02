@@ -353,6 +353,39 @@ try {
       const created = await routeRequest("POST", path, { authContext, body });
       assert.equal(created.statusCode, 201);
       assert.equal(created.body.review.restaurantDishId, body.restaurantDishId);
+      const rankingPath = "/v1/discovery/rankings";
+      const rankingInput = {
+        canonicalDishId: canonical.id,
+        area: { point: { latitude: point.latitude, longitude: point.longitude } }
+      };
+      const lookup = async (body) => {
+        const response = await fetch(base + rankingPath, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(body),
+          signal: AbortSignal.timeout(5000)
+        });
+        assert.equal(response.status, 200);
+        assert.equal(response.headers.get("cache-control"), "no-store");
+        return response.json();
+      };
+      const local = await lookup(rankingInput);
+      assert.equal(local.label, "Within 10 miles");
+      assert.equal(local.ranked.length, 1);
+      assert.equal(local.ranked[0].average, 4.4);
+      assert.equal(local.ranked[0].count, 1);
+      assert.equal(local.ranked[0].rank, 1);
+      assert.equal(local.ranked[0].miles, 0);
+      assert.equal(local.ranked[0].locationId, body.locationId);
+      assert.equal("contributorId" in local.ranked[0], false);
+      assert.equal("rankingScore" in local.ranked[0], false);
+      const outside = await lookup({
+        ...rankingInput,
+        area: { point: { latitude: 41, longitude: -75 }, miles: 1 }
+      });
+      assert.equal(outside.status, "results");
+      assert.deepEqual(outside.ranked, []);
+      assert.deepEqual(outside.unranked, []);
       const reviewPath = `${path}/${created.body.review.id}`;
       const changed = await routeRequest("PATCH", reviewPath, { authContext, body: { taste: 4 } });
       assert.equal(changed.statusCode, 200);
@@ -371,6 +404,11 @@ try {
         `${path}?restaurantDishId=${body.restaurantDishId}&locationId=${body.locationId}`
       );
       assert.deepEqual(publicHistory.body.reviews, []);
+      const unreviewed = await lookup(rankingInput);
+      assert.deepEqual(unreviewed.ranked, []);
+      assert.equal(unreviewed.unranked.length, 1);
+      assert.equal(unreviewed.unranked[0].locationId, body.locationId);
+      assert.equal("rank" in unreviewed.unranked[0], false);
     }
   );
   if (process.env.GITHUB_OUTPUT) {

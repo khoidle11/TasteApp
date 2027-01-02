@@ -1,3 +1,7 @@
+import { RankingInputSchema, RankingResponseSchema } from "@tasteapp/contracts";
+import { discover, type DiscoveryRepository } from "./discovery.js";
+import { prismaDiscoveryRepository } from "./prisma-discovery-repository.js";
+import { censusAreas } from "./census-areas.js";
 import { resolveDeviceArea } from "./area-resolution.js";
 import { prismaCanonicalDishRepository } from "./prisma-canonical-dish-repository.js";
 import type { IncomingMessage, ServerResponse } from "node:http";
@@ -90,6 +94,8 @@ type JsonResponse = {
 };
 
 type RouteRequestOptions = {
+  discoveryRepository?: DiscoveryRepository;
+  areaProvider?: ReturnType<typeof censusAreas>;
   accountRepository?: TasteAppUserRepository;
   canonicalDishRepository?: CanonicalDishRepository;
   menuItemRepository?: MenuItemRepository;
@@ -149,6 +155,43 @@ export async function routeRequest(
   const logger = options.logger ?? events;
   const rateLimiter = options.rateLimiter ?? inMemoryRateLimiter;
   const parsedUrl = parseRequestUrl(url);
+
+  if (method === "GET" && parsedUrl.pathname === "/v1/discovery/dishes") {
+    const id = parsedUrl.searchParams.get("id");
+    if (id)
+      return {
+        statusCode: 200,
+        body: { dishes: await prismaCanonicalDishRepository.findPublic(id) }
+      };
+    const query = parsedUrl.searchParams.get("q");
+    if (!query?.trim() || query.length > 120)
+      return { statusCode: 400, body: { error: "Invalid search" } };
+    const repository = options.canonicalDishRepository ?? prismaCanonicalDishRepository;
+    const dishes = await searchCanonicalDishes(query, undefined, repository);
+    return {
+      statusCode: 200,
+      body: { dishes: dishes.filter((dish) => dish.verificationState === "verified") }
+    };
+  }
+
+  if (method === "POST" && parsedUrl.pathname === "/v1/discovery/rankings") {
+    const headers = { "cache-control": "no-store" };
+    const input = RankingInputSchema.safeParse(options.body);
+    if (parsedUrl.search || !input.success)
+      return { statusCode: 400, body: { status: "invalid" }, headers };
+    if (!rateLimiter.consume("discovery:" + (options.clientAddress ?? "guest"), 60, 60000))
+      return { statusCode: 429, body: { status: "unavailable" }, headers };
+    const result = await discover(
+      input.data,
+      options.areaProvider ?? censusAreas(),
+      options.discoveryRepository ?? prismaDiscoveryRepository
+    );
+    return {
+      statusCode: result.status === "unavailable" ? 503 : 200,
+      body: RankingResponseSchema.parse(result),
+      headers
+    };
+  }
 
   if (method === "POST" && parsedUrl.pathname === "/v1/discovery/device-area") {
     const headers = { "cache-control": "no-store" };
@@ -638,10 +681,9 @@ export async function routeRequest(
 export function handleRequest(request: IncomingMessage, response: ServerResponse): void {
   withinRequest(() => {
     void handleRequestAsync(request, response).catch((error: unknown) => {
-      const headers =
-        request.url?.split("?", 1)[0] === "/v1/discovery/device-area"
-          ? { "cache-control": "no-store" }
-          : undefined;
+      const headers = request.url?.startsWith("/v1/discovery/")
+        ? { "cache-control": "no-store" }
+        : undefined;
       if (error instanceof RequestBodyTooLargeError) {
         writeJsonResponse(response, {
           body: {

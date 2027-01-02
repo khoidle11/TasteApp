@@ -1,6 +1,9 @@
-export async function requestArea(
+export async function requestArea<T>(
   location: Pick<Geolocation, "getCurrentPosition"> | undefined,
-  send: typeof resolveArea,
+  send: (input: {
+    status: "granted";
+    point: { latitude: number; longitude: number };
+  }) => Promise<T>,
   signal?: AbortSignal
 ) {
   if (!location) return null;
