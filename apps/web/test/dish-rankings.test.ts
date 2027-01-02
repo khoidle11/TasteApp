@@ -102,3 +102,39 @@ it("offers missing place suggestions only for an empty area without filters", ()
   expect(render("soup")).toContain("No matching dishes");
   expect(render("soup")).not.toContain("Suggest a missing place");
 });
+
+it("keeps separate Food Quality ranks for nearby Locations of one Restaurant", () => {
+  const chain = { ...entry, chainCandidate: true };
+  const html = renderToStaticMarkup(
+    createElement(RankingResults, {
+      result: {
+        ...result,
+        ranked: [
+          { ...chain, location: "Hill", miles: 4, rank: 1, average: 5, count: 7 },
+          {
+            ...chain,
+            locationId: "00000000-0000-4000-8000-000000000002",
+            rank: 2,
+            average: 4,
+            count: 9
+          },
+          {
+            ...entry,
+            locationId: "00000000-0000-4000-8000-000000000003",
+            restaurant: "Other",
+            rank: 3,
+            average: 3,
+            count: 6
+          }
+        ]
+      },
+      input,
+      search: () => Promise.resolve(),
+      pending: false
+    })
+  );
+  expect(html).toMatch(
+    /Food Quality #1 · 5.0 \/ 5 · 7 reviews.*Market · Hill.*Food Quality #2 · 4.0 \/ 5 · 9 reviews.*Market · Central/
+  );
+  expect(html.match(/Multiple nearby locations/g)).toHaveLength(2);
+});

@@ -2,7 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, expect, it, vi } from "vitest";
 import { MvpExperiencePage } from "../src/mvp-experience";
-import { MenuItemContributionForm } from "../src/menu-item-form";
+import { MenuItemContributionForm, PlaceResults } from "../src/menu-item-form";
 import { createMenuItemContribution, findRestaurants } from "../app/contribute/menu-item-actions";
 
 const state = vi.hoisted<{ token: string | null }>(() => ({ token: "fixture-token" }));
@@ -73,4 +73,26 @@ it("uses a discreet add-dish entry on search and keeps directory edits separate"
   );
   expect(restaurant).toContain("restaurant=kizuki");
   expect(restaurant).toContain("/contribute/directory?");
+});
+
+it("shows one Restaurant heading with nearest-first Location choices for a Chain Candidate", () => {
+  const restaurant = {
+    id: restaurantId,
+    name: "Ramen house",
+    chainCandidate: true,
+    locations: [
+      { id, name: "Wharf", address: "Main St", distanceMiles: 1 },
+      { id: restaurantDishId, name: "Airport", address: null, distanceMiles: 8 }
+    ]
+  };
+  const html = renderToStaticMarkup(
+    createElement(PlaceResults, {
+      restaurant,
+      selectedId: restaurantDishId,
+      onChoose: vi.fn()
+    })
+  );
+  expect(html.match(/Ramen house/g)).toHaveLength(1);
+  expect(html).toMatch(/Multiple nearby locations.*Wharf.*Main St.*1.0 mi.*Airport.*8.0 mi/);
+  expect(html).toMatch(/aria-pressed="true"[^>]*>.*Airport/);
 });
