@@ -178,3 +178,23 @@ it("handles an absent center and incomplete boundary data explicitly", async () 
     await rank({ canonicalDishId, area: { query: "19064" }, origin: center }, missing)
   ).toMatchObject({ body: { status: "unavailable" } });
 });
+
+it("flags multiple nearby Locations without pooling their evidence", async () => {
+  const sites = [entry, nearby].map(({ locationId, point }) => ({
+    id: locationId,
+    verificationState: "verified",
+    ...point
+  }));
+  const response = await routeRequest("POST", "/v1/discovery/rankings", {
+    body: { canonicalDishId, area: { point: center, miles: 25 } },
+    discoveryRepository: {
+      entries: () => Promise.resolve([entry, nearby].map((item) => ({ ...item, sites })))
+    }
+  });
+  expect(response.body).toMatchObject({
+    ranked: [
+      { chainCandidate: true, locationId: nearby.locationId, rank: 1, count: 3 },
+      { chainCandidate: true, locationId: entry.locationId, rank: 2, count: 1 }
+    ]
+  });
+});

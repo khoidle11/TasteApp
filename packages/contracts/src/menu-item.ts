@@ -78,6 +78,7 @@ export const MenuItemTargetSchema = z.object({
   id: z.uuid(),
   name: z.string(),
   urlHandle: z.string().optional(),
+  chainCandidate: z.boolean().optional(),
   locations: z.array(
     z.object({
       id: z.uuid(),

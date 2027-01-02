@@ -18,7 +18,20 @@ export const prismaDiscoveryRepository: DiscoveryRepository = {
         location: { select: { displayName: true, latitude: true, longitude: true } },
         restaurantDish: {
           select: {
-            menuItem: { select: { name: true, restaurant: { select: { displayName: true } } } }
+            menuItem: {
+              select: {
+                name: true,
+                restaurant: {
+                  select: {
+                    displayName: true,
+                    locations: {
+                      where: { verificationState: "verified" },
+                      select: { id: true, verificationState: true, latitude: true, longitude: true }
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         reviews: {
@@ -40,6 +53,7 @@ export const prismaDiscoveryRepository: DiscoveryRepository = {
       locationId,
       location: location.displayName,
       name: restaurantDish.menuItem.name,
+      sites: restaurantDish.menuItem.restaurant.locations,
       restaurant: restaurantDish.menuItem.restaurant.displayName,
       point:
         location.latitude === null || location.longitude === null

@@ -473,3 +473,36 @@ afterAll(async () => {
   await prisma.tasteAppUser.deleteMany({ where: { id: { in: users } } });
   await prisma.$disconnect();
 });
+
+it.skipIf(!enabled)("shows one Chain Candidate nearest first only after verification", async () => {
+  if (!prisma) throw new Error("Missing test database");
+  const { authContext, accountRepository, restaurant } = await fixtures();
+  const data = {
+    restaurantId: restaurant.id,
+    kind: "STANDALONE" as const,
+    latitude: 40,
+    longitude: -75
+  };
+  await prisma.location.create({
+    data: { ...data, displayName: "Zoo", verificationState: "verified" }
+  });
+  const second = await prisma.location.create({
+    data: { ...data, latitude: 40.00001, displayName: "Airport" }
+  });
+  const lookup = () =>
+    routeRequest(
+      "GET",
+      path + "/targets?latitude=40&longitude=-75&handle=" + restaurant.urlHandle,
+      { authContext, accountRepository }
+    );
+  expect((await lookup()).body).toMatchObject({
+    restaurants: [{ chainCandidate: false, locations: [{ name: "Zoo" }] }]
+  });
+  await prisma.location.update({
+    where: { id: second.id },
+    data: { verificationState: "verified" }
+  });
+  expect((await lookup()).body).toMatchObject({
+    restaurants: [{ chainCandidate: true, locations: [{ name: "Zoo" }, { name: "Airport" }] }]
+  });
+});

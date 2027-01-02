@@ -37,3 +37,29 @@ it("distinguishes an empty result from failure and rejects unexpected private fi
   );
   expect(RankingResponseSchema.safeParse({ status: "unavailable" }).success).toBe(true);
 });
+
+it("accepts a chain flag without exposing other Locations", () => {
+  const item = {
+    restaurantDishId: canonicalDishId,
+    locationId: canonicalDishId,
+    restaurant: "Market",
+    location: "Central",
+    name: "Ramen",
+    point,
+    miles: 1,
+    chainCandidate: true
+  };
+  const result = {
+    status: "results",
+    label: "City",
+    origin: point,
+    ranked: [],
+    unranked: [item],
+    incomplete: false
+  };
+  expect(RankingResponseSchema.parse(result)).toEqual(result);
+  for (const fields of [{ chainCandidate: "yes" }, { sites: [] }])
+    expect(
+      RankingResponseSchema.safeParse({ ...result, unranked: [{ ...item, ...fields }] }).success
+    ).toBe(false);
+});

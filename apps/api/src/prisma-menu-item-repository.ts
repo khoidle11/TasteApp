@@ -7,7 +7,8 @@ import type {
   MenuItemTarget,
   MenuItemTargetOptions
 } from "@tasteapp/contracts";
-import { distanceInMiles } from "./location-discovery.js";
+import { isChainCandidate } from "./chain-candidate.js";
+import { exactMiles } from "./location-discovery.js";
 import { apiPrisma } from "./prisma-client.js";
 import type { MenuItemRepository } from "./menu-item.js";
 
@@ -209,9 +210,17 @@ export class PrismaMenuItemRepository implements MenuItemRepository {
         id: true,
         displayName: true,
         urlHandle: true,
+        verificationState: true,
         locations: {
           where: visibility,
-          select: { id: true, displayName: true, address: true, latitude: true, longitude: true },
+          select: {
+            id: true,
+            verificationState: true,
+            displayName: true,
+            address: true,
+            latitude: true,
+            longitude: true
+          },
           orderBy: [{ displayName: "asc" }, { id: "asc" }]
         }
       },
@@ -222,6 +231,8 @@ export class PrismaMenuItemRepository implements MenuItemRepository {
       id: restaurant.id,
       name: restaurant.displayName,
       urlHandle: restaurant.urlHandle,
+      chainCandidate:
+        restaurant.verificationState === "verified" && isChainCandidate(restaurant.locations),
       locations: restaurant.locations
         .map((location) => ({
           id: location.id,
@@ -229,7 +240,7 @@ export class PrismaMenuItemRepository implements MenuItemRepository {
           address: location.address,
           ...(origin && location.latitude != null && location.longitude != null
             ? {
-                distanceMiles: distanceInMiles(origin, {
+                distanceMiles: exactMiles(origin, {
                   latitude: location.latitude,
                   longitude: location.longitude
                 })
@@ -251,7 +262,15 @@ export class PrismaMenuItemRepository implements MenuItemRepository {
         (a, b) =>
           (a.locations[0]?.distanceMiles ?? Infinity) - (b.locations[0]?.distanceMiles ?? Infinity)
       )
-      .slice(0, 20);
+      .slice(0, 20)
+      .map((target) => ({
+        ...target,
+        locations: target.locations.map((location) =>
+          location.distanceMiles === undefined
+            ? location
+            : { ...location, distanceMiles: Math.round(location.distanceMiles * 100) / 100 }
+        )
+      }));
   }
 
   async suggest(input: MenuItemSuggestionInput, userId: string): Promise<MenuItemDto[]> {

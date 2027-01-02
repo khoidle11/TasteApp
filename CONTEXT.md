@@ -45,7 +45,7 @@ The reference point for discovery distances. The center of the selected ZIP, cit
 _Avoid_: User location, current location, address
 
 **Chain Candidate**:
-A Restaurant with multiple Locations within a 50-mile radius. Chain Candidates should be flagged for review or special handling because Menu Items, prices, availability, and food quality may vary by Location, but the chain should not be listed as duplicate Restaurants.
+A verified Restaurant with at least two distinct verified Geocoded Locations at most 50 miles apart, measured before rounding and independently of the Search Location. Place pickers show one group with the nearest eligible Location first when distance is available. Dish Rankings retain separate entries and evidence per Location. Chain Candidates should be flagged for review or special handling because Menu Items, prices, availability, and food quality may vary by Location, but the chain should not be listed as duplicate Restaurants.
 _Avoid_: Chain, franchise
 
 **Dish Review**:
