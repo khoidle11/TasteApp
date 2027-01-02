@@ -1,5 +1,15 @@
 # Mobile dish discovery handoff
 
+## Current experience
+
+[Location choice](location-choice.png) · [First results](results-list.png) · [Street map](results-map.png)
+
+These live component renders supersede the location and sorting controls in the earlier concept frames below. The preview uses synthetic Seattle listings. The first search works without location. After selecting the first dish, a popup offers Use my location or Enter an area instead. Request browser permission only after consent. Escape or denial focuses the same location field. Reuse the area across dishes. Keep the list first. Map opens the street map above the list. Pan or zoom to update automatically. The app keeps membership calculations private to the implementation.
+
+To check later on a phone, try granting and denying permission, then enter a city or ZIP. Move the map twice, wait briefly and check that only the last view determines results. Try a keyboard arrow, switch back to the list, and enter another place. Check that nearest-first ordering retains Food Quality evidence. Simulate slow tiles and a failed request.
+
+## Archived prototype
+
 Launch [the local preview server](../../../apps/web/test/showcase.md). Open `/test/discovery.html?scene=search` and replace the scene value with any frame name below. The [Figma handoff page](https://www.figma.com/design/J7SYvNXrXO1nUoWpg5W4E9/TasteApp-MVP?node-id=18-301&p=f) contains the location-first designs. A simulated permission dialog opens over loading results after dish selection. Escape or manual entry moves focus to the area field. Accepting focuses the results heading. No device location is requested, collected or stored. Scroll inside the compact results list, then use the page controls for later ranks. [Page two](convenience2.png) shows unavailable distances and unranked entries.
 
 | Web scene                        | Figma                                                                                                 | What to test                                                                                                                                                                                                                                                    |
@@ -34,17 +44,9 @@ The single Convenience switch is off by default. Use Space or Enter to switch or
 
 All examples use local fixtures. Food Quality uses a supplied illustrative ordering, with no TST-96 scoring formula. ZIPs, distances, eligibility, availability, account and submission responses are examples. No geolocation, map provider, authentication, persistence or API requests are connected. State lasts until reload. The illustration shares the [TST-52 review asset](../../../apps/web/test/ramen.md).
 
-## Map decision
-
-Include both views in MVP. Start with the list. **Show results map** plots the current results on a local north-up diagram. Marker numbers refer to list positions, including unranked places. The preview circle uses the current radius or 10 miles when starting from a named area. Only markers in view appear. Drag, tap the direction controls or use arrow keys. Keep the previous list and show “Area changed” until **Search this area** replaces the boundary and distance origin. Reset map discards the move.
-
-**Adjust distance on map** changes approximate distances and can change Convenience order. It preserves the active boundary, including a previously committed circle. **Use area default** restores the distance origin. Choosing a new radius explicitly creates a new circle around the current measurement point.
-
-During holistic QA compare the two tasks on iPhone and Android with a screen reader and slower connection. Record unintended pans, whether people mistake the preview for refreshed results, and success reaching a second result. Include a named area, an empty circle and a distance point outside a circle.
-
 ## Current mobile scaffold handoff
 
-These frames supersede earlier samples where they overlap. The links above still cover permission, area errors, map movement, empty states and return after sign-in. Trend counts and badges are examples. The live routes and prototype have different data sources.
+These designs document card and search variants. Follow the current experience above for area and sorting controls. The links above still cover permission, area errors, map movement, empty states and return after sign-in. Trend counts and badges are examples. The live routes and prototype have different data sources.
 
 ### TST-36 · Home
 
@@ -56,7 +58,7 @@ These frames supersede earlier samples where they overlap. The links above still
 
 [Public results](https://www.figma.com/design/J7SYvNXrXO1nUoWpg5W4E9/TasteApp-MVP?node-id=32-158) · [No dishes found](https://www.figma.com/design/J7SYvNXrXO1nUoWpg5W4E9/TasteApp-MVP?node-id=14-41) · [Filtered after selection](https://www.figma.com/design/J7SYvNXrXO1nUoWpg5W4E9/TasteApp-MVP?node-id=33-36)
 
-`apps/web/app/dishes/page.tsx` reads `q`, signed-in state and public Canonical Dish IDs and names. Keep the query while loading or retrying. No location is required. An empty match offers a signed-out name and optional description in the prototype. The live missing-place link is a separate flow. Dish suggestion persistence is outside this scaffold. After selection, offer location or typed entry. Radius changes eligibility. Convenience changes ordering. Empty filtered results retain area and mode when cleared.
+`apps/web/app/dishes/page.tsx` reads `q`, signed-in state and public Canonical Dish IDs and names. Keep the query while loading or retrying. No location is required. An empty match offers a signed-out name and optional description in the prototype. The live missing-place link is a separate flow. Dish suggestion persistence is outside this scaffold. After selection, offer location or typed entry. Map movement changes eligibility. Nearest first changes ordering. Empty filtered results retain area and mode when cleared.
 
 ### TST-38 · RestaurantDish rankings
 

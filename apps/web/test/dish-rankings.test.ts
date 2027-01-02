@@ -30,8 +30,14 @@ it("offers device permission and a typed fallback before a map", () => {
   const html = renderToStaticMarkup(
     createElement(DishRankings, { dish: { id, name: "Noodles", verificationState: "verified" } })
   );
-  expect(html).toContain("Use device location");
-  expect(html).toContain("Choose an area");
+  expect(html).toContain("Use my location");
+  expect(html).toMatch(
+    /<dialog[^>]*aria-labelledby="location-title".*Use your location\?.*Use my location.*Enter an area instead.*<\/dialog>/s
+  );
+  expect(html).toContain('aria-busy="true"');
+  expect(html).not.toContain('name="area"');
+  expect(html).not.toContain("Find places");
+
   expect(html).not.toContain("Adjust distance on map");
 });
 it("renders approximate distances, the unadjusted average and a separate unranked entry", () => {
@@ -103,71 +109,50 @@ it("offers missing place suggestions only for an empty area without filters", ()
   expect(render("soup")).not.toContain("Suggest a missing place");
 });
 
-it("starts with a list and separate results map and distance controls", () => {
+it("keeps geography and filter setup out of the first results", () => {
   const html = renderToStaticMarkup(
     createElement(RankingResults, {
-      result,
+      result: { ...result, ranked: [{ ...entry, average: 4.4, rank: 1, count: 18 }] },
       input,
-      search: () => Promise.resolve(),
-      pending: false
-    })
-  );
-  expect(html).toContain('aria-expanded="false">Show results map');
-  expect(html).toContain("Adjust distance on map");
-  expect(html).not.toContain("Search this area");
-});
-
-it("shows the prior places while previewing a new radius and requires confirmation", async () => {
-  const { ResultsMap } = await import("../src/results-map");
-  const search = vi.fn();
-  const html = renderToStaticMarkup(
-    createElement(ResultsMap, {
-      center: { ...point, latitude: 40.01 },
-      applied: point,
-      miles: 5,
-      places: [entry],
-      move: vi.fn(),
-      search,
-      pending: false
-    })
-  );
-  expect(html).toContain("Area changed");
-  expect(html).toContain("5 mi");
-  expect(html).toContain("Market");
-  expect(html).toContain("Search this area");
-  expect(search).not.toHaveBeenCalled();
-});
-
-it("replaces the old boundary and origin on map search while retaining the dish and filter", async () => {
-  const { mapSearch } = await import("../src/results-map");
-  const moved = { latitude: 41, longitude: -74 };
-  expect(
-    mapSearch({ ...input, area: { query: "Seattle" }, origin: point, menuItem: "Soup" }, moved)
-  ).toEqual({
-    canonicalDishId: id,
-    area: { point: moved, miles: 10 },
-    menuItem: "Soup"
-  });
-  expect(mapSearch({ ...input, area: { point, miles: 5 } }, moved).area).toEqual({
-    point: moved,
-    miles: 5
-  });
-});
-
-it("offers single-tap panning without dragging on a touch screen", async () => {
-  const { ResultsMap } = await import("../src/results-map");
-  const html = renderToStaticMarkup(
-    createElement(ResultsMap, {
-      center: point,
-      applied: point,
-      miles: 10,
-      places: [],
-      move: vi.fn(),
       search: vi.fn(),
       pending: false
     })
   );
-  for (const direction of ["north", "south", "east", "west"])
-    expect(html).toContain("Pan " + direction);
-  expect(html).not.toContain("Area changed");
+  expect(html).toContain(">Map</button>");
+  expect(html).toContain("Market");
+  expect(html).toContain("Food Quality #1");
+  for (const label of [
+    "Radius",
+    "Adjust distance",
+    "Pan north",
+    "Convenience off",
+    "Search this area",
+    "Reset map",
+    "Apply filter",
+    "Menu Item"
+  ])
+    expect(html).not.toContain(label);
+});
+
+it("refreshes only the last settled map view and cancels work on dismissal", async () => {
+  const { watchViewport } = await import("../src/results-map");
+  vi.useFakeTimers();
+  try {
+    const search = vi.fn();
+    const watch = watchViewport(search);
+    const viewport = { north: 42, south: 40, west: -75, east: -73 };
+    watch.move(viewport);
+    watch.move({ ...viewport, west: 179, east: 181 });
+    expect(search).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(400);
+    expect(search).toHaveBeenCalledExactlyOnceWith({
+      viewport: { ...viewport, west: 179, east: -179 }
+    });
+    watch.move(viewport);
+    watch.cancel();
+    vi.advanceTimersByTime(400);
+    expect(search).toHaveBeenCalledTimes(1);
+  } finally {
+    vi.useRealTimers();
+  }
 });

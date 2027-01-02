@@ -192,3 +192,15 @@ it("keeps the active circle until Search this area commits a new center", async 
     body: { ranked: [{ name: "Soup", rank: 1, miles: 0 }] }
   });
 });
+
+it("ranks only locations in the visible map, including edges, from its center", async () => {
+  const viewport = { north: 40.3, south: 40.1, west: -75, east: -74.9 };
+  const response = await rank({ canonicalDishId, area: { viewport } });
+  expect(response.body).toMatchObject({
+    status: "results",
+    label: "Map area",
+    origin: { latitude: 40.2, longitude: -74.95 },
+    ranked: [{ name: "Soup", rank: 1 }],
+    unranked: []
+  });
+});

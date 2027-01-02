@@ -37,3 +37,20 @@ it("distinguishes an empty result from failure and rejects unexpected private fi
   );
   expect(RankingResponseSchema.safeParse({ status: "unavailable" }).success).toBe(true);
 });
+
+it("accepts only a bounded map viewport without a competing search area", () => {
+  const viewport = { north: 41, south: 40, west: -76, east: -75 };
+  const valid = (area: unknown) => RankingInputSchema.safeParse({ canonicalDishId, area }).success;
+  expect(valid({ viewport })).toBe(true);
+  expect(valid({ viewport: { ...viewport, west: 179, east: -179 } })).toBe(true);
+  for (const bounds of [
+    { north: 40 },
+    { south: 42 },
+    { east: -76 },
+    { north: 91 },
+    { west: -181 },
+    { west: -180, east: 180 }
+  ])
+    expect(valid({ viewport: { ...viewport, ...bounds } })).toBe(false);
+  expect(valid({ viewport, point })).toBe(false);
+});

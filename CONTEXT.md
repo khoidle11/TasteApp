@@ -41,7 +41,7 @@ A Location with latitude and longitude coordinates resolved from its address or 
 _Avoid_: Map pin, coordinates
 
 **Search Location**:
-The reference point for discovery distances. The center of the selected ZIP, city, county, state, or map area provides the default approximate distance origin. The user may adjust the point on a map. A device-location request is offered after choosing a Canonical Dish when no area is established. A granted device point defaults to a 10-mile radius centered on that point, which is also the distance origin. The Search Location can differ from the active geographic boundary and is not a stored Restaurant Location.
+The reference point for discovery distances. The center of the selected ZIP, city, county, state, or map area provides the default approximate distance origin. Moving the map changes the active area and uses the new view center for approximate distances. A device-location request is offered after choosing a Canonical Dish when no area is established. A granted device point defaults to a 10-mile radius centered on that point, which is also the distance origin. The Search Location can differ from the active geographic boundary and is not a stored Restaurant Location.
 _Avoid_: User location, current location, address
 
 **Chain Candidate**:
@@ -117,7 +117,7 @@ An optional non-food signal such as service, ambiance, brand popularity, conveni
 _Avoid_: Bias, auxiliary feature, vibe
 
 **Dish Ranking**:
-An ordered comparison of RestaurantDishes for a Canonical Dish among eligible entries in one active geographic boundary and matching current filters. Each eligible RestaurantDish and Location pairing is ranked independently using local review evidence. Changing eligibility recalculates ranks. Natural area input resolves ZIP, city, county, or state. Choosing a radius centers it on the Search Location and replaces the previous area. Adjusting the measurement point later preserves the circle. Search this area commits a new circle around the preview center.
+An ordered comparison of RestaurantDishes for a Canonical Dish among eligible entries in one active geographic boundary and matching current filters. Each eligible RestaurantDish and Location pairing is ranked independently using local review evidence. Changing eligibility recalculates ranks. Natural area input resolves ZIP, city, county, or state. A granted device point starts a nearby search. Panning or zooming the map selects its visible bounds automatically. A typed area replaces the current view.
 _Avoid_: Restaurant ranking, overall ranking
 
 **Food Quality Score**:
