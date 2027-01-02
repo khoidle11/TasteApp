@@ -156,3 +156,15 @@ it("refreshes only the last settled map view and cancels work on dismissal", asy
     vi.useRealTimers();
   }
 });
+
+it("retains the last successful map and list when a viewport refresh fails", async () => {
+  const { rankingUpdate } = await import("../src/dish-rankings");
+  const next: RankingInput = {
+    canonicalDishId: id,
+    area: { viewport: { north: 41, south: 40, west: -76, east: -75 } }
+  };
+  expect(rankingUpdate(next, { status: "unavailable" }, result)).toEqual({
+    retain: true,
+    retry: next
+  });
+});

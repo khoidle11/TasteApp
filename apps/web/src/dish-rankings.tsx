@@ -38,6 +38,17 @@ export async function loadRankings(
   }
 }
 
+export function rankingUpdate(
+  next: RankingInput,
+  response: RankingResponse,
+  previous: RankingResponse | null
+) {
+  if ("viewport" in next.area && response.status !== "results" && previous?.status === "results") {
+    return { retain: true, retry: next };
+  }
+  return { retain: false, retry: null };
+}
+
 export function DishRankings({
   dish,
   missingPlaceEnabled = false
@@ -48,6 +59,8 @@ export function DishRankings({
   const [result, setResult] = useState<RankingResponse | null>(null);
   const [input, setInput] = useState<RankingInput | null>(null);
   const [pending, setPending] = useState(false);
+  const [retry, setRetry] = useState<RankingInput | null>(null);
+  const lastResult = useRef<RankingResponse | null>(null);
   const [prompt, setPrompt] = useState(true);
   const popup = useRef<HTMLDialogElement>(null);
   const [selection, setSelection] = useState(0);
@@ -68,6 +81,13 @@ export function DishRankings({
     async (next: RankingInput, controller = start()) => {
       const response = await loadRankings(next, controller.signal);
       if (controller.signal.aborted) return;
+      const update = rankingUpdate(next, response, lastResult.current);
+      setRetry(update.retry);
+      if (update.retain) {
+        setPending(false);
+        return;
+      }
+      lastResult.current = response;
       if (response.status === "results") sessionArea = { area: next.area, origin: next.origin };
       setInput(next);
       setResult(response);
@@ -241,6 +261,14 @@ export function DishRankings({
                     ? "We couldn’t find a center for " + result.label + ". Choose another area."
                     : null}
       </div>
+      {retry && (
+        <div role="status" className="area-status">
+          Couldn’t refresh this area. Previous results are still shown.{" "}
+          <button className="text-link" disabled={pending} onClick={() => void search(retry)}>
+            Try again
+          </button>
+        </div>
+      )}
       {result?.status === "results" && input ? (
         <>
           <RankingResults
