@@ -41,6 +41,7 @@ export const RankingResponseSchema = z.discriminatedUnion("status", [
     ranked: z.array(
       entry.extend({
         rank: z.int().positive(),
+        emerging: z.boolean().optional(),
         average: z.number().min(1).max(5),
         count: z.int().positive()
       })

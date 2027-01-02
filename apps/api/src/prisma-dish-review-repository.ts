@@ -1,3 +1,4 @@
+import { beforeReviewChange, publicAssociation } from "./prisma-emerging-ranking-repository.js";
 import type { Prisma, PrismaClient } from "@prisma/client";
 import type {
   CreateDishReviewInput,
@@ -18,15 +19,6 @@ const reviewInclude = {
   contributor: { include: { tasteAppUser: { select: { displayName: true } } } }
 } satisfies Prisma.DishReviewInclude;
 type ReviewRecord = Prisma.DishReviewGetPayload<{ include: typeof reviewInclude }>;
-
-export const publicAssociation = {
-  verificationState: "verified",
-  restaurantDish: {
-    menuItem: { verificationState: "verified", restaurant: { verificationState: "verified" } },
-    canonicalDish: { verificationState: "verified" }
-  },
-  location: { verificationState: "verified" }
-} satisfies Prisma.RestaurantDishLocationWhereInput;
 
 function visibleCatalog(userId: string) {
   return {
@@ -112,6 +104,7 @@ export class PrismaDishReviewRepository implements DishReviewRepository {
         select: { locationId: true }
       });
       if (!association) return null;
+      const settle = await beforeReviewChange(transaction, input.restaurantDishId);
       await transaction.reviewContributor.createMany({
         data: [{ tasteAppUserId: userId }],
         skipDuplicates: true
@@ -139,6 +132,7 @@ export class PrismaDishReviewRepository implements DishReviewRepository {
         throw new DishReviewConflictError(
           "This submission ID was already used for a different review."
         );
+      await settle();
       return toDishReviewDto(review);
     });
   }
@@ -161,8 +155,10 @@ export class PrismaDishReviewRepository implements DishReviewRepository {
         });
         if (!association) return null;
       }
+      const settle = await beforeReviewChange(transaction, review.restaurantDishId);
       const updated = await transaction.dishReview.updateMany({ where: owner, data: input });
       if (updated.count === 0) return null;
+      await settle();
       return toDishReviewDto(
         await transaction.dishReview.findUniqueOrThrow({ where: { id }, include: reviewInclude })
       );
@@ -170,10 +166,18 @@ export class PrismaDishReviewRepository implements DishReviewRepository {
   }
 
   async delete(id: string, userId: string): Promise<boolean> {
-    const removed = await this.prisma.dishReview.deleteMany({
-      where: { id, contributor: { tasteAppUserId: userId } }
+    return this.prisma.$transaction(async (transaction) => {
+      const where = { id, contributor: { tasteAppUserId: userId } };
+      const review = await transaction.dishReview.findFirst({
+        where,
+        select: { restaurantDishId: true }
+      });
+      if (!review) return false;
+      const settle = await beforeReviewChange(transaction, review.restaurantDishId);
+      const removed = await transaction.dishReview.deleteMany({ where });
+      await settle();
+      return removed.count === 1;
     });
-    return removed.count === 1;
   }
 
   async listOwn(userId: string): Promise<DishReviewDto[]> {

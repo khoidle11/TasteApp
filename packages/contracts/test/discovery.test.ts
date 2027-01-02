@@ -63,3 +63,31 @@ it("accepts a chain flag without exposing other Locations", () => {
       RankingResponseSchema.safeParse({ ...result, unranked: [{ ...item, ...fields }] }).success
     ).toBe(false);
 });
+it("accepts a boolean Emerging label only for ranked results", () => {
+  const entry = {
+    restaurantDishId: canonicalDishId,
+    locationId: canonicalDishId,
+    restaurant: "Cafe",
+    location: "Market",
+    name: "Soup",
+    point,
+    miles: 1
+  };
+  const ranked = { ...entry, count: 1, average: 4, rank: 1, emerging: true };
+  const result = {
+    status: "results",
+    label: "Market",
+    origin: point,
+    ranked: [ranked],
+    unranked: [entry],
+    incomplete: false
+  };
+  expect(RankingResponseSchema.parse(result)).toEqual(result);
+  expect(
+    RankingResponseSchema.safeParse({ ...result, unranked: [{ ...entry, emerging: false }] })
+      .success
+  ).toBe(false);
+  expect(
+    RankingResponseSchema.safeParse({ ...result, ranked: [{ ...ranked, emerging: "yes" }] }).success
+  ).toBe(false);
+});
