@@ -52,3 +52,19 @@ it("identifies a chain without claiming only one location", () => {
   expect(html).toContain("Multiple nearby locations");
   expect(html).not.toContain("1 location");
 });
+
+it("does not infer the branch count from a negative chain flag", () => {
+  const html = renderToStaticMarkup(
+    createElement(MvpExperiencePage, {
+      page: "restaurant",
+      restaurantContext: {
+        id: "r",
+        name: "Noodles",
+        urlHandle: "noodles",
+        location: { name: "Central" },
+        chainCandidate: false
+      }
+    })
+  );
+  expect(html).not.toContain("1 location");
+});

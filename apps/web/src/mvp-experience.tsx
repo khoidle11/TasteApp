@@ -373,7 +373,11 @@ function RestaurantPage({
       <p className="subhead">{restaurantContext ? location : "Fremont · Seattle, WA"}</p>
       <div className="location-strip">
         <span className="badge badge-info">
-          {restaurantContext?.chainCandidate ? "Multiple nearby locations" : "1 location"}
+          {restaurantContext?.chainCandidate
+            ? "Multiple nearby locations"
+            : restaurantContext
+              ? "Selected location"
+              : "1 location"}
         </span>
         <span>
           Known RestaurantDishes are listed below; this page never implies an overall Restaurant
