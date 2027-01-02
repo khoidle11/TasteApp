@@ -25,6 +25,29 @@ type BoundaryProvider = AreaProvider & Parameters<typeof areaMembership>[2];
 
 async function searchArea(input: RankingInput, provider: BoundaryProvider) {
   const { area, origin } = input;
+  if ("viewport" in area) {
+    const { north, south, west, east } = area.viewport;
+    const crossesDateLine = west > east;
+    const midpoint = (west + east) / 2 + (crossesDateLine ? 180 : 0);
+    return {
+      status: "ready" as const,
+      label: "Map area",
+      origin: {
+        latitude: (north + south) / 2,
+        longitude: midpoint > 180 ? midpoint - 360 : midpoint
+      },
+      includes: ({ latitude, longitude }: AreaPoint) => {
+        const inLongitude = crossesDateLine
+          ? longitude >= west || longitude <= east
+          : longitude >= west && longitude <= east;
+        return Promise.resolve(
+          inLongitude && latitude >= south && latitude <= north
+            ? ("inside" as const)
+            : ("outside" as const)
+        );
+      }
+    };
+  }
   if ("point" in area) {
     const device = resolveDeviceArea({ status: "granted", point: area.point });
     if (device.status !== "resolved") return { status: "invalid" as const };
@@ -36,7 +59,7 @@ async function searchArea(input: RankingInput, provider: BoundaryProvider) {
       origin: center,
       includes: (point: AreaPoint) =>
         Promise.resolve(
-          exactMiles(center, point) <= miles ? ("inside" as const) : ("outside" as const)
+          exactMiles(area.point, point) <= miles ? ("inside" as const) : ("outside" as const)
         )
     };
   }

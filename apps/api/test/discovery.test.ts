@@ -1,3 +1,4 @@
+import { RankingResponseSchema } from "@tasteapp/contracts";
 import { expect, it, vi } from "vitest";
 import { routeRequest } from "../src/http.js";
 import { censusAreas } from "../src/census-areas.js";
@@ -177,4 +178,29 @@ it("handles an absent center and incomplete boundary data explicitly", async () 
   expect(
     await rank({ canonicalDishId, area: { query: "19064" }, origin: center }, missing)
   ).toMatchObject({ body: { status: "unavailable" } });
+});
+
+it("keeps the active circle until Search this area commits a new center", async () => {
+  const area = { point: center, miles: 5 };
+  const response = await rank({ canonicalDishId, area, origin: nearby.point });
+  const result = RankingResponseSchema.parse(response.body);
+  if (result.status !== "results") throw new Error("Expected radius results");
+  expect(result.origin).toEqual(nearby.point);
+  expect(result.ranked).toMatchObject([{ name: "Noodles", rank: 1 }]);
+  expect(result.ranked[0]?.miles).toBeCloseTo(13.82, 1);
+  expect(await rank({ canonicalDishId, area: { ...area, point: nearby.point } })).toMatchObject({
+    body: { ranked: [{ name: "Soup", rank: 1, miles: 0 }] }
+  });
+});
+
+it("ranks only locations in the visible map, including edges, from its center", async () => {
+  const viewport = { north: 40.3, south: 40.1, west: -75, east: -74.9 };
+  const response = await rank({ canonicalDishId, area: { viewport } });
+  expect(response.body).toMatchObject({
+    status: "results",
+    label: "Map area",
+    origin: { latitude: 40.2, longitude: -74.95 },
+    ranked: [{ name: "Soup", rank: 1 }],
+    unranked: []
+  });
 });

@@ -185,7 +185,9 @@ function HomePage({ signedIn, heroAsset }: { signedIn: boolean; heroAsset?: Hero
             TasteApp keeps the dish, food-quality rank, distance, and trust evidence in the first
             scan.
           </p>
-          <SearchField />
+          <form action="/dishes" method="get">
+            <SearchField name="q" />
+          </form>
         </div>
         <DishHero
           card={{ ...primaryCard, hasAsset: Boolean(heroAsset) }}

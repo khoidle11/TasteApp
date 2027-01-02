@@ -14,3 +14,13 @@ describe("sample dish details", () => {
     expect(findDemoCard("not-a-real-dish")).toBeUndefined();
   });
 });
+
+it("submits the home dish field directly to public search", async () => {
+  const { createElement } = await import("react");
+  const { renderToStaticMarkup } = await import("react-dom/server");
+  const { MvpExperiencePage } = await import("../src/mvp-experience");
+  const html = renderToStaticMarkup(
+    createElement(MvpExperiencePage, { page: "home", signedIn: false })
+  );
+  expect(html).toMatch(/<form[^>]+action="\/dishes"[^>]*>.*name="q".*<\/form>/);
+});

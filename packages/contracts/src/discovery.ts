@@ -5,10 +5,21 @@ const namedArea = z.union([
   z.strictObject({ query: z.string().trim().min(1).max(100) }),
   z.strictObject({ providerId: z.string().min(1).max(50), candidateId: z.string().min(1).max(32) })
 ]);
+const latitude = z.number().min(-90).max(90);
+const longitude = z.number().min(-180).max(180);
+const viewport = z
+  .strictObject({ north: latitude, south: latitude, west: longitude, east: longitude })
+  .refine(
+    ({ north, south, west, east }) => north > south && east !== west && Math.abs(east - west) < 360
+  );
 const miles = z.number().int().min(1).max(100);
 export const RankingInputSchema = z.strictObject({
   canonicalDishId: z.uuid(),
-  area: z.union([namedArea, z.strictObject({ point: AreaPointSchema, miles: miles.optional() })]),
+  area: z.union([
+    namedArea,
+    z.strictObject({ viewport }),
+    z.strictObject({ point: AreaPointSchema, miles: miles.optional() })
+  ]),
   origin: AreaPointSchema.optional(),
   menuItem: z.string().trim().max(120).optional()
 });

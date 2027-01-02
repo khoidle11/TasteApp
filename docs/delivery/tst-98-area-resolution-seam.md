@@ -6,7 +6,7 @@ The [provider comparison](tst-98-boundary-provider-comparison.md) informed the c
 
 The API uses CENTLAT and CENTLON as the default Search Location. Missing centers require an explicit origin or another area. The API fetches one selected GeoJSON polygon or multipolygon per request and checks public Location points locally, including boundaries and excluding holes. Missing coordinates are excluded and flagged. Provider failures, invalid names, ambiguity, missing centers, missing ZIP coverage and valid empty results have distinct outcomes.
 
-The optional map plots eligible Locations locally. Moving the distance origin changes approximate distances while preserving named-area membership. Choosing a numeric radius replaces that boundary with a circle centered on the Search Location. Membership uses unrounded miles. The Menu Item filter and membership precede ranking. Convenience sorts reviewed entries by distance and retains the Food Quality rank. Unreviewed entries follow the ranked list.
+The map requests rankings for the visible bounds after movement settles. The API checks membership locally, including the edges, and measures from the center. The default device radius stays internal. A typed area replaces the map view. Nearest first sorts reviewed entries by distance and retains Food Quality rank. Unreviewed entries follow.
 
 The [TST-96 policy](tst-96-food-quality-evaluation.md) uses the last eligible review per contributor for each active, verified RestaurantDish–Location pair. The API returns the actual average and count. The current UI displays one decimal place. TST-14 owns durable Emerging graduation. TST-38 owns browsing snapshots across refreshes.
 
