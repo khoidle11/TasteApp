@@ -15,7 +15,7 @@ import {
   type MenuItemTarget,
   type MenuItemTargetOptions
 } from "@tasteapp/contracts";
-import { createMobileMenuItemClient } from "./menu-item-contribution";
+import { createMobileMenuItemClient, placeOptions } from "./menu-item-contribution";
 
 // Metro's static asset references are required for native bundles.
 // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -326,19 +326,30 @@ export function MenuItemPanel({
             </>
           )}
           {field("Search restaurant or location", query, setQuery)}
-          {places.flatMap((restaurant) =>
-            restaurant.locations.map((location) => (
-              <View key={location.id}>
-                {choice(
-                  `${restaurant.name} · ${location.name}${location.distanceMiles === undefined ? "" : ` · ${location.distanceMiles.toFixed(1)} mi`}`,
-                  () => {
-                    setPlace({ restaurant, location });
-                  },
-                  place?.location.id === location.id
+          {places.map((restaurant) => {
+            const { heading, choices } = placeOptions(restaurant);
+            if (!choices.length) return null;
+            return (
+              <View key={restaurant.id} style={styles.field}>
+                {heading && (
+                  <Text accessibilityRole="header" style={styles.label}>
+                    {heading}
+                  </Text>
                 )}
+                {choices.map(({ location, label }) => (
+                  <View key={location.id}>
+                    {choice(
+                      label,
+                      () => {
+                        setPlace({ restaurant, location });
+                      },
+                      place?.location.id === location.id
+                    )}
+                  </View>
+                ))}
               </View>
-            ))
-          )}
+            );
+          })}
           {choice(
             "Next",
             () => {

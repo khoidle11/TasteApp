@@ -386,6 +386,7 @@ export function RankingResults({
             <h3>{item.name}</h3>
             <p>
               {item.restaurant} · {item.location}
+              {item.chainCandidate && " · Multiple nearby locations"}
             </p>
             {(!convenience || !("rank" in item)) && <p>About {item.miles.toFixed(1)} mi</p>}
           </article>

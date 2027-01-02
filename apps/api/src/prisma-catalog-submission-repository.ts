@@ -1,3 +1,5 @@
+import { isChainCandidate } from "./chain-candidate.js";
+import { exactMiles, type SearchLocationPoint } from "./location-discovery.js";
 import { Prisma, type PrismaClient } from "@prisma/client";
 import { apiPrisma } from "./prisma-client.js";
 import { randomUUID } from "node:crypto";
@@ -167,7 +169,9 @@ export class PrismaCatalogSubmissionRepository implements CatalogSubmissionRepos
     return restaurant ? { submissionId: restaurant.id } : null;
   }
 
-  async listPublicRestaurants(): Promise<PublicCatalogRestaurant[]> {
+  async listPublicRestaurants(
+    origin?: SearchLocationPoint | null
+  ): Promise<PublicCatalogRestaurant[]> {
     const restaurants = await this.prisma.restaurant.findMany({
       orderBy: {
         displayName: "asc"
@@ -180,11 +184,13 @@ export class PrismaCatalogSubmissionRepository implements CatalogSubmissionRepos
             createdAt: "asc"
           },
           select: {
+            id: true,
+            verificationState: true,
             displayName: true,
             latitude: true,
             longitude: true
           },
-          take: 1,
+
           where: {
             verificationState: "verified"
           }
@@ -202,7 +208,19 @@ export class PrismaCatalogSubmissionRepository implements CatalogSubmissionRepos
     });
 
     return restaurants.flatMap((restaurant) => {
-      const location = restaurant.locations[0];
+      const chainCandidate = isChainCandidate(restaurant.locations);
+      let location = restaurant.locations[0];
+      if (origin && chainCandidate) {
+        let closest = Infinity;
+        for (const site of restaurant.locations) {
+          if (site.latitude === null || site.longitude === null) continue;
+          const miles = exactMiles(origin, { latitude: site.latitude, longitude: site.longitude });
+          if (miles < closest) {
+            closest = miles;
+            location = site;
+          }
+        }
+      }
 
       if (!location) {
         return [];
@@ -210,6 +228,7 @@ export class PrismaCatalogSubmissionRepository implements CatalogSubmissionRepos
 
       return [
         {
+          chainCandidate,
           id: restaurant.id,
           location: {
             latitude: location.latitude,

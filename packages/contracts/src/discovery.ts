@@ -18,6 +18,7 @@ const entry = z.strictObject({
   restaurantDishId: z.uuid(),
   locationId: z.uuid(),
   restaurant: z.string(),
+  chainCandidate: z.boolean().optional(),
   location: z.string(),
   name: z.string(),
   point: AreaPointSchema,

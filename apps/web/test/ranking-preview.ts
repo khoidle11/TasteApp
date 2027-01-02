@@ -37,14 +37,28 @@ createRoot(root).render(
           {
             restaurantDishId: id,
             locationId: id,
+            chainCandidate: true,
             name: "Tonkotsu ramen",
             restaurant: "Central Noodle House",
             location: "Market Street",
-            point,
+            point: { latitude: 40.026, longitude: -75 },
             miles: 1.8,
             rank: 1,
             count: 12,
             average: 4.6
+          },
+          {
+            restaurantDishId: id,
+            locationId: "00000000-0000-4000-8000-000000000002",
+            name: "Tonkotsu ramen",
+            restaurant: "Central Noodle House",
+            chainCandidate: true,
+            location: "West Street",
+            point: { latitude: 40.01, longitude: -75 },
+            miles: 0.7,
+            rank: 2,
+            count: 3,
+            average: 4.1
           }
         ]
       }

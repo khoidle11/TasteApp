@@ -2,6 +2,8 @@ import { randomUUID } from "node:crypto";
 import { PrismaClient } from "@prisma/client";
 import { MenuItemSchema, menuItemContributionClient } from "@tasteapp/contracts";
 import { afterAll, describe, expect, it } from "vitest";
+import { listPublicRestaurantsForDiscovery } from "../src/location-discovery.js";
+import { PrismaCatalogSubmissionRepository } from "../src/prisma-catalog-submission-repository.js";
 import { routeRequest } from "../src/http.js";
 import { PrismaTasteAppUserRepository } from "../src/prisma-tasteapp-user-repository.js";
 import { integrationEnabled } from "./integration-database.js";
@@ -472,4 +474,44 @@ afterAll(async () => {
   await prisma.canonicalDish.deleteMany({ where: { id: { in: dishes } } });
   await prisma.tasteAppUser.deleteMany({ where: { id: { in: users } } });
   await prisma.$disconnect();
+});
+
+it.skipIf(!enabled)("shows one Chain Candidate nearest first only after verification", async () => {
+  if (!prisma) throw new Error("Missing test database");
+  const { authContext, accountRepository, restaurant } = await fixtures();
+  const data = {
+    restaurantId: restaurant.id,
+    kind: "STANDALONE" as const,
+    latitude: 40,
+    longitude: -75
+  };
+  await prisma.location.create({
+    data: { ...data, displayName: "Zoo", verificationState: "verified" }
+  });
+  const second = await prisma.location.create({
+    data: { ...data, latitude: 40.00001, displayName: "Airport" }
+  });
+  const lookup = () =>
+    routeRequest(
+      "GET",
+      path + "/targets?latitude=40&longitude=-75&handle=" + restaurant.urlHandle,
+      { authContext, accountRepository }
+    );
+  expect((await lookup()).body).toMatchObject({
+    restaurants: [{ chainCandidate: false, locations: [{ name: "Zoo" }] }]
+  });
+  await prisma.location.update({
+    where: { id: second.id },
+    data: { verificationState: "verified" }
+  });
+  expect((await lookup()).body).toMatchObject({
+    restaurants: [{ chainCandidate: true, locations: [{ name: "Zoo" }, { name: "Airport" }] }]
+  });
+  const catalog = await listPublicRestaurantsForDiscovery({
+    repository: new PrismaCatalogSubmissionRepository(prisma),
+    searchLocationInput: { source: "device", latitude: 40.00001, longitude: -75 }
+  });
+  expect(catalog.filter((item) => item.id === restaurant.id)).toMatchObject([
+    { chainCandidate: true, location: { name: "Airport" } }
+  ]);
 });

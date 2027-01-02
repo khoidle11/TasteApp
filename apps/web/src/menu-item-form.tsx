@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import {
   buildMenuItemLocationFacts,
   type CanonicalDish,
@@ -323,30 +323,14 @@ export function MenuItemContributionForm({
             />
           </label>
           <div className="wizard-list">
-            {targets.flatMap((restaurant) =>
-              restaurant.locations.map((location) => (
-                <button
-                  className={`wizard-row ${place?.location.id === location.id ? "selected" : ""}`}
-                  key={location.id}
-                  type="button"
-                  onClick={() => {
-                    choosePlace({ restaurant, location });
-                  }}
-                >
-                  <span>
-                    <strong>{restaurant.name}</strong>
-                    <small>
-                      {location.name}
-                      {location.address ? ` · ${location.address}` : ""}
-                    </small>
-                  </span>
-                  {location.distanceMiles !== undefined && (
-                    <small>{location.distanceMiles.toFixed(1)} mi</small>
-                  )}
-                  <span aria-hidden="true">›</span>
-                </button>
-              ))
-            )}
+            {targets.map((restaurant) => (
+              <PlaceResults
+                key={restaurant.id}
+                restaurant={restaurant}
+                selectedId={place?.location.id}
+                onChoose={choosePlace}
+              />
+            ))}
           </div>
           <button
             type="button"
@@ -591,5 +575,51 @@ export function MenuItemContributionForm({
         {busy || loading ? "Checking…" : message}
       </p>
     </section>
+  );
+}
+
+export function PlaceResults({
+  restaurant,
+  selectedId,
+  onChoose
+}: {
+  restaurant: MenuItemTarget;
+  selectedId: string | undefined;
+  onChoose: (place: Place) => void;
+}) {
+  const heading = useId();
+  if (!restaurant.locations.length) return null;
+  const choices = restaurant.locations.map((location) => (
+    <button
+      className={`wizard-row ${selectedId === location.id ? "selected" : ""}`}
+      key={location.id}
+      type="button"
+      aria-pressed={selectedId === location.id}
+      onClick={() => {
+        onChoose({ restaurant, location });
+      }}
+    >
+      <span>
+        <strong>{restaurant.chainCandidate ? location.name : restaurant.name}</strong>
+        <small>
+          {!restaurant.chainCandidate && location.name}
+          {location.address &&
+            (restaurant.chainCandidate ? location.address : ` · ${location.address}`)}
+        </small>
+      </span>
+      {location.distanceMiles !== undefined && (
+        <small>{location.distanceMiles.toFixed(1)} mi</small>
+      )}
+      <span aria-hidden="true">›</span>
+    </button>
+  ));
+  if (!restaurant.chainCandidate) return choices;
+  return (
+    <div className="wizard-list" role="group" aria-labelledby={heading}>
+      <div id={heading}>
+        <strong>{restaurant.name}</strong> · Multiple nearby locations
+      </div>
+      {choices}
+    </div>
   );
 }

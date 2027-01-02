@@ -1,3 +1,4 @@
+import { isChainCandidate, type Site } from "./chain-candidate.js";
 import type { RankingInput, RankingResponse } from "@tasteapp/contracts";
 import {
   areaMembership,
@@ -16,6 +17,7 @@ type Entry = {
   restaurant: string;
   location: string;
   point: AreaPoint | null;
+  sites?: Site[];
   reviews: Signals[];
 };
 export type DiscoveryRepository = {
@@ -93,11 +95,21 @@ export async function discover(
     name,
     point,
     miles,
+    sites,
     raw,
     rank,
     count
   } of ranked) {
-    const item = { restaurantDishId, locationId, restaurant, location, name, point, miles };
+    const item = {
+      chainCandidate: isChainCandidate(sites ?? []),
+      restaurantDishId,
+      locationId,
+      restaurant,
+      location,
+      name,
+      point,
+      miles
+    };
     if (rank === null || raw === null) result.unranked.push(item);
     else result.ranked.push({ ...item, rank, average: raw, count });
   }
