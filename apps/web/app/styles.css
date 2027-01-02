@@ -913,3 +913,37 @@ textarea.wizard-input {
   font-size: 0.85rem;
   margin-bottom: 1.5rem;
 }
+.ranking-entry {
+  background: var(--ta-surface);
+  border-radius: var(--ta-radius-card);
+  box-shadow: var(--ta-shadow-card);
+  padding: 18px;
+  overflow-wrap: anywhere;
+}
+.ranking-entry p,
+.ranking-entry h3 {
+  margin: 6px 0;
+}
+.origin-map {
+  width: min(100%, 360px);
+  aspect-ratio: 1;
+  position: relative;
+  border: 1px solid var(--ta-secondary);
+  border-radius: var(--ta-radius-control);
+  background: var(--ta-surface);
+  cursor: crosshair;
+}
+.origin-map span {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--ta-secondary);
+  transform: translate(-50%, -50%);
+}
+.origin-map .map-origin {
+  width: 20px;
+  height: 20px;
+  border: 3px solid var(--ta-action);
+  background: transparent;
+}

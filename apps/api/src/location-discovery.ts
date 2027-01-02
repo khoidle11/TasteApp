@@ -199,6 +199,10 @@ async function resolveSearchLocation(
 }
 
 export function distanceInMiles(from: SearchLocationPoint, to: SearchLocationPoint): number {
+  return Math.round(exactMiles(from, to) * 100) / 100;
+}
+
+export function exactMiles(from: SearchLocationPoint, to: SearchLocationPoint): number {
   const earthRadiusMiles = 3958.8;
   const latitudeDelta = degreesToRadians(to.latitude - from.latitude);
   const longitudeDelta = degreesToRadians(to.longitude - from.longitude);
@@ -207,9 +211,9 @@ export function distanceInMiles(from: SearchLocationPoint, to: SearchLocationPoi
   const haversine =
     Math.sin(latitudeDelta / 2) ** 2 +
     Math.cos(fromLatitude) * Math.cos(toLatitude) * Math.sin(longitudeDelta / 2) ** 2;
-  const miles = 2 * earthRadiusMiles * Math.atan2(Math.sqrt(haversine), Math.sqrt(1 - haversine));
-
-  return Math.round(miles * 100) / 100;
+  return (
+    2 * earthRadiusMiles * Math.atan2(Math.sqrt(haversine), Math.sqrt(Math.max(0, 1 - haversine)))
+  );
 }
 
 function approximateMilesLabel(miles: number): string {

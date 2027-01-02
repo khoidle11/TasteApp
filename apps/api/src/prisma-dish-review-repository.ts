@@ -19,7 +19,7 @@ const reviewInclude = {
 } satisfies Prisma.DishReviewInclude;
 type ReviewRecord = Prisma.DishReviewGetPayload<{ include: typeof reviewInclude }>;
 
-const publicAssociation = {
+export const publicAssociation = {
   verificationState: "verified",
   restaurantDish: {
     menuItem: { verificationState: "verified", restaurant: { verificationState: "verified" } },

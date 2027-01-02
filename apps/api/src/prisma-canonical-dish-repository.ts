@@ -1,6 +1,6 @@
 import type { PrismaClient } from "@prisma/client";
 import { apiPrisma } from "./prisma-client.js";
-import type { CanonicalDish } from "@tasteapp/contracts";
+import { CanonicalDishSchema, type CanonicalDish } from "@tasteapp/contracts";
 import type { CanonicalDishRepository } from "./canonical-dish.js";
 
 export class PrismaCanonicalDishRepository implements CanonicalDishRepository {
@@ -8,6 +8,13 @@ export class PrismaCanonicalDishRepository implements CanonicalDishRepository {
   async create(name: string, userId: string): Promise<CanonicalDish> {
     return this.prisma.canonicalDish.create({
       data: { name, submittedByTasteAppUserId: userId },
+      select: { id: true, name: true, verificationState: true }
+    });
+  }
+  async findPublic(id: string) {
+    if (!CanonicalDishSchema.shape.id.safeParse(id).success) return [];
+    return this.prisma.canonicalDish.findMany({
+      where: { id, verificationState: "verified" },
       select: { id: true, name: true, verificationState: true }
     });
   }

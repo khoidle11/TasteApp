@@ -158,7 +158,7 @@ export function MvpExperiencePage({
   );
 }
 
-function SiteNav({ signedIn }: { signedIn: boolean }) {
+export function SiteNav({ signedIn }: { signedIn: boolean }) {
   return (
     <header className="site-nav">
       <Link className="brand" href="/">
@@ -560,7 +560,7 @@ function MatchPage() {
         <Badge label="Full match" tone="positive" />
         <h2>Spicy tonkotsu ramen</h2>
         <p>Example only. A full match compares a place across the selected dishes.</p>
-        <Link className="button button-primary" href="/dishes/spicy-tonkotsu-ramen/rankings">
+        <Link className="button button-primary" href="/dishes?q=spicy%20tonkotsu%20ramen">
           See ranking
         </Link>
       </div>

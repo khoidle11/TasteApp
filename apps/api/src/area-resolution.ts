@@ -11,7 +11,7 @@ export type AreaProvider = {
     input: { query: string } | { candidateId: string }
   ): Promise<
     | { status: "resolved"; area: GeographicArea }
-    | { status: "invalid" }
+    | { status: "invalid" | "unsupported" }
     | { status: "ambiguous"; candidates: { id: string; label: string }[] }
     | { status: "unavailable" }
   >;
