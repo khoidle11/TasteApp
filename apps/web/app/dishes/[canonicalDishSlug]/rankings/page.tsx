@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { auth } from "@clerk/nextjs/server";
 import { SiteNav } from "../../../../src/mvp-experience";
 import { publicDishes } from "../../../../src/public-dishes";
@@ -6,15 +7,30 @@ import Link from "next/link";
 
 export const dynamic = "force-dynamic";
 
-export default async function DishRankingsPage({
-  params
-}: {
-  params: Promise<{ canonicalDishSlug: string }>;
-}) {
-  const { canonicalDishSlug } = await params;
+type Props = { params: Promise<{ canonicalDishSlug: string }> };
+
+const lookupDish = cache(async (id: string) => {
+  const dishes = await publicDishes(id, true);
+  return dishes === null ? null : dishes.find((dish) => dish.id === id);
+});
+
+export async function generateMetadata({ params }: Props) {
+  const dish = await lookupDish((await params).canonicalDishSlug);
+  if (!dish)
+    return {
+      title: "Dish rankings | TasteApp",
+      robots: dish === null ? undefined : { index: false }
+    };
+  return {
+    title: dish.name + " rankings | TasteApp",
+    description:
+      "Compare " + dish.name + " by Food Quality, review count and distance in your area."
+  };
+}
+
+export default async function DishRankingsPage({ params }: Props) {
   const { userId } = await auth();
-  const dishes = await publicDishes(canonicalDishSlug, true);
-  const dish = dishes?.find((dish) => dish.id === canonicalDishSlug);
+  const dish = await lookupDish((await params).canonicalDishSlug);
   return (
     <main className="mvp-shell">
       <SiteNav signedIn={Boolean(userId)} />
@@ -28,7 +44,7 @@ export default async function DishRankingsPage({
         ) : (
           <section className="page-section">
             <p>
-              {dishes
+              {dish !== null
                 ? "Choose a dish from search to see rankings."
                 : "Dish search is unavailable. Try again shortly."}
             </p>

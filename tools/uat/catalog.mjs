@@ -205,6 +205,33 @@ try {
     exerciseFrontend(base)
   );
   await prove(
+    "TST-15",
+    [
+      "Users can search Canonical Dishes by name.",
+      "Search behavior is behind a SearchService boundary."
+    ],
+    async () => {
+      const path = "/v1/discovery/dishes";
+      const name = "UAT Miso Ramen";
+      const hidden = await db.canonicalDish.create({ data: { name } });
+      const visible = await db.canonicalDish.create({
+        data: { name, verificationState: "verified" },
+        select: { id: true, name: true, verificationState: true }
+      });
+      const results = await request(path + "?q=mISO", 200);
+      assert.deepEqual(results.dishes, [visible]);
+      assert.deepEqual(await request(path + "?id=" + visible.id, 200), results);
+      assert.deepEqual(await request(path + "?id=" + hidden.id, 200), { dishes: [] });
+      const alternate = await routeRequest("GET", path + "?q=mISO", {
+        searchService: {
+          search: async () => [],
+          findPublic: async () => []
+        }
+      });
+      assert.deepEqual(alternate, { body: { dishes: [] }, statusCode: 200 });
+    }
+  );
+  await prove(
     "TST-11",
     [
       "Signed-in users can create Menu Items for a Restaurant or Location.",

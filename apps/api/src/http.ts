@@ -1,3 +1,4 @@
+import { searchPublicDishes, type SearchService } from "./search-service.js";
 import { RankingInputSchema, RankingResponseSchema } from "@tasteapp/contracts";
 import { discover, type DiscoveryRepository } from "./discovery.js";
 import { prismaDiscoveryRepository } from "./prisma-discovery-repository.js";
@@ -94,6 +95,7 @@ type JsonResponse = {
 };
 
 type RouteRequestOptions = {
+  searchService?: SearchService;
   discoveryRepository?: DiscoveryRepository;
   areaProvider?: ReturnType<typeof censusAreas>;
   accountRepository?: TasteAppUserRepository;
@@ -157,21 +159,13 @@ export async function routeRequest(
   const parsedUrl = parseRequestUrl(url);
 
   if (method === "GET" && parsedUrl.pathname === "/v1/discovery/dishes") {
-    const id = parsedUrl.searchParams.get("id");
-    if (id)
-      return {
-        statusCode: 200,
-        body: { dishes: await prismaCanonicalDishRepository.findPublic(id) }
-      };
-    const query = parsedUrl.searchParams.get("q");
-    if (!query?.trim() || query.length > 120)
-      return { statusCode: 400, body: { error: "Invalid search" } };
-    const repository = options.canonicalDishRepository ?? prismaCanonicalDishRepository;
-    const dishes = await searchCanonicalDishes(query, undefined, repository);
-    return {
-      statusCode: 200,
-      body: { dishes: dishes.filter((dish) => dish.verificationState === "verified") }
-    };
+    const dishes = await searchPublicDishes(
+      { id: parsedUrl.searchParams.get("id"), query: parsedUrl.searchParams.get("q") },
+      options.searchService ?? prismaCanonicalDishRepository
+    );
+    return dishes
+      ? { statusCode: 200, body: { dishes } }
+      : { statusCode: 400, body: { error: "Invalid search" } };
   }
 
   if (method === "POST" && parsedUrl.pathname === "/v1/discovery/rankings") {
