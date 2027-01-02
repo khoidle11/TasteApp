@@ -378,6 +378,7 @@ export function RankingResults({
                 <p>
                   Food Quality #{item.rank} · {item.average.toFixed(1)} / 5 · {item.count}{" "}
                   {item.count === 1 ? "review" : "reviews"}
+                  {item.emerging && <strong> · Emerging</strong>}
                 </p>
               </>
             ) : (
